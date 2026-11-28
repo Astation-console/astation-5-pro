@@ -1,0 +1,305 @@
+@font-face {
+  font-family: "Barlow Title";
+  src: url("./art/BarlowCondensed-ExtraBoldItalic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+}
+:root {
+  --panel: #101e29;
+  --paper: #fff5df;
+  --amber: #ffc653;
+  --ice: #9ee4e8;
+  --edge: #6f818b;
+  --button-size: 48px;
+}
+#overlay {
+  isolation: isolate;
+  align-items: center;
+  justify-content: flex-start;
+  padding: max(32px,env(safe-area-inset-top)) max(7vw,env(safe-area-inset-right)) max(54px,env(safe-area-inset-bottom)) max(7vw,env(safe-area-inset-left));
+  background: #0c151e;
+}
+#overlay::before,#overlay::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+}
+#overlay::before {
+  z-index: -3;
+  background: #15212a url("./art/title-reactor.webp") center center / cover no-repeat;
+}
+#overlay::after {
+  z-index: -2;
+  background: linear-gradient(90deg,#08121cf7 0%,#09151eeb 19%,#0a141dd6 30%,#08101970 48%,transparent 70%),linear-gradient(0deg,#040b13d6,transparent 19%);
+}
+#overlay .title-vignette, #overlay .title-specks {display:none}
+#menu {
+  position: relative; margin: auto 0; width: min(38vw,478px);
+  text-align:left; max-width: none;
+}
+.game-logo {
+  margin:0 0 clamp(22px,3.8vh,45px);
+  width:max-content; max-width:100%; filter:none;
+}
+.logo-brand {
+  display:inline-flex; align-items:center; padding: 2px 9px 4px;
+  margin: 0 0 5px 2px; background: #bd372b; border:0; border-radius:1px;
+  transform:skewX(-10deg); box-shadow:inset 0 1px #ff9977,2px 2px 0 #4c1718;
+}
+.logo-brand span {
+  display:block; color:#fff1cf; text-shadow:none;
+  font:italic 800 clamp(14px,1.75vw,24px)/1 "Barlow Title",Impact,Arial,sans-serif;
+  letter-spacing:.08em; transform:skewX(10deg);
+}
+.logo-brand i {display:none}
+#menu h1 {
+  display:block; transform:none; margin:0 0 8px -3px;
+  font:italic 800 clamp(66px,7.7vw,123px)/.82 "Barlow Title",Impact,system-ui,sans-serif;
+  letter-spacing:-.045em; white-space:nowrap; color:var(--paper);
+  -webkit-text-stroke:0; text-shadow:0 2px 0 #ad9c83,0 4px 0 #534a46,0 10px 21px #050a1077;
+}
+.iron-title .title-accent {color:#ffd15d;text-shadow:0 2px 0 #cf9336,0 4px 0 #6e4a29,0 10px 21px #050a1077}
+.logo-subtitle {
+  display:flex; align-items:center; gap:10px; margin:13px 0 0 2px; color:#d0ddd8;
+  font:700 clamp(9px,.9vw,12px)/1.1 system-ui,sans-serif;letter-spacing:.31em;text-shadow:0 2px 5px #111;
+}
+.logo-subtitle::after {content:"";width:clamp(25px,4vw,57px);height:1px;background:#c3d5cd7d}
+#menu .menu-screen {width:min(100%,360px);text-align:left}
+#menu .classic-nav {display:grid; gap:3px; align-items:stretch}
+#menu .menu-choice,#pauseOverlay .menu-choice {
+  display:flex;align-items:center;justify-content:flex-start;gap:13px;
+  width:100%;min-height:42px;margin:0;padding:8px 16px 8px 13px;
+  border:1px solid transparent;border-radius:3px;
+  color:#e6e9e4;background:transparent;box-shadow:none;
+  text-align:left;text-transform:uppercase;font:700 clamp(13px,1.16vw,17px)/1.15 system-ui,sans-serif;
+  letter-spacing:.065em;text-shadow:none;scale:1;transform:none;
+  transition:background-color .14s,color .14s,border-color .14s;
+}
+#menu .menu-choice.selected,#menu .menu-choice:not(:disabled):hover,#menu .menu-choice:focus-visible,
+#pauseOverlay .menu-choice:focus-visible,#pauseOverlay .menu-choice.selected,#pauseOverlay .menu-choice:hover {
+  background:#ffd064;color:#19212a;border-color:#ffe6a0;
+  text-shadow:none;scale:1;box-shadow:0 3px 0 #a46a2f5c;outline:none;
+}
+#menu .menu-choice:disabled {
+  opacity:1;color:#929fa9;
+}
+#menu .menu-choice::before,#menu #start::before,#menu .menu-choice.selected::before,
+#menu .menu-choice:not(:disabled):hover::before,#menu .menu-choice:focus-visible::before,#pauseOverlay .menu-choice::before {
+  content:""; flex:0 0 19px; display:block; position:static; width:19px;height:19px;
+  background:currentColor; border:0;transform:none;filter:none;
+  mask:var(--control-icon) center center/contain no-repeat;
+  -webkit-mask:var(--control-icon) center center/contain no-repeat;
+}
+#menu .menu-choice.selected::after,#pauseOverlay .menu-choice.selected::after {
+  content:"";width:6px;height:6px;border-top:2px solid currentColor;border-right:2px solid currentColor;
+  margin-left:auto;transform:rotate(45deg);
+}
+#saveInfo,.menu-caption {
+  color:#c2c8c8;text-align:left;font:600 10px/1.4 system-ui,sans-serif;
+  letter-spacing:.095em;margin:16px 0 0;padding:11px 0 0 2px;border-top:1px solid #95aca43d;
+}
+#menu h2,.pause-panel h2 {
+  color:var(--paper);font:italic 800 clamp(24px,3.1vw,38px)/1.06 "Barlow Title",Impact,system-ui,sans-serif;
+  letter-spacing:.01em;text-align:left;text-shadow:none;text-transform:uppercase;
+}
+#menu h2 {margin:0 0 16px}
+#menu .back-choice {margin:13px 0 0}
+#menu #confirmScreen .menu-choice {margin:3px 0}
+#menu #confirmScreen p {line-height:1.45;margin:0 0 13px;color:#ebeeea}
+#menu .level-tile,.settings-row,.starkChar {
+  border-radius:3px; box-shadow:none; font-family:system-ui,sans-serif;
+}
+#menu .level-tile {
+  margin:6px 0;max-width:100%;padding:11px 13px;min-height:48px;
+  background:#112531df;border:1px solid #8093977a;border-left:3px solid #caa566;
+}
+.level-tile strong {font-size:14px}
+.level-tile small {color:#bfd0d2;font-size:11px}
+.level-num {color:var(--amber);font:italic 800 28px/1 "Barlow Title",Impact,system-ui}
+#menu .settings-row {max-width:none;margin:0 0 9px;padding:4px 0 8px;border-color:#7a8f873e;color:#f0eee6;font-size:15px}
+.settings-row button,#voiceTests button,#importPack,#tonyVoice,#menu #extras[open] {
+  border:1px solid #788f9766;border-radius:4px;background:#10222de8;color:#e9eee8;
+}
+.settings-row button,#voiceTests button,#importPack {min-height:33px}
+#voiceTests {justify-content:flex-start;margin:8px 0}
+#menu #extras {max-width:100%}
+#menu #err:not(:empty) {color:#ffd2b1}
+.title-footer {
+  position:fixed;bottom:max(16px,env(safe-area-inset-bottom));
+  left:max(7vw,env(safe-area-inset-left));right:max(5vw,env(safe-area-inset-right));
+  display:flex;justify-content:space-between;gap:15px;font:650 10px/1.2 system-ui,sans-serif;
+  letter-spacing:.12em;color:#d7dcd5;
+}
+.title-controls b {border:1px solid #b7c4bd87;border-radius:3px;background:#0710186b;color:#e3e9df;box-shadow:none}
+#pauseOverlay {background:#07111bcc}
+.pause-panel,.starkSheet {background:linear-gradient(115deg,#162d38,#0f1b25);border:1px solid #93a6a381;border-top:3px solid #fac152;border-radius:6px;box-shadow:0 14px 50px #0007}
+#pauseOverlay .pause-panel {width:min(380px,92vw);padding:24px}
+#pauseOverlay .menu-choice {font:700 14px/1.2 system-ui!important}
+.starkSheet {padding:clamp(15px,2vw,24px)}
+.starkSheet header strong {font:italic 800 28px/1 "Barlow Title",system-ui;color:var(--paper)}
+.starkSheet h3 {color:var(--amber);letter-spacing:.12em;font-size:12px}
+.starkSheet .starkChar,#starkClose {background:#203640;border:1px solid #677f8488;color:#f0efe6}
+.starkSheet .starkChar:disabled {opacity:.68}
+.starkSheet .starkChar:not(:disabled):hover,#starkClose:hover {border-color:var(--amber)}
+#hud {--hud-pad:max(12px,env(safe-area-inset-top));top:var(--hud-pad);left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));gap:60px}
+#hud>div {
+  border:1px solid #c0d0ca68;border-radius:6px;background:linear-gradient(130deg,#0d1f2aee,#192e37dc);box-shadow:0 3px 8px #06101845;
+}
+#scoreboard {min-height:47px;padding:6px 14px 6px 46px}
+.gold-stud {width:24px;height:17px;left:12px;top:13px}
+#counter {font:italic 800 24px/.95 "Barlow Title",system-ui;color:#ffd165;font-variant-numeric:tabular-nums}
+#hero {display:block;margin-top:4px;color:#e5e9e4;font:650 9px/1.15 system-ui,sans-serif;letter-spacing:.08em}
+#obj {width:min(290px,40%);line-height:1.25;padding:9px 12px;color:#f6f5ef;font:650 14px/1.27 system-ui,sans-serif}
+#obj small {font:750 9px/1.25 system-ui,sans-serif;color:#ffc964;letter-spacing:.12em;margin-bottom:3px}
+#progress {background:#101921;height:3px}
+#progressFill,#trueHero b {background:linear-gradient(90deg,#f19d3a,#ffe08a)}
+#trueHero {top:calc(max(12px,env(safe-area-inset-top)) + var(--obj-height,62px) + 6px);right:max(16px,env(safe-area-inset-right));font:750 9px/1.1 system-ui;color:#fff0ce;text-shadow:0 1px 3px #121413}
+#trueHero i {height:5px;border-color:#f8d99599}
+#starkStats,#starkDetect {
+  left:max(14px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + var(--score-height,47px) + 5px);padding:4px 6px;
+  border-radius:3px;background:#101e29dd;font:700 9px/1.25 system-ui,sans-serif;color:#ffe5af;max-width:46vw;
+}
+#starkDetect {top:calc(max(12px,env(safe-area-inset-top)) + var(--score-height,47px) + var(--stats-height,19px) + 8px);color:#a2e2df}
+#starkDetect:empty {display:none}
+#perfReadout {
+  top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));
+  color:#dfebe9;background:#09161dcc;font-size:9px;pointer-events:none
+}
+#pauseGame {border:1px solid #a8bcb890;border-radius:6px;background:#12242ee8;color:var(--paper);min-height:40px;min-width:42px;top:max(12px,env(safe-area-inset-top))}
+body:not(.cinematic) #audioState {display:none}
+body.cinematic #audioState {
+  display:block; top:max(5px,env(safe-area-inset-top))!important;bottom:auto!important;
+  right:max(94px,calc(env(safe-area-inset-right) + 82px))!important;min-height:32px;
+  border:1px solid #83968d8f!important;border-radius:4px!important;background:#16232be0!important;
+}
+body.playing:not(.cinematic) #audioState.needs-touch {
+  display:block;top:auto!important;bottom:24%;right:max(12px,env(safe-area-inset-right))!important;
+}
+#pauseGame {font-size:0}
+#pauseGame::before {
+  content:"";display:block;margin:auto;width:12px;height:14px;
+  border-left:4px solid currentColor;border-right:4px solid currentColor;box-sizing:border-box
+}
+#hint {bottom:max(9px,env(safe-area-inset-bottom));font:650 11px/1.4 system-ui, sans-serif;border-radius:4px;background:#0b1a22c9;padding:5px 9px;max-width:72vw;color:#f1f1eb}
+#msg,#caveDialogue {border:1px solid #abbfb86b;border-left:3px solid var(--amber);border-radius:4px;background:#0c1d27eb;color:#f9f2e4;font:650 14px/1.3 system-ui,sans-serif}
+#msg {max-width:min(80vw,600px);width:max-content;top:24%}
+#stick {
+  left:max(18px,env(safe-area-inset-left));bottom:max(21px,env(safe-area-inset-bottom));
+  width:97px;height:97px;border:1.5px solid #d7e8e699;
+  background:radial-gradient(circle,#243a4780 45%,#12232f7a 46%,#263b467a 67%,#12212d99 68%);
+  box-shadow:0 3px 8px #06101822;
+}
+#knob {background:linear-gradient(145deg,#d3e1e5,#91aeb9);border:1.5px solid #e3eef0;box-shadow:0 3px 7px #0d141c7a}
+#actions,#starkTools {
+  gap:5px;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));
+}
+#actions {
+  grid-template-columns:repeat(3,var(--button-size));grid-auto-flow:row;grid-auto-rows:minmax(44px,auto);
+  align-items:stretch;
+}
+#actions button,#starkTools button {
+  min-height:44px;min-width:0;padding:5px 2px;border-radius:7px;
+  border:1px solid #d1e4e2a1;background:#19323cdb;color:#f5f3e9;
+  font:800 9px/1.06 system-ui,sans-serif;letter-spacing:.015em;box-shadow:0 2px 4px #0a1b273b;
+}
+#actions #act {grid-column:2;grid-row:2;background:#9f4335eb}
+#actions #jump {grid-column:3;grid-row:2;background:#ffca64e8;color:#292721;border-color:#ffe8a8}
+#actions #sprint {grid-column:1;grid-row:2}
+#actions #fly {background:#285b6ae8}
+#actions #fly:disabled {opacity:.58}
+#starkTools {bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--actions-height,93px) + 6px)}
+#starkTools button {min-width:var(--button-size);padding:5px}
+#starkTools #starkAttack {min-width:64px}
+#starkTools button:active,#actions button:active {border-color:var(--amber)}
+.starkCutBar.top,.starkCutBar.bottom {height:clamp(37px,9%,82px);background:#080c12}
+body.cinematic #starkCutTitle,#sceneName {font:700 clamp(10px,1vw,13px)/1.2 system-ui,sans-serif;color:#f8cd7c;letter-spacing:.12em;max-width:64%;top:max(10px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left))}
+#starkCutSkip,#skip,#voiceToggle,#skipTrailer {
+  top:max(5px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
+  border:1px solid #83968d8f;background:#16232be0;color:#f0eee5;min-height:32px;border-radius:4px;font:650 10px system-ui,sans-serif;letter-spacing:.04em;
+}
+#voiceToggle {right:max(105px,calc(env(safe-area-inset-right) + 91px))}
+body.cinematic #starkCutLine,body.cinematic #dialog {
+  left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(88%,800px);
+  margin:0;bottom:max(10px,env(safe-area-inset-bottom));padding:5px 10px;
+  border:0;border-radius:3px;background:#080e15df;color:#fff7e4;
+  font:600 clamp(14px,1.4vw,20px)/1.36 system-ui,sans-serif;text-align:center;
+  text-shadow:0 1px 2px #0008;
+}
+#starkCutLine[hidden] {display:none}
+.film-speaker,#speaker {color:#ffd375;font-weight:750}
+.film-speech {color:#fff7e4}
+#trailerText {color:var(--paper);font:italic 800 clamp(25px,5vw,65px)/1 "Barlow Title",system-ui;letter-spacing:.01em}
+@media (pointer:fine) and (min-width:850px) {
+  #stick,#actions {opacity:.35}
+  #stick:hover,#actions:hover,#actions:focus-within {opacity:1}
+}
+@media (orientation:portrait) {
+  #overlay {align-items:flex-end;padding:14px max(20px,6vw) max(46px,calc(env(safe-area-inset-bottom) + 22px))}
+  #overlay::before {background-size:auto 52%;background-position:68% top}
+  #overlay::after {background:linear-gradient(0deg,#09151e 0%,#0a1720 38%,#0b1721ed 51%,#0c182125 69%,transparent 90%)}
+  #menu {width:min(100%,470px);margin:auto 0 0}
+  .game-logo {margin-bottom:clamp(16px,2.8vh,30px)}
+  .logo-brand span {font-size:17px}
+  #menu h1 {font-size:clamp(66px,16vw,100px)}
+  .logo-subtitle {font-size:10px;margin-top:9px}
+  #menu .menu-screen {width:100%}
+  #menu .menu-choice {min-height:42px;font-size:13px}
+  #menu .classic-nav {gap:3px}
+  #saveInfo {margin-top:9px;padding-top:8px;font-size:9px}
+  .title-footer {left:6vw;bottom:max(12px,env(safe-area-inset-bottom));justify-content:flex-start;font-size:9px}
+  .title-controls {display:none}
+  #menu:has(#optionsScreen:not(.hidden)) .game-logo,#menu:has(#levelScreen:not(.hidden)) .game-logo {margin-bottom:12px}
+  #hud {gap:6px;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));align-items:flex-start}
+  #scoreboard {min-height:41px;padding:5px 8px 5px 33px;max-width:36%}
+  #scoreboard .gold-stud {left:8px;top:12px;width:17px;height:13px}.gold-stud:before {inset:2px 3px}
+  #counter {font-size:21px}
+  #hero {font-size:8px;letter-spacing:.04em}
+  #obj {width:53%;margin-right:0;padding:7px 8px;font-size:12px}
+  #obj small {font-size:8px}
+  #trueHero {right:10px;width:128px}
+  #pauseGame {left:38%;min-width:37px;min-height:38px;height:38px}
+  #starkStats,#starkDetect {left:8px;max-width:43%;font-size:8px}
+  #stick {width:84px;height:84px;left:max(12px,env(safe-area-inset-left))}
+  :root {--button-size:45px}
+  #actions,#starkTools {right:max(10px,env(safe-area-inset-right))}
+  #perfReadout {display:none}
+  #caveDialogue {left:8%;right:8%;bottom:25%;font-size:12px}
+  .starkCutBar.top {height:7%}.starkCutBar.bottom {height:12%}
+  body.cinematic #starkCutTitle {top:max(15px,env(safe-area-inset-top));font-size:9px}
+  body.cinematic #starkCutLine {bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;max-width:96%}
+  #starkCutSkip {min-height:36px}
+}
+@media (max-height:550px) and (orientation:landscape) {
+  :root {--button-size:45px}
+  #overlay {padding:max(10px,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(29px,env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left))}
+  #menu {width:min(39vw,390px)}
+  #menu h1 {font-size:clamp(49px,7vw,72px)}
+  .logo-brand {padding:1px 6px 3px;margin-bottom:3px}.logo-brand span {font-size:12px}
+  .logo-subtitle {font-size:8px;margin-top:5px}
+  .game-logo {margin-bottom:12px}
+  #menu .menu-choice {min-height:32px;font-size:12px;padding:6px 10px;gap:9px}
+  #menu .classic-nav {gap:1px}
+  #menu .menu-choice::before {flex-basis:15px;width:15px;height:15px}
+  #saveInfo {margin-top:6px;padding-top:5px;font-size:8px}
+  .title-footer {bottom:max(6px,env(safe-area-inset-bottom));font-size:8px}
+  #hud {top:max(7px,env(safe-area-inset-top))}
+  #obj {font-size:12px;max-width:265px}
+  #stick {width:79px;height:79px}
+  #actions,#starkTools {gap:4px}
+  #starkTools button,#actions button {min-height:40px}
+  #actions {grid-auto-rows:minmax(40px,auto)}
+  #starkTools {bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--actions-height,84px) + 4px)}
+  #perfReadout {display:none}
+  #menu:has(#optionsScreen:not(.hidden)) .game-logo {display:none}
+  .starkCutBar.top,.starkCutBar.bottom {height:10%}
+  body.cinematic #starkCutLine {bottom:5px;font-size:13px}
+}
+@media (max-height:675px) and (orientation:portrait) {
+  #menu .menu-choice {min-height:35px}
+  #menu h1 {font-size:52px}
+  .game-logo {margin-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #menu .menu-choice {transition:none}
+}
+
+@media (orientation:portrait){body.cinematic #starkCutTitle{max-width:49%}}
