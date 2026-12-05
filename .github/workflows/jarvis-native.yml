@@ -1,0 +1,39 @@
+name: JARVIS Native iOS Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'jarvis-native/**'
+      - '.github/workflows/jarvis-native.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Generate project
+        working-directory: jarvis-native
+        run: xcodegen generate
+      - name: Compile device app
+        working-directory: jarvis-native
+        run: |
+          set -o pipefail
+          xcodebuild -project Jarvis.xcodeproj -scheme Jarvis -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package unsigned IPA
+        working-directory: jarvis-native
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Jarvis.app Payload/
+          /usr/bin/zip -qry JARVIS-unsigned.ipa Payload
+          test -s JARVIS-unsigned.ipa
+      - name: Upload compiled application
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-unsigned-iOS
+          path: jarvis-native/JARVIS-unsigned.ipa
+          retention-days: 14
