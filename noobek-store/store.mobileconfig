@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>PayloadType</key><string>Configuration</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>PayloadIdentifier</key><string>com.noobek.store.profile</string>
+<key>PayloadUUID</key><string>2A6BE603-3A4B-4878-A80E-C0D9C9381210</string>
+<key>PayloadDisplayName</key><string>NOOBEK Store</string>
+<key>PayloadDescription</key><string>Adds one removable web app shortcut. No device management or certificates.</string>
+<key>PayloadRemovalDisallowed</key><false/>
+<key>PayloadContent</key><array><dict>
+<key>PayloadType</key><string>com.apple.webClip.managed</string>
+<key>PayloadVersion</key><integer>1</integer>
+<key>PayloadIdentifier</key><string>com.noobek.store.webclip</string>
+<key>PayloadUUID</key><string>2A6BE604-3A4B-4878-A80E-C0D9C9381210</string>
+<key>PayloadDisplayName</key><string>NOOBEK Store Web Clip</string>
+<key>Label</key><string>NOOBEK Store</string>
+<key>URL</key><string>https://astation-console.github.io/astation-5-pro/noobek-store/</string>
+<key>FullScreen</key><true/>
+<key>IsRemovable</key><true/>
+</dict></array></dict></plist>
