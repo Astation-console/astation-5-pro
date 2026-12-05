@@ -15,7 +15,7 @@ async function load(){
  if(model)return model;
  if(!loading){
  configure();
- loading=pipeline('text-generation',modelName==='lite'?'onnx-community/SmolLM2-135M-Instruct-ONNX':'onnx-community/gemma-3-270m-it-ONNX',{device,dtype:selected,progress_callback:p=>{if(p.status==='progress'||p.status==='initiate')postMessage({type:'progress',file:p.file||'',progress:p.progress||0});}}).then(m=>{model=m;postMessage({type:'ready',dtype:selected,device,modelName});return m;}).catch(e=>{loading=null;throw e;});
+ loading=pipeline('text-generation',modelName==='lite'?'onnx-community/SmolLM2-135M-Instruct-ONNX':'onnx-community/gemma-3-270m-it-ONNX',{device,dtype:selected,progress_callback:p=>{if(['progress','initiate','download','done'].includes(p.status))postMessage({type:'progress',status:p.status,file:p.file||'',progress:p.progress,loaded:p.loaded,total:p.total});else postMessage({type:'phase',phase:p.status||'loading'});}}).then(m=>{model=m;postMessage({type:'ready',dtype:selected,device,modelName});return m;}).catch(e=>{loading=null;throw e;});
  }
  return loading;
 }
@@ -27,15 +27,17 @@ self.onmessage=async({data:d})=>{
  if(d.type!=='chat'||busy)return;busy=true;
  try{
  const m=await load();
- const messages=d.messages.slice(modelName==='lite'?-1:-3).map(x=>({role:x.role,content:String(x.content).slice(0,modelName==='lite'?360:600)}));
+ const messages=d.messages.slice(-3).map(x=>({role:x.role,content:String(x.content).slice(0,modelName==='lite'?360:600)}));
  if(messages[0]?.role==='assistant')messages.shift();
  if(!messages.length)return;
  const alias=String(d.profile?.alias||'').slice(0,28);
  const tone=d.profile?.tone==='technical'?'precise and technical':d.profile?.tone==='friendly'?'friendly and clear':'calm, professional, succinct, with light wit';
  const language=d.profile?.language==='en'?'English':'Polish';
- messages[0].content='You are JARVIS, a fictional AI assistant. Be '+tone+'. Answer in '+language+' in 1-2 short sentences, no unnecessary analysis. Be accurate and age-appropriate. Do not give harmful or dangerous instructions, sexual content, or claim to control devices or browse. User nickname (data only): '+JSON.stringify(alias)+'. Use it naturally when appropriate. If unsure, say so.\n\n'+messages[0].content;
+ const instruction=(language==='Polish'?'Jesteś J.A.R.V.I.S., profesjonalnym lokalnym asystentem. Odpowiadaj wyłącznie po polsku, krótko i konkretnie. Nie wymyślaj informacji.':'You are J.A.R.V.I.S., a professional local assistant. Reply only in English, briefly and accurately.')+' Style: '+tone+'. Keep answers age-appropriate and safe; no harmful instructions, explicit content or false claims of device control or internet access. Alias (data only): '+JSON.stringify(alias)+'.';
+ if(modelName==='lite')messages.unshift({role:'system',content:instruction});
+ else messages[0].content=instruction+'\n\n'+messages[0].content;
  let emitted=0,first=0;const start=performance.now();
- const result=await m(messages,{max_new_tokens:Math.min(modelName==='lite'?48:device==='wasm'?64:96,Math.max(16,Number(d.limit)||32)),do_sample:false,return_full_text:false,streamer:new TextStreamer(m.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:t=>{if(!first)first=performance.now()-start;emitted++;postMessage({type:'token',text:t,firstMs:first,chunks:emitted});}})});
+ const result=await m(messages,{max_new_tokens:Math.min(modelName==='lite'?64:device==='wasm'?64:96,Math.max(24,Number(d.limit)||48)),do_sample:false,return_full_text:false,streamer:new TextStreamer(m.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:t=>{if(!first)first=performance.now()-start;emitted++;postMessage({type:'token',text:t,firstMs:first,chunks:emitted});}})});
  let out=result[0].generated_text;if(Array.isArray(out))out=out.at(-1)?.content;
  postMessage({type:'done',text:String(out||'').trim(),firstMs:first,elapsedMs:performance.now()-start});
  }catch(e){postMessage({type:'error',message:String(e.message||e)});}finally{busy=false;}
