@@ -1,6 +1,13 @@
-import {pipeline, env, TextStreamer} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0';
+import {pipeline, env, TextStreamer} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
 env.allowLocalModels=false; env.useBrowserCache=true;
-if(env.backends?.onnx?.wasm) env.backends.onnx.wasm.numThreads=1;
+const ort=env.backends.onnx;
+if(ort?.wasm){
+ ort.wasm.numThreads=1;
+ const version=ort.versions?.web;
+ if(!version) throw new Error('Nie można ustalić wersji ONNX Runtime.');
+ const dist='https://cdn.jsdelivr.net/npm/onnxruntime-web@'+version+'/dist/';
+ ort.wasm.wasmPaths={mjs:dist+'ort-wasm-simd-threaded.mjs',wasm:dist+'ort-wasm-simd-threaded.wasm'};
+}
 let model=null,loading=null,busy=false;
 async function load(){
  if(model)return model;
