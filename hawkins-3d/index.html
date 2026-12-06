@@ -151,7 +151,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 }
 @keyframes missionPulse{0%{color:#fff4ce;text-shadow:0 0 16px #e6a759}100%{color:inherit;text-shadow:none}}.missionPulse{animation:missionPulse 1.4s ease-out}</style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>6.2 / WORLD & FOLEY</div></div></div></div>
+<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>7.0 / HAWKINS REBUILT</div></div></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><b id="objective"></b><span id="lead"></span><span id="distance"></span><span id="evidenceCount" style="color:#e0bb86;font-size:10px"></span></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button">EKWIPUNEK</button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i>◇</i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong>»</strong><span>RUN</span></button><button class="round" id="flash"><strong>◉</strong><span>LIGHT</span></button><button class="round" id="interact"><strong>✦</strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
@@ -169,7 +169,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
   </article>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="footsteps-field.js?v=62"></script><script src="sound.js?v=62"></script>
+<script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="footsteps-field.js?v=62"></script><script src="footsteps-natural.js?v=70"></script><script src="sound.js?v=70"></script>
 <script src="campaign.js?v=61"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
@@ -190,7 +190,7 @@ $('run').lastElementChild.textContent=tr('BIEG','RUN');
 $('flash').lastElementChild.textContent=tr('LATARKA','LIGHT');
 $('interact').lastElementChild.textContent=tr('UŻYJ','USE');$('musicLabel').textContent=tr('Muzyka','Music');$('effectsLabel').textContent=tr('Efekty','Effects');$('resume').textContent=tr('WRÓĆ DO GRY','RESUME');$('back').textContent=tr('MENU GŁÓWNE','MAIN MENU');$('chaplabel').textContent=tr('ROZDZIAŁ 01 / CEL','CHAPTER 01 / OBJECTIVE');$('sound').textContent=tr('DŹWIĘK: ','SOUND: ')+(muted?'OFF':'ON');$('endtext').textContent=tr('Taśma jest bezpieczna, a Hopper otrzymał raport. Kto jednak zostawił zdjęcie na stole? Ukończono rozdział: Zaginiona częstotliwość.','The tape is safe and Hopper received the report. But who left the photograph on the desk? Chapter complete: The Lost Frequency.');}
 localUI();$('language').onclick=()=>{lang=lang==='pl'?'en':'pl';localStorage.setItem('hawk-lang',lang);localUI()};$('quality').onclick=()=>{quality=quality==='AUTO'?'HIGH':quality==='HIGH'?'LOW':'AUTO';localStorage.setItem('hawk-quality',quality);localUI();resize()};
-let scene=new T.Scene();scene.background=new T.Color(0x101a2b);scene.fog=new T.FogExp2(0x1b2b3c,.017);let camera=new T.PerspectiveCamera(67,innerWidth/innerHeight,.1,135);let renderer;try{renderer=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'});}catch(e){$('world').innerHTML='<div class="error">WebGL unavailable / Spróbuj w Safari.</div>';return}renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.23;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
+let scene=new T.Scene();scene.background=new T.Color(0x101a2b);scene.fog=new T.FogExp2(0x1b2b3c,.017);let camera=new T.PerspectiveCamera(67,innerWidth/innerHeight,.1,135);let renderer;try{renderer=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'});}catch(e){$('world').innerHTML='<div class="error">WebGL unavailable / Spróbuj w Safari.</div>';return}renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.43;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
 let layoutPending=false;
 let phoneLandscape=false;
 let viewWidth=0,viewHeight=0,viewRatio=0;
@@ -228,10 +228,10 @@ addEventListener('orientationchange',queueResize);
 window.visualViewport?.addEventListener('resize',queueResize);
 if(window.ResizeObserver)new ResizeObserver(queueResize).observe($('world'));
 resize();
-scene.add(new T.HemisphereLight(0xacc4ed,0x5d493c,1.10));const moonlight=new T.DirectionalLight(0xaac7fb,2.10);moonlight.position.set(-25,40,-30);scene.add(moonlight,moonlight.target);var shadowReady=true;
+scene.add(new T.HemisphereLight(0xa7b9d1,0x625747,.76));const moonlight=new T.DirectionalLight(0xb9c9e6,2.55);moonlight.position.set(-25,40,-30);scene.add(moonlight,moonlight.target);var shadowReady=true;
 function configureShadows(){moonlight.castShadow=quality!=='LOW';let size=quality==='HIGH'?2048:1024;moonlight.shadow.mapSize.set(size,size);if(moonlight.shadow.map){moonlight.shadow.map.dispose();moonlight.shadow.map=null}Object.assign(moonlight.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:105});moonlight.shadow.camera.updateProjectionMatrix();moonlight.shadow.normalBias=.035;moonlight.shadow.bias=-.00015;moonlight.shadow.radius=2;moonlight.shadow.autoUpdate=false;moonlight.shadow.needsUpdate=true}
 configureShadows();let shadowX=999,shadowZ=999;
-const rimLight=new T.DirectionalLight(0x527baf,.38);rimLight.position.set(26,12,16);scene.add(rimLight);
+const rimLight=new T.DirectionalLight(0x7d93ad,.49);rimLight.position.set(26,12,16);scene.add(rimLight);
 function updateShadows(){if(quality==='LOW')return;let x=Math.round(camera.position.x/6)*6,z=Math.round(camera.position.z/6)*6;if(x===shadowX&&z===shadowZ)return;shadowX=x;shadowZ=z;moonlight.target.position.set(x,0,z);moonlight.position.set(x-25,40,z-30);moonlight.shadow.needsUpdate=true}
 const mats={};function mat(c,r=.88){let k=c+':'+r;return mats[k]||(mats[k]=new T.MeshStandardMaterial({color:c,roughness:r}))}function emissive(c,p=1){return new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:p})}
 const geos={box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(1,1,1,16),cone:new T.ConeGeometry(1,1,14),sphere:new T.SphereGeometry(1,16,12)};
@@ -246,7 +246,15 @@ if(kind==='grass'){for(let i=0;i<350;i++){let x=rnd()*512,y=rnd()*512;p.strokeSt
 const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 for(const [m,col,k,rep] of [[grass,'#48543c','grass',[26,30]],[asphalt,'#35383b','asphalt',[8,40]],[dirt,'#655749','dirt',[6,12]]]){let t=groundTexture(col,k);t.repeat.set(...rep);m.map=t;m.bumpMap=t;m.bumpScale=k==='asphalt'?.009:.021;m.needsUpdate=true}
 
-box(0,-.17,-10,120,.32,130,grass);box(0,.01,5,10,.05,70,asphalt);box(0,.03,-18,72,.055,7,asphalt);for(let z=-28;z<39;z+=5)if(Math.abs(z+18)>3.8&&Math.abs(z-19.2)>2.0)box(0,.047,z,.10,.01,2.15,mat(0xc0ad79));for(let s of [-1,1]){for(let [center,length] of [[12.75,54.5],[-25.75,8.5]]){box(s*6,.08,center,1.65,.16,length,pavement);box(s*5.12,.10,center,.20,.18,length,mat(0x77756c));}}box(0,.015,-43,3,.04,24,dirt);
+// Continuous terrain with variation on a neighborhood scale and rolling wooded outskirts.
+const terrain=new T.PlaneGeometry(154,154,100,100);terrain.rotateX(-Math.PI/2);terrain.translate(0,0,-12);
+const tp=terrain.attributes.position,tc=[],tcol=new T.Color(),ta=new T.Color(0x9ca08b),tb=new T.Color(0x566744);
+function outerTerrain(x,z){const edge=Math.max(Math.abs(x)-49,-z-57,z-40,0);return -0.035+Math.min(1,edge/13)**2*(1.9+1.6*Math.sin(x*.15+z*.10)+.9*Math.cos(z*.26))}
+for(let i=0;i<tp.count;i++){let x=tp.getX(i),z=tp.getZ(i);tp.setY(i,outerTerrain(x,z));const broad=.50+.24*Math.sin(x*.19+z*.11)+.16*Math.sin(z*.46-x*.08);tcol.copy(ta).lerp(tb,T.MathUtils.clamp(broad,0,1));tc.push(tcol.r,tcol.g,tcol.b)}
+terrain.setAttribute('color',new T.Float32BufferAttribute(tc,3));terrain.computeVertexNormals();
+const terrainMaterial=grass.clone();terrainMaterial.vertexColors=true;terrainMaterial.color.setHex(0xe4e9d8);terrainMaterial.map=grass.map.clone();terrainMaterial.map.repeat.set(33,33);terrainMaterial.map.needsUpdate=true;terrainMaterial.bumpMap=terrainMaterial.map;
+const terrainMesh=new T.Mesh(terrain,terrainMaterial);terrainMesh.receiveShadow=true;scene.add(terrainMesh);
+box(0,.01,5,10,.05,70,asphalt);box(0,.03,-18,72,.055,7,asphalt);for(let z=-28;z<39;z+=5)if(Math.abs(z+18)>3.8&&Math.abs(z-19.2)>2.0)box(0,.047,z,.10,.01,2.15,mat(0xc0ad79));for(let s of [-1,1]){for(let [center,length] of [[12.75,54.5],[-25.75,8.5]]){box(s*6,.08,center,1.65,.16,length,pavement);box(s*5.12,.10,center,.20,.18,length,mat(0x77756c));}}box(0,.015,-43,3,.04,24,dirt);
 const obstacles=[],walkSurfaces=[],surfacePaths=[];const PLAYER_RADIUS=.29;
 function block(x,z,w,d){obstacles.push({x,z,hw:w/2,hd:d/2,w:w/2+PLAYER_RADIUS,d:d/2+PLAYER_RADIUS})}
 function houseSurface(x,z,rot,lx,lz,w,d,height,surface='concrete'){walkSurfaces.push({x,z,rot,lx,lz,w:w/2,d:d/2,height,surface})}
@@ -263,6 +271,10 @@ function surfaceAt(x,z){
 function localBlock(x,z,rot,lx,lz,w,d){let c=Math.cos(rot),s=Math.sin(rot);block(x+lx*c+lz*s,z-lx*s+lz*c,Math.abs(c)*w+Math.abs(s)*d,Math.abs(s)*w+Math.abs(c)*d)}const roof=mat(0x343b46),trim=mat(0xc0b29d),glass=emissive(0xffc579,.9),darkglass=mat(0x17283b,.22),trunk=mat(0x41362e);
 const houseSiding=texture('#e6dfd4','wood');houseSiding.repeat.set(3,3);
 const shingleTex=texture('#4c5153','asphalt');
+const brickCanvas=document.createElement('canvas');brickCanvas.width=512;brickCanvas.height=512;const bc=brickCanvas.getContext('2d');bc.fillStyle='#827a6b';bc.fillRect(0,0,512,512);
+for(let y=0;y<512;y+=32)for(let x=-64;x<512;x+=64){let r=range(104,144),g=r*.60,b=r*.46;bc.fillStyle='rgb('+r.toFixed(0)+','+g.toFixed(0)+','+b.toFixed(0)+')';bc.fillRect(x+(y%64?32:0)+2,y+2,60,28);for(let n=0;n<12;n++){bc.fillStyle=n%2?'#ffffff10':'#00000018';bc.fillRect(x+(y%64?32:0)+range(3,60),y+range(3,27),range(1,6),range(1,3))}}
+const brickTex=new T.CanvasTexture(brickCanvas);brickTex.colorSpace=T.SRGBColorSpace;brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;brickTex.repeat.set(3,2);brickTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());const redBrick=new T.MeshStandardMaterial({map:brickTex,bumpMap:brickTex,bumpScale:.035,roughness:.96});
+
 const shingleCanvas=shingleTex.image;
 const shingleCtx=shingleCanvas.getContext('2d');
 for(let y=0;y<256;y+=16){
@@ -287,7 +299,8 @@ function roundedBox(x,y,z,w,h,d,r,m,p=scene){let sh=new T.Shape(),a=w/2,b=h/2;sh
 // Closed gables, correctly oriented roof surfaces, continuous ridge and architectural detail.
 function house(x,z,col,rot=0){
 let g=new T.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=rot;
-let wall=new T.MeshStandardMaterial({color:col,map:houseSiding,bumpMap:houseSiding,bumpScale:.035,roughness:.92}),fascia=mat(0xb9afa1),stone=mat(0x696963),shutters=mat(0x414d50);
+const brickHouse=x===13||x===-26;
+let wall=brickHouse?redBrick:new T.MeshStandardMaterial({color:col,map:houseSiding,bumpMap:houseSiding,bumpScale:.035,roughness:.92}),fascia=mat(0xb9afa1),stone=mat(0x696963),shutters=mat(0x414d50);
 box(0,.18,0,8.12,.36,6.12,stone,g);box(0,1.67,0,8,2.98,6,wall,g);
 let shape=new T.Shape();shape.moveTo(-3,0);shape.lineTo(3,0);shape.lineTo(0,1.55);shape.closePath();
 let gg=new T.ExtrudeGeometry(shape,{depth:8,bevelEnabled:false});gg.translate(0,0,-4);let attic=new T.Mesh(gg,wall);attic.castShadow=true;attic.receiveShadow=true;attic.rotation.y=Math.PI/2;attic.position.y=3.15;g.add(attic);
@@ -298,7 +311,7 @@ box(0,0,0,8.72,.17,len+.13,rm,slope);box(0,-.015,side*(len/2+.03),8.82,.20,.13,f
 
 for(let edge of [-1,1])box(edge*4.38,0,0,.12,.19,len+.16,fascia,slope)}
 box(0,4.74,0,8.83,.13,.23,roof,g);for(let z of [-3.47,3.47]){let gutter=cyl(0,3.10,z,.07,8.74,mat(0x666d72),g);gutter.rotation.z=Math.PI/2;beamBetween([4.13,3.12,z],[4.13,.3,z],.05,mat(0x666d72),g)}
-for(let y=.45;y<3.12;y+=.23){for(let zz of [-3.013,3.013])box(0,y,zz,8,.023,.023,mat(0x68675f),g);for(let xx of [-4.013,4.013])box(xx,y,0,.023,.023,6,mat(0x68675f),g)}
+if(!brickHouse)for(let y=.45;y<3.12;y+=.23){for(let zz of [-3.013,3.013])box(0,y,zz,8,.023,.023,mat(0x68675f),g);for(let xx of [-4.013,4.013])box(xx,y,0,.023,.023,6,mat(0x68675f),g)}
 for(let xx of [-4,4])for(let zz of [-3,3])box(xx,1.68,zz,.13,3,.13,fascia,g);
 box(2.6,4.2,-1.2,.7,1.85,.78,mat(0x79564e),g);for(let k=0;k<8;k++)box(2.6,3.42+k*.22,-.803,.7,.018,.02,mat(0x473b38),g);box(2.6,5.15,-1.2,.85,.16,.91,stone,g);
 const paneGlow=emissive(x>0?0xc39265:0xc29d79,.35);
@@ -339,6 +352,17 @@ box(.77,2.25,3.20,.16,.28,.14,metalTrim,g);
 box(.77,2.24,3.282,.087,.14,.039,emissive(0xbf9468,.47),g);
 box(.77,2.35,3.28,.16,.04,.12,metalTrim,g);
 box(0,.013,5.31,1.68,.026,1.37,pavement,g);
+if(x===-13||x===23){
+  // Dormer breaks the repeated roof silhouette.
+  const dormer=new T.Group();g.add(dormer);dormer.position.set(-1.65,3.98,1.48);
+  box(0,.24,0,1.65,1.02,1.13,wall,dormer);
+  box(0,.29,.585,1.16,.65,.085,fascia,dormer);
+  box(0,.29,.639,.97,.48,.025,paneGlow,dormer);box(0,.29,.665,.045,.53,.025,fascia,dormer);
+  for(const side of [-1,1]){const r=box(side*.48,.86,0,1.05,.12,1.45,sharedRoofMat,dormer);r.rotation.z=-side*.43}
+  box(0,1.08,0,.12,.12,1.5,roof,dormer);
+}
+if(x===-15||x===14){box(2.34,.76,3.32,1.83,.22,.52,redBrick,g);for(let i=0;i<4;i++){mesh(foliageGeo,mat(i%2?0x5d7046:0x344c39),1.7+i*.42,.97,3.35,.27,.25,.23,g)}}
+
 
 for(let wx of [-2.4,2.4]){box(wx,.72,3.23,1.58,.27,.39,mat(0x615044),g);for(let i=0;i<4;i++)mesh(foliageGeo,mat(i%2?0x536d42:0x394f36),wx-.54+i*.36,.93,3.3,.28,.21,.23,g)}
 for(const s of [-1,1]){
@@ -404,16 +428,28 @@ lamp(-7.28,16.75);
 lamp(-7.28,-12);
 
 const leafPalette=[mat(0x253d35),mat(0x344c3b),mat(0x405442),mat(0x2d443a)], barkMat=new T.MeshStandardMaterial({color:0x58473b,map:houseSiding,roughness:1});
-function tree(x,z,h){let g=new T.Group();scene.add(g);g.position.set(x,0,z);let broad=rnd()>.48;mesh(barkGeo,barkMat,0,h*.36,0,h*.058,h*.72,h*.058,g);for(let a=0;a<3;a++){let angle=a*2.094+rnd()*.6;let end=[Math.cos(angle)*h*.16,h*.64,Math.sin(angle)*h*.16];beamBetween([0,h*.31,0],end,h*.025,barkMat,g,barkGeo)}if(broad){for(let i=0;i<9;i++){
-  const a=i*2.399,rr=i<2?0:h*(.14+i%3*.031);
-  const crown=mesh(foliageGeo,leafPalette[i%4],Math.cos(a)*rr,h*(.68+(i%4)*.078),Math.sin(a)*rr,h*(.115+i%3*.026),h*(.11+i%2*.027),h*.155,g);
-  crown.rotation.y=a;
-}}else{for(let i=0;i<5;i++){
-  const tier=h*(.33+i*.126),width=h*(.22-i*.034);
-  const crown=mesh(geos.cone,leafPalette[i%4],Math.sin(i)*h*.021,tier,Math.cos(i)*h*.019,width,h*.47,width*.90,g);
-  crown.rotation.y=rnd()*Math.PI;
-  crown.rotation.z=Math.sin(i*1.35)*.12;
-}}block(x,z,.65,.65)}
+// Branching trunks, open leaf silhouettes and real cutout foliage, not stacked cones.
+const leafCardCanvas=document.createElement('canvas');leafCardCanvas.width=leafCardCanvas.height=256;const lc=leafCardCanvas.getContext('2d');
+for(let i=0;i<380;i++){let a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*.46,px=128+Math.cos(a)*r*256,py=128+Math.sin(a)*r*256;lc.save();lc.translate(px,py);lc.rotate(rnd()*6.28);lc.fillStyle=['#354b29','#4c6337','#68804a','#405934','#82905b'][i%5];lc.beginPath();lc.ellipse(0,0,range(3,8),range(7,15),0,0,6.28);lc.fill();lc.restore()}
+const leafMap=new T.CanvasTexture(leafCardCanvas);leafMap.colorSpace=T.SRGBColorSpace;const foliageMaterial=new T.MeshStandardMaterial({map:leafMap,alphaTest:.47,side:T.DoubleSide,roughness:1});const foliageCards=[];
+const trunkGeometry=new T.CylinderGeometry(.56,1,1,12);
+function tree(x,z,h){let g=new T.Group();scene.add(g);g.position.set(x,outerTerrain(x,z)+.035,z);
+  const broad=rnd()>.28,lean=range(-.34,.34),radius=h*.037;
+  beamBetween([0,0,0],[lean,h*.52,0],radius*1.35,barkMat,g,trunkGeometry);
+  beamBetween([lean,h*.49,0],[lean*.7,h*.93,.04],radius*.72,barkMat,g,trunkGeometry);
+  for(let root=0;root<4;root++){let a=root*Math.PI/2+.24;beamBetween([Math.cos(a)*radius*2.9,.04,Math.sin(a)*radius*2.9],[0,.44,0],radius*.31,barkMat,g,trunkGeometry)}
+  for(let i=0;i<(broad?8:9);i++){
+    let a=i*2.399+rnd()*.4,y=h*(broad?.48+i*.043:.30+i*.064),length=h*(broad?range(.13,.25):.24*(1-i*.083)),xx=Math.cos(a)*length+lean,zz=Math.sin(a)*length;
+    beamBetween([lean,y,0],[xx,y+h*.15,zz],radius*(.37-i*.021),barkMat,g,trunkGeometry);
+    for(let k=0;k<2;k++){
+      let q=a+(k===0?-.64:.64),cx=xx+Math.cos(q)*length*.43,cz=zz+Math.sin(q)*length*.43,cy=y+h*.17;
+      beamBetween([xx,y+h*.13,zz],[cx,cy,cz],radius*.105,barkMat,g,trunkGeometry);
+      let sz=h*(broad?range(.25,.36):range(.20,.29));
+      for(let f=0;f<3;f++)foliageCards.push({x:x+cx,y:g.position.y+cy,z:z+cz,scale:sz,rx:f===0?.12:f===1?Math.PI/2-.23:.61,ry:q+f*1.05,rz:range(-.24,.24)});
+    }
+  }
+  block(x,z,Math.max(.34,radius*2),Math.max(.34,radius*2));
+}
 function car(x,z,c){let g=new T.Group();g.position.set(x,.03,z);scene.add(g);roundedBox(0,.58,0,1.92,.63,4.18,.13,mat(c,.32),g);roundedBox(0,.81,1.45,1.82,.14,1.18,.06,mat(c,.32),g);roundedBox(0,.80,-1.47,1.82,.12,1.13,.055,mat(c,.32),g);let profile=new T.Shape();profile.moveTo(-1.18,0);profile.lineTo(1.13,0);profile.lineTo(.64,.62);profile.lineTo(-.65,.62);profile.closePath();let cab=new T.ExtrudeGeometry(profile,{depth:1.6,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:2});cab.translate(0,0,-.8);let cabin=new T.Mesh(cab,darkglass);cabin.castShadow=true;cabin.receiveShadow=true;cabin.rotation.y=Math.PI/2;cabin.position.set(0,.81,-.12);g.add(cabin);box(0,1.45,-.12,1.65,.10,1.36,mat(c,.35),g);for(let side of [-1,1]){box(side*.83,1.10,-.12,.07,.63,.08,mat(c,.35),g);box(side*.965,.7,-.15,.025,.025,3.50,mat(0xb3b4b1,.38),g);box(side*.98,.83,.03,.075,.045,.20,mat(0x969da4,.38),g);box(side*1.01,.99,.73,.19,.14,.20,mat(c,.35),g)}for(let end of [-1,1])box(0,.43,end*2.08,1.85,.18,.13,mat(0x92999f,.4),g);for(let s of [-1,1])for(let f of [-1,1]){let w=mesh(new T.CylinderGeometry(.38,.38,.27,24),mat(0x191c20),s*.98,.4,f*1.3,1,1,1,g);w.rotation.z=Math.PI/2;let hub=cyl(s*1.14,.4,f*1.3,.17,.04,mat(0x8c939a),g);hub.rotation.z=Math.PI/2}for(let s of [-1,1]){box(s*.65,.61,2.06,.43,.22,.07,emissive(0xf6d9a8,.4),g);box(s*.65,.61,-2.06,.43,.22,.07,emissive(0xc33042,.6),g)}for(let end of [-1,1]){box(0,.59,end*2.11,.58,.23,.05,mat(0xbab9a8),g);box(0,.58,end*2.145,.43,.13,.015,mat(0x343b40),g)}for(let i=0;i<7;i++)box(-.48+i*.16,.67,2.125,.065,.17,.025,mat(0x252c30),g);
   for(const side of [-1,1]){
     const wiper=box(side*.32,.94,.89,.37,.018,.028,mat(0x2d3539),g);
@@ -697,14 +733,40 @@ function canPlant(x,z) {
   return sceneryClear.every(([px,pz])=>Math.hypot(x-px,z-pz)>3.7)
     && obstacles.every(o=>Math.abs(x-o.x)>o.w+.68||Math.abs(z-o.z)>o.d+.68);
 }
-for(let i=0;i<135;i++){
+for(let i=0;i<175;i++){
   const x=range(-53,53),z=range(-62,38);
-  if((Math.abs(x)>28||z<-31)&&canPlant(x,z))tree(x,z,range(3.9,8.5));
+  if((Math.abs(x)>26||z<-32)&&canPlant(x,z)&&surfaceAt(x,z)==='leaves'||(Math.abs(x)>35&&canPlant(x,z)))tree(x,z,range(4.5,10.0));
 }
 for(const [x,z,height] of [[-13,28,5.4],[-14.3,24.8,4.5],[13.2,25,5.8],[-18,14,4.4],[12,-9,4.9],[20,-6,5.4],[-16,-22,5.7],[-24,-24,6.7],[-22,-32,7.3],[-15,-39,6.8],[16,-39,7.4],[15,-32,6.3],[6.5,-48,6.5]]) {
   if(canPlant(x,z))tree(x,z,height);
 }
 
+// Additional silhouettes and real street-facing shop windows: small-town commercial strip.
+function streetBuilding(x,z,rot,w,d,label,kind){
+  const g=propGroup([x,z]);g.rotation.y=rot;
+  const cream=mat(0xc0ad8e,.92),frame=mat(0x4b514c,.8),body=kind==='diner'?mat(0x9c9d8e,.79):redBrick;
+  box(0,.12,0,w+.3,.24,d+.3,concrete,g);box(0,1.66,0,w,3.0,d,body,g);
+  const top=mat(0x41494b,.93);box(0,3.28,0,w+.25,.32,d+.25,top,g);
+  box(0,3.56,-d*.42,w,.36,.15,body,g);
+  box(0,2.82,d/2+.085,w+.06,.40,.18,cream,g);
+  plaque(g,label,0,2.83,d/2+.186,w*.76,.29);
+  for(const side of [-1,1]){
+    let cx=side*w*.27;box(cx,1.61,d/2+.025,w*.39,1.46,.06,frame,g);
+    box(cx,1.61,d/2+.071,w*.36,1.31,.04,emissive(kind==='diner'?0xb88757:0x776a51,.32),g);
+    for(let i=0;i<4;i++)box(cx-w*.14+i*w*.092,1.61,d/2+.10,.044,1.36,.035,frame,g);
+    box(cx,1.61,d/2+.105,w*.37,.05,.035,frame,g);
+    box(cx,.81,d/2+.14,w*.40,.12,.25,cream,g);
+  }
+  box(0,1.4,d/2+.047,.92,2.13,.09,frame,g);box(0,1.62,d/2+.107,.74,1.45,.035,darkglass,g);box(.30,1.22,d/2+.15,.04,.16,.025,cream,g);
+  for(let k=0;k<Math.floor(w/.37);k++){let x=-w/2+.18+k*.37;let strip=box(x,2.52,d/2+.49,.36,.075,.94,kind==='diner'?(k%2?mat(0x8e3834):cream):mat(0x57644e),g);strip.rotation.x=.24}
+  box(0,.04,d/2+.69,w+.45,.08,1.38,pavement,g);houseSurface(x,z,rot,0,d/2+.69,w+.45,1.38,.08);
+  if(kind==='diner'){box(0,3.64,-.25,2.15,.42,1.25,top,g);for(let k=0;k<4;k++)box(-.77+k*.5,3.66,.40,.22,.19,.04,frame,g)}
+  localLamp(g,0,2.7,d/2+.51,0xffcb93,24,7);solid(g,0,0,w,d);
+}
+streetBuilding(19.2,25.9,-Math.PI/2,7.8,4.6,'HAWKINS DINER','diner');
+streetBuilding(-23.6,24.5,Math.PI/2,6.7,4.5,'GENERAL STORE','store');
+groundRoute([[6.7,25.9],[12.4,25.9],[16.4,25.9]],1.5,pavement,.058);
+groundRoute([[-6.7,26.8],[-15,26.8],[-20.8,24.5]],1.5,pavement,.058);
 const roadPaint=mat(0x9f9e8a,.78), grateSteel=mat(0x434847,.68);
 const crosswalkZ=19.2;
 for(const x of [-3.75,-2.5,-1.25,0,1.25,2.5,3.75]){
@@ -1121,7 +1183,7 @@ function batchScenery() {
     const material=object.material;
     if(material!==contactMat&&(!material.isMeshStandardMaterial||material.transparent))return;
     for(let node=object;node&&node!==scene;node=node.parent)if(separate.includes(node))return;
-    if(object.parent===scene&&object.scale.x>=35)return;
+    if(object===terrainMesh||object.parent===scene&&object.scale.x>=35)return;
     pos.setFromMatrixPosition(object.matrixWorld);
     const key=[object.material.id,object.castShadow,object.receiveShadow,Math.floor(pos.x/18),Math.floor(pos.z/18)].join('/');
     if(!entries.has(key))entries.set(key,[]);
@@ -1178,6 +1240,12 @@ const groundPlants=new T.InstancedMesh(plantGeo,new T.MeshStandardMaterial({colo
 for(let i=0;i<3600&&plantCount<900;i++){let x=range(-38,38),z=range(-53,38);if(!canPlant(x,z)||!['grass','leaves'].includes(surfaceAt(x,z)))continue;pDummy.position.set(x,.012,z);pDummy.rotation.set(0,rnd()*6.28,0);pDummy.scale.setScalar(range(.65,1.45));pDummy.updateMatrix();groundPlants.setMatrixAt(plantCount++,pDummy.matrix)}groundPlants.count=plantCount;groundPlants.instanceMatrix.needsUpdate=true;scene.add(groundPlants);
 // First-aid cabinet, a visible workshop prop only, no health-system changes.
 const kit=propGroup(shopPoint(-1.75,-1.80));box(0,1.39,0,.24,.31,.14,mat(0xd7d8c8),kit);box(.125,1.39,0,.012,.16,.045,mat(0x9a3e39),kit);box(.126,1.39,0,.012,.045,.15,mat(0x9a3e39),kit);
+const cardMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),foliageMaterial,foliageCards.length);const cardDummy=new T.Object3D();
+for(let i=0;i<foliageCards.length;i++){const f=foliageCards[i];cardDummy.position.set(f.x,f.y,f.z);cardDummy.rotation.set(f.rx,f.ry,f.rz);cardDummy.scale.set(f.scale,f.scale,1);cardDummy.updateMatrix();cardMesh.setMatrixAt(i,cardDummy.matrix)}
+cardMesh.instanceMatrix.needsUpdate=true;cardMesh.receiveShadow=true;scene.add(cardMesh);
+// Realistic asphalt wear and a light-reflecting road shoulder, not a featureless slab.
+const wearCanvas=document.createElement('canvas');wearCanvas.width=256;wearCanvas.height=512;const wc=wearCanvas.getContext('2d');const wg=wc.createLinearGradient(0,0,256,0);wg.addColorStop(0,'rgba(14,17,18,0)');wg.addColorStop(.24,'rgba(14,17,18,.24)');wg.addColorStop(.68,'rgba(14,17,18,.16)');wg.addColorStop(1,'rgba(14,17,18,0)');wc.fillStyle=wg;wc.fillRect(0,0,256,512);
+const wearMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(wearCanvas),transparent:true,opacity:.65,depthWrite:false});for(const x of [-2.7,-1.15,1.15,2.7]){let m=mesh(new T.PlaneGeometry(.61,70),wearMat,x,.039,5);m.rotation.x=-Math.PI/2}
 const rockDetail=new T.InstancedMesh(foliageGeo,mat(0x6d7065),130),fernDetail=new T.InstancedMesh(new T.ConeGeometry(1,1,7),mat(0x405b36),180);
 const detailDummy=new T.Object3D();let rockCount=0,fernCount=0;
 for(let i=0;i<900&&rockCount<130;i++){let x=range(-44,44),z=range(-54,38);if(!canPlant(x,z)||surfaceAt(x,z)!=='grass'&&surfaceAt(x,z)!=='leaves')continue;let r=range(.055,.20);detailDummy.position.set(x,r*.19,z);detailDummy.scale.set(r,r*.43,r*.74);detailDummy.rotation.set(0,rnd()*6.28,0);detailDummy.updateMatrix();rockDetail.setMatrixAt(rockCount++,detailDummy.matrix)}
@@ -1197,7 +1265,7 @@ if(gateClosingAt){
   if(remaining===0){gateClosingAt=0;gate.visible=false;gate.scale.setScalar(1);}
 }core.scale.x=.75+Math.sin(time*2)*.07;ringMat.opacity=.65+Math.sin(time*3)*.14;membrane.uniforms.clock.value=time;lamps[1].intensity=66*(Math.sin(time*3.1)> .97&&stage<2?.23:1);lampHalos[1].material.opacity=lamps[1].intensity/82;targetMarker.visible=false;campaign.animate(time);diamond.rotation.y=time*1.3;
 if(state==='cinema')cinematicFrame(dt);if(state==='menu'){camera.position.x=8+Math.sin(time*.19)*1.3;camera.lookAt(-4,1.8,-10)}if(state==='play'){yaw+=(keys.ArrowLeft?1:0)*dt*1.8-(keys.ArrowRight?1:0)*dt*1.8;pitch=Math.max(-1.12,Math.min(1.12,pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.5));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);let dx=joyX+(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=joyY+(keys.KeyS?1:0)-(keys.KeyW?1:0);let mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag}if(now<focusUntil&&mag<.12&&lookId===null&&!keys.ArrowLeft&&!keys.ArrowRight){let d=focusYaw-yaw;yaw+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*4);camera.rotation.y=yaw}else if(mag>.12||lookId!==null)focusUntil=0;const running=(sprinting||keys.ShiftLeft)&&mag>.14;
-const speed=running?6.1:3.75;
+const speed=running?5.4:2.55;
 const vx=(dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed,vz=(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*speed;
 const smoothing=1-Math.exp(-dt*(mag>.04?13:18));
 vel.x+=(vx-vel.x)*smoothing;vel.z+=(vz-vel.z)*smoothing;
@@ -1222,7 +1290,7 @@ torch.position.y=(portrait?-.288:phoneLandscape?-.242:-.355)+Math.sin(time*8)*Ma
 torch.position.x=(portrait?camera.aspect*.25:phoneLandscape?.425:.36)+Math.cos(time*4.5)*Math.min(.008,moving*.0025);
 torch.rotation.z=.04+Math.sin(time*5)*Math.min(.016,moving*.004);torch.rotation.x=-.035+Math.sin(time*(running?10:7))*.010*Math.min(1,moving/3);torch.rotation.y=-.08+Math.sin(time*2.5)*.008;
 footDistance+=moved;
-if(footDistance>(running?1.65:1.15)){footDistance-=running?1.65:1.15;fx('step',{surface:surfaceAt(camera.position.x,camera.position.z),running});}if(moving<.12)footDistance=Math.min(footDistance,.26);
+if(footDistance>(running?1.42:.91)){footDistance-=running?1.42:.91;fx('step',{surface:surfaceAt(camera.position.x,camera.position.z),running,speed:moving});}if(moving<.12)footDistance=Math.min(footDistance,.26);
 const nav=campaign.nav();
 const d=nav.distance;
 $('objective').textContent=nav.title;
