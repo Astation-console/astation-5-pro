@@ -1837,6 +1837,14 @@ function refreshLawn(force=false){
  }
  grassBlades.count=count;grassBlades.instanceMatrix.needsUpdate=true;if(grassBlades.instanceColor)grassBlades.instanceColor.needsUpdate=true;
 }
+function batchShrubs(){
+ scene.updateMatrixWorld(true);const groups=new Map();
+ scene.traverse(o=>{if(o.isMesh&&o.geometry===shrubGeo){if(!groups.has(o.material))groups.set(o.material,[]);groups.get(o.material).push(o);}});
+ for(const [material,objects] of groups){const inst=new T.InstancedMesh(shrubGeo,material,objects.length);
+  for(let i=0;i<objects.length;i++){inst.setMatrixAt(i,objects[i].matrixWorld);objects[i].parent.remove(objects[i]);}
+  inst.instanceMatrix.needsUpdate=true;inst.receiveShadow=true;scene.add(inst);}
+}
+batchShrubs();
 batchScenery();
 campaign=window.createHawkinsCampaign({
   T,$,tr,scene,camera,locations,propGroup,box,cyl,mesh,mat,emissive,geos,pass,npcPass,clearInteraction,floorAt,shopPoint,
@@ -1849,7 +1857,7 @@ function storyBeat(id){
  const lines={signalTrace:['Prąd wrócił. Dlaczego radio nadal odpowiada?','The power is back. Why is the radio still answering?'],stoppedClock:['22:41. Dokładnie ta sama godzina.','10:41 PM. Exactly the same time.'],relayLog:['Odpowiedź przyszła przed pytaniem. To niemożliwe.','The answer came before the question. That is impossible.'],silentReceiver:['Szczelina jest zamknięta. Ale coś w mieście nadal nadaje.','The opening is sealed. But something in town is still transmitting.']};
  const line=lines[id];if(line)subtitle('ALEX',tr(...line),5500);
 }
-let last=performance.now(),time=0,footDistance=0,saveTime=0,mapRefresh=0;const vec=new T.Vector3();showMenu();sync();refreshLawn(true);function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;canopyClock.value=time;if((++lawnFrame%12)===0)refreshLawn();groundPlants.count=Math.min(plantCount,quality==='HIGH'?600:320);groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
+let last=performance.now(),time=0,footDistance=0,saveTime=0,mapRefresh=0;const vec=new T.Vector3();showMenu();sync();refreshLawn(true);function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;canopyClock.value=time;if((++lawnFrame%12)===0)refreshLawn();groundPlants.count=Math.min(plantCount,quality==='HIGH'?600:320);groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';fernDetail.count=Math.min(fernCount,quality==='HIGH'?180:85);particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
 if(gateClosingAt){
   const remaining=Math.max(0,1-(now-gateClosingAt)/1250);
   gate.scale.set(Math.max(.02,remaining),1,Math.max(.02,remaining));
