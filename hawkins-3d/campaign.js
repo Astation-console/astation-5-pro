@@ -10,6 +10,8 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   const I = (pl, en) => ({pl, en});
   const localized = value => tr(value.pl, value.en);
   const items = {
+    operatorTape:{note:true,title:I('Archiwum 181 · Operator nocny','Archive 181 · Night Operator'),body:I('Odebrano o 22:41. Znacznik nadania: 23:17. Na końcu taśmy wydrukowano: SEKTOR 164 / SZAFKA PRZY SYRENIE.','Received at 10:41 PM. Transmitted at 11:17 PM. The end of the tape is stamped: SECTOR 164 / CABINET BY THE SIREN.')},
+    fieldTape:{note:true,title:I('Archiwum 181 · Druga strona taśmy','Archive 181 · Side B'),body:I('Operator nie uciekł z przepompowni. Przeniósł swój nadajnik do warsztatu i puścił ostrzeżenie wstecz. Godzina 22:41 to moment, w którym Alex odebrał wiadomość.','The operator never fled the pumping station. He moved the transmitter to the workshop and sent his warning back in time. Alex picked up the message at 10:41 PM.')},
     stoppedClock:{note:true,title:I('Zegar 22:41','Clock 10:41 PM'),body:I('Zegar uliczny zatrzymał się o 22:41. Lampy już działają, a wskazówki nadal stoją. To nie zwykła awaria.','The street clock stopped at 10:41 PM. The lights work again, but its hands have not moved. This was no ordinary outage.')},
     relayLog:{note:true,title:I('Dziennik nadajnika 071','Transmitter 071 log'),body:I('071 — próba zakończona przed uruchomieniem. Zapis odebrano o 22:41, wysłano o 23:17. Źródło: polana. Ktoś odbierał odpowiedzi, zanim nadano pytania.','071 — test completed before startup. Received at 10:41 PM, transmitted at 11:17 PM. Source: clearing. Someone received replies before sending the questions.')},
     silentReceiver:{title:I('Odczyt po zamknięciu','Post-closure reading'),body:I('Sygnał 071 zniknął. Pozostał pojedynczy impuls z kierunku miasta. Nie pochodzi z polany.','Signal 071 is gone. A single pulse remains from the direction of town. It is not coming from the clearing.')},
@@ -23,7 +25,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     markerC:{title:I('Znacznik polowy 3','Field marker 3'),body:I('Trzeci przenośny znacznik Willa.','Will’s third portable marker.')},
     masterTape:{title:I('Taśma 23:17','Tape 23:17'),body:I('Po rozdzieleniu impulsów słychać czwartą ścieżkę. Na jej końcu ktoś powtarza numer 071.','Separating the bursts reveals a fourth track. Someone repeats number 071 at the end.')},
     finalLetter:{note:true,title:I('Koperta od Joyce','Joyce’s envelope'),body:I('Na zdjęciu widać polanę i trzy ustawione przekaźniki. Na odwrocie widnieje godzina 22:41, ta sama, o której przestały działać zegary.\n\nZdjęcie powstało przed pierwszą rozmową Alexa z Mikiem. Ktoś wiedział, którędy pójdziemy.','The photograph shows the clearing and three relays in place. The back is marked 10:41 PM, the time the clocks stopped.\n\nIt was taken before Alex first spoke to Mike. Someone knew where we were going.')},
-    frequency:{note:true,title:I('Dziennik radioamatora','Radio log'),body:I('22:39 — lokalna muzyka.\n22:41 — szum na kanale 7.\n22:45 — trzy impulsy.\n\nDo sprawdzenia: czy radio odpowiada również po odłączeniu anteny?','10:39 PM — local music.\n10:41 PM — static on channel 7.\n10:45 PM — three bursts.\n\nDoes the radio still answer when the antenna is disconnected?')},
+    frequency:{note:true,title:I('Dziennik radioamatora','Radio log'),body:I('22:39 — lokalna muzyka.\n22:41 — szum na kanale 7.\n22:45 — trzy impulsy.\n\nNa marginesie: 11 / 8 / 1 · zapisywać każdy kanał osobno.\n\nDo sprawdzenia: czy radio odpowiada również po odłączeniu anteny?','10:39 PM — local music.\n10:41 PM — static on channel 7.\n10:45 PM — three bursts.\n\nIn the margin: 11 / 8 / 1 · log each channel individually.\n\nDoes the radio still answer when the antenna is disconnected?')},
     postcard:{note:true,title:I('Pocztówka z Hawkins','Hawkins postcard'),body:I('Pozdrowienia z Hawkins! Na odwrocie ktoś dopisał: „Jeśli znów zgaśnie światło, patrz na wschodnią stronę ulicy”.','Greetings from Hawkins! Someone added a line on the back: “If the lights go out again, watch the east side of the street.”')},
     arcade:{title:I('Żeton z salonu gier','Arcade token'),body:I('Mosiężny żeton miejscowego salonu. Ktoś wyrył na nim małą błyskawicę.','A brass token from the local arcade with a small lightning bolt scratched into it.')},
     map:{note:true,title:I('Mapa ścieżek Max','Max’s trail map'),body:I('Skrót z ulicy do szopy zaczyna się przy skrzyżowaniu. Od szopy można obejść mokradło zachodnią ścieżką.\n\n— Max','The shortcut from the street to the shed starts at the junction. From the shed, take the west trail around the marsh.\n\n— Max')},
@@ -32,8 +34,9 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     mixtape:{title:I('Kaseta Max','Max’s mixtape'),body:I('Ręcznie opisana kaseta. Na stronie B widnieje napis „na drogę do domu”.','A handwritten cassette. Side B is labelled “for the way home.”')},
     dispatch:{note:true,title:I('Zapis dyżurnego','Dispatch log'),body:I('Zgłoszenie 071: sześć domów bez światła. Na miejscu stwierdzono zasilanie.\n\nDopisek: wszystkie zegary zatrzymały się na 22:41.','Call 071: six houses without lights. Power was confirmed on site.\n\nAddendum: every clock stopped at 10:41 PM.')}
   };
-  const names = {mike:'Mike',max:'Max',lucas:'Lucas',joyce:'Joyce',will:'Will',eleven:'Nastka / Eleven',hopper:'Hopper'};
+  const names = {operator:'Operator 181',mike:'Mike',max:'Max',lucas:'Lucas',joyce:'Joyce',will:'Will',eleven:'Nastka / Eleven',hopper:'Hopper'};
   const speech = {
+    'operator-181':['operator','Tutaj operator sto osiemdziesiąt jeden. Jeśli słyszysz ten zapis, radio odbiera z wyprzedzeniem. Zanotuj godzinę: dwudziesta druga czterdzieści jeden. I zostaw włączone światło.','This is Operator One Eight One. If you can hear this, the radio is receiving ahead of time. Write down the time: 10:41 PM. And leave the light on.'],
     "mike-call":["mike", "Alex, wreszcie cię słyszę. Kiedy zgasło światło, radio odtworzyło mój głos, zanim zdążyłem nacisnąć nadawanie. Max i Lucas są przy stacji. Pomóż im przywrócić prąd. Wtedy sprawdzimy, czy echo zniknie.", "Alex, I can finally hear you. When the lights went out, the radio replayed my voice before I even pressed transmit. Max and Lucas are at the station. Help them restore power. Then we can see if the echo goes away."],
     "max-fuse":["max", "Otworzyłam szafkę i znalazłam puste gniazda. Jeden bezpiecznik jest przy ciężarówce, drugi przy skrzynce z narzędziami. Weź oba, a ja zostanę tu, żeby nikogo nie dopuścić do przewodów.", "I opened the cabinet and found empty sockets. One fuse is by the truck and the other is by the toolbox. Get both. I’ll stay here to keep people away from the wires."],
     "lucas-power":["lucas", "Masz oba? Dobra. Odtworzyłem kolejność ze schematu: niebieski, żółty, czerwony. Po uruchomieniu sprawdź radio. Jeśli dalej będzie szumiało, to nie przez brak prądu.", "Got both? Good. I worked out the order from the diagram: blue, yellow, red. Check the radio after you bring the power back. If it’s still hissing, the blackout wasn’t the cause."],
@@ -125,11 +128,11 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     will:[0xd8ad93,0x473b30,0x9a6f5c,0x34495a,.99],eleven:[0xd3a68c,0x574139,0x866b99,0x3c465e,.97],
     hopper:[0xd3a585,0x594638,0x8a7954,0x4a4b39,1.18]
   };
-  const actorSphere=new T.SphereGeometry(1,16,12);
+  const actorSphere=new T.SphereGeometry(1,14,10);
   function skinRings(rows,segments=40,warp=null,keepRows=false){
-    const refined=[];const interp=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+    const refined=[];const subdivisions=keepRows?3:2;const interp=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
     for(let i=0;i<rows.length-1;i++){const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[Math.min(rows.length-1,i+2)];
-      for(let k=0;k<3;k++){let t=k/3;refined.push([b[0]+(c[0]-b[0])*t,Math.max(.0005,interp(a[1],b[1],c[1],d[1],t)),Math.max(.0005,interp(a[2],b[2],c[2],d[2],t)),interp(a[3]||0,b[3]||0,c[3]||0,d[3]||0,t),interp(a[4]||0,b[4]||0,c[4]||0,d[4]||0,t)])}}
+      for(let k=0;k<subdivisions;k++){let t=k/subdivisions;refined.push([b[0]+(c[0]-b[0])*t,Math.max(.0005,interp(a[1],b[1],c[1],d[1],t)),Math.max(.0005,interp(a[2],b[2],c[2],d[2],t)),interp(a[3]||0,b[3]||0,c[3]||0,d[3]||0,t),interp(a[4]||0,b[4]||0,c[4]||0,d[4]||0,t)])}}
     refined.push(rows.at(-1));if(keepRows)rows.splice(0,rows.length,...refined);else rows=refined;
     const p=[],uv=[],idx=[];
     for(let i=0;i<rows.length;i++){const [y,rx,rz,zc=0,xc=0]=rows[i];for(let k=0;k<=segments;k++){let a=k/segments*Math.PI*2,x=xc+rx*Math.sin(a),z=zc+rz*Math.cos(a);if(warp)z+=warp(x,y,a);p.push(x,y,z);uv.push(k/segments,i/(rows.length-1));if(i&&k){let b=i*(segments+1)+k;idx.push(b-segments-2,b-segments-1,b-1,b-1,b-segments-1,b)}}}
@@ -227,7 +230,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       }
     }
     // A single shaped head: integrated bridge, nose and chin (no separate cheek balls).
-    const head=new T.Group();head.position.set(0,1.436,0);body.add(head);
+    const head=new T.Group();head.position.set(0,1.446,-.004);body.add(head);
     const headRows=[[-.115,.002,.003,.012],[-.104,.038,.045,.010],[-.086,.060,.062,.005],[-.065,.073,.073,.003],[-.040,.083,.079,0],[-.013,.093,.083,0],[.020,.096,.083,-.003],[.050,.092,.084,-.007],[.080,.087,.083,-.011],[.110,.072,.071,-.014],[.133,.043,.046,-.016],[.145,.002,.003,-.017]];
     const gaussian=(x,y,cx,cy,wx,wy)=>Math.exp(-(((x-cx)/wx)**2+((y-cy)/wy)**2));
     const warp=(x,y,a)=>Math.max(0,Math.cos(a))**5*(.018*gaussian(x,y,0,.012,.014,.028)+.013*gaussian(x,y,0,.034,.014,.042)+.009*gaussian(x,y,0,-.006,.023,.013)+.005*gaussian(x,y,0,-.052,.034,.017)+.005*gaussian(Math.abs(x),y,.055,-.005,.028,.027));
@@ -253,8 +256,9 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       const forward=T.MathUtils.smoothstep(z,.024,.094);
       const warmth=forward*(gaussian(Math.abs(x),y,.060,-.012,.025,.026)*.16+gaussian(x,y,0,.013,.024,.030)*.08);
       const underEye=forward*gaussian(Math.abs(x),y,facial.eye,facial.ey-.011,.023,.012)*.13;
-      const beard=key==='hopper'?forward*gaussian(x,y,0,-.076,.070,.028)*.20:0;
-      tint.copy(baseSkin).lerp(warmed,warmth).lerp(shadow,underEye+beard);
+      const beard=key==='hopper'?forward*gaussian(x,y,0,-.079,.077,.028)*.31:0;
+      const freckle=key==='max'&&y>-.028&&y<.025&&(Math.sin(x*1340)*Math.cos(y*920)>.83)?.17:0;
+      tint.copy(baseSkin).lerp(warmed,warmth).lerp(shadow,underEye+beard+freckle*forward);
       skinColors.push(tint.r,tint.g,tint.b);
     }
     headGeometry.setAttribute('color',new T.Float32BufferAttribute(skinColors,3));
@@ -267,10 +271,10 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const eyelids=[];
     function patch(cx,cy,rx,ry,depth,material,shapeFn=null){
       const vertices=[cx,cy,front(cx,cy)+depth],idx=[];
-      for(let k=0;k<=40;k++){const a=k/40*Math.PI*2,ux=Math.cos(a),uy=Math.sin(a),x=cx+rx*ux,y=cy+ry*uy*(shapeFn?shapeFn(ux,uy):1);vertices.push(x,y,front(x,y)+depth);if(k>0)idx.push(0,k,k+1)}
+      for(let k=0;k<=24;k++){const a=k/24*Math.PI*2,ux=Math.cos(a),uy=Math.sin(a),x=cx+rx*ux,y=cy+ry*uy*(shapeFn?shapeFn(ux,uy):1);vertices.push(x,y,front(x,y)+depth);if(k>0)idx.push(0,k,k+1)}
       const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(idx);geo.computeVertexNormals();return mesh(geo,material,0,0,0,1,1,1,head)
     }
-    function contour(points,r,m){const curve=new T.CatmullRomCurve3(points.map(([x,y,d])=>new T.Vector3(x,y,front(x,y)+d)));return mesh(new T.TubeGeometry(curve,24,r,6,false),m,0,0,0,1,1,1,head)}
+    function contour(points,r,m){const curve=new T.CatmullRomCurve3(points.map(([x,y,d])=>new T.Vector3(x,y,front(x,y)+d)));return mesh(new T.TubeGeometry(curve,Math.max(3,points.length*2),r,5,false),m,0,0,0,1,1,1,head)}
     for(const side of [-1,1]){
       const ear=oval(head,face,side*.094,-.004,-.006,.015,.026,.013);ear.rotation.z=-side*.14;
       oval(head,mat(skin,.92),side*.097,-.006,.002,.008,.015,.005);
@@ -282,7 +286,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       const lidPoints=[];for(let k=0;k<=8;k++){const u=-1+2*k/8;lidPoints.push([x+u*rx,y+ry*Math.sqrt(Math.max(0,1-u*u))*(.60+.40*(1-Math.abs(u))),.006])}
       contour(lidPoints,.0016,mat(skin,.86));
       const browY=y+.022,brow=[];for(let k=0;k<7;k++){const u=-1+2*k/6;brow.push([x+u*.021,browY+.003*Math.cos(u*Math.PI/2)+side*u*.001,.0035])}contour(brow,.0018,locks);
-      for(let k=0;k<12;k++){let u=-1+2*k/11,xx=x+u*.020,yy=browY+.003*Math.cos(u*Math.PI/2);contour([[xx,yy-.001,.003],[xx+side*.0025,yy+.003,.003]],.00065,locks)}
+
       const blink=patch(x,y,rx+.003,ry+.002,.010,face,aperture);blink.visible=false;eyelids.push(blink);
       const nx=side*(key==='lucas'?.011:.009);
       patch(nx,-.008,.0038,.0017,.0015,mat(key==='lucas'?0x604034:0x986c59,.92));
@@ -297,9 +301,13 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const hairTex=new T.CanvasTexture(hairCanvas);hairTex.colorSpace=T.SRGBColorSpace;avatarHair.set(key,new T.MeshStandardMaterial({map:hairTex,roughness:.88}));}
     const hairMat=avatarHair.get(key);
     const hairRows=[[.037,.094,.084,-.014],[.067,.101,.092,-.014],[.103,.092,.084,-.018],[.133,.063,.062,-.019],[.153,.014,.015,-.02],[.156,.001,.001,-.02]];
+    const hairSurface=(x,y,a)=>{
+      const s=Math.sin(a*9+y*21),c=Math.cos(a*13-y*38),rise=Math.max(0,1-Math.abs(y-.095)/.09);
+      return rise*(s+c)*.0019;
+    };
     const cap=shape(head,hairMat,style.hair==='buzz'?
       [[.055,.091,.080,-.008],[.079,.089,.085,-.010],[.112,.074,.073,-.015],[.136,.045,.047,-.016],[.149,.003,.003,-.017]]:
-      hairRows,36);
+      hairRows,36,hairSurface);
     function hairLock(points,radius,material=hairMat){
       const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
       return mesh(new T.TubeGeometry(curve,12,radius,6,false),material,0,0,0,1,1,1,head);
@@ -320,12 +328,18 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(key==='max')for(const side of [-1,1])hairLock([[side*.009,.140,.042],[side*.043,.128,.077],[side*.074,.092,.080],[side*.088,.045,.047]],.017);
     }else if(style.hair==='curls'){
       const capRows=[[.055,.097,.083,-.012],[.080,.101,.091,-.012],[.125,.100,.088,-.013],[.154,.093,.079,-.014],[.167,.070,.059,-.014],[.171,.002,.002,-.014]];
-      shape(head,hairMat,capRows,52);for(let i=0;i<25;i++){let a=i*2.399,r=Math.sqrt((i+.5)/25)*.091;oval(head,hairMat,Math.cos(a)*r,.154-.014*(r/.091)**2,Math.sin(a)*r*.83-.012,.012,.014,.013)}
+      cap.visible=false;
+      shape(head,hairMat,capRows,44,(x,y,a)=>hairSurface(x,y,a)*1.8);
+      for(let i=0;i<12;i++){
+        const a=i*2.399,r=Math.sqrt((i+.5)/12)*.074;
+        oval(head,hairMat,Math.cos(a)*r,.159-.019*(r/.074)**2,Math.sin(a)*r*.84-.013,.012,.008,.013);
+      }
     }
     else if(style.hair!=='buzz')for(let k=0;k<9;k++){
-      const side=k-4,x=side*.015;
-      const lock=oval(head,hairMat,x,style.hair==='bowl'?.083+.012*(side/4)**2:.099+side*.002,.070,.019,style.hair==='bowl'?.029:.024,.022);
-      lock.rotation.z=key==='hopper'?-.58:style.hair==='waves'?.43:0;
+      const side=k-4,x=side*.016;
+      const frontEdge=style.hair==='bowl'?.052+.014*(side/4)**2:.064+side*.004;
+      const frontDepth=.083-Math.abs(side)*.006;
+      hairLock([[x-.018,.132,.029],[x-.012,.109,.063],[x,frontEdge+.011,frontDepth],[x+.003,frontEdge,frontDepth-.003]],style.hair==='bowl'?.009:.011);
     }
     if(key==='joyce')for(let i=0;i<9;i++)oval(head,hairMat,(i-4)*.014,.077,.075,.012,.030,.021);
 
@@ -606,6 +620,10 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     open(item.note?'note':'item',localized(item.title));
     panelBody.append(text(localized(item.body),'documentText'));
     closeButton.textContent=item.note?tr('Schowaj notatkę','Put away note'):tr('Wróć do gry','Return to game');
+    if(id==='operatorTape'){
+      const [person,pl,en]=speech['operator-181'];
+      panelBody.append(button(tr('Odtwórz transmisję 181','Play transmission 181'),()=>api.speak(names[person],tr(pl,en),'operator-181')));
+    }
     if(fromBag)panelBody.append(button(tr('Ekwipunek','Inventory'),inventory));
     else panelBody.append(text(tr('Zapisano w ekwipunku','Saved in inventory'),'campaignHint'));
   }
@@ -674,20 +692,32 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   }
   function tune(){
     open('tune',tr('Radio w warsztacie','Workshop radio'));
-    panelBody.append(text(tr('W trzech krótkich impulsach kryje się rozmowa. Przesuwaj pokrętło, aż wskaźnik sygnału zapali się na zielono.','Three short bursts conceal a conversation. Turn the dial until the signal indicator lights up green.')));
+    panelBody.append(text(tr('Wybierz kanał z mocnym sygnałem i odbierz transmisję.','Find the channel with a strong signal and receive the transmission.')));
     const meter=document.createElement('progress');meter.max=6;
-    const label=document.createElement('label');
-    const dial=document.createElement('input');dial.type='range';dial.min=1;dial.max=12;dial.value=2;
-    dial.setAttribute('aria-label',tr('Kanał','Channel'));
+    const label=text('','campaignProgress');label.setAttribute('role','status');
+    const channels=document.createElement('div');channels.className='radioChannels';
+    channels.setAttribute('role','group');channels.setAttribute('aria-label',tr('Kanały','Channels'));
     const confirm=button(tr('Odbierz transmisję','Receive transmission'),()=>{api.fx('radio');close();speak('mike-call');pendingConversation={step,wait:.35};});
-    function update(){
-      const value=Number(dial.value);
-      label.textContent=tr('Kanał ','Channel ')+value;
-      meter.value=Math.max(0,6-Math.abs(7-value));
-      confirm.disabled=value!==7;
+    const sequence=[11,8,1];
+    let sequenceIndex=0;
+    function select(channel,listen){
+      label.textContent=tr('Kanał ','Channel ')+channel;
+      meter.value=Math.max(0,6-Math.abs(7-channel));
+      confirm.disabled=channel!==7;
+      [...channels.children].forEach((key,i)=>key.setAttribute('aria-pressed',String(i+1===channel)));
+      if(!listen)return;
+      api.fx('tune',channel);
+      if(bag.has('operatorTape'))return;
+      sequenceIndex=channel===sequence[sequenceIndex]?sequenceIndex+1:channel===sequence[0]?1:0;
+      if(sequenceIndex!==sequence.length)return;
+      add('operatorTape',true);
+      close();
+      speak('operator-181');
+      api.toast(tr('Odkryto archiwum 181','Archive 181 discovered'));
     }
-    dial.oninput=()=>{update();api.fx('tune',Number(dial.value));};update();
-    panelBody.append(label,dial,meter,confirm);
+    for(let i=1;i<=12;i++)channels.append(button(String(i).padStart(2,'0'),()=>select(i,true)));
+    select(2,false);
+    panelBody.append(label,channels,meter,confirm);
   }
   function puzzle(kind){
     const isPower=kind==='power';
@@ -857,6 +887,9 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     for(const id of ['relay1','relay2','relay3']){const lever=entries[id]?.group.userData.relayLever;if(lever)lever.rotation.z+=((lever.userData.target??-.65)-lever.rotation.z)*Math.min(1,dt*12);}
     for(const actor of actors.values()){
       const {group,model,person}=actor;
+      const near=Math.abs(camera.position.x-group.position.x)<29&&Math.abs(camera.position.z-group.position.z)<29;
+      group.visible=near;
+      if(!near)continue;
       const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z,d=Math.hypot(dx,dz);
       const talking=person===lastSpeaker&&(api.dialogueBusy?.()??performance.now()<speakingUntil);
       let moving=false;
@@ -897,7 +930,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const model=avatar(person,group);
     return {group,model};
   }
-  return {load,snapshot,legacyStage,nav,actionLabel,interact,inventory,close,animate,sceneActor,
+  return {load,snapshot,gaitPose,hasItem:id=>bag.has(id),findTape(){if(!bag.has('fieldTape')){add('fieldTape');read('fieldTape');}},legacyStage,nav,actionLabel,interact,inventory,close,animate,sceneActor,
     soundPhase:()=>step<5?1:step<12?2:step<15?3:4,
     repaired:()=>step>=5, anomalyOpen:()=>step>=7&&step<=14, finished:()=>step===goals.length-1,
     optionalPoints:()=>[],

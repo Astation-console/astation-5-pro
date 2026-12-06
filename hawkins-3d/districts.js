@@ -178,11 +178,21 @@ window.buildHawkinsDistricts = function buildHawkinsDistricts(api) {
   box(0,.33,0,.62,.06,.43,concrete,fuse);
   const cartridge=cyl(0,.415,0,.063,.33,cream,fuse);cartridge.rotation.z=Math.PI/2;
   for(const x of [-.137,.137])cyl(x,.415,0,.070,.062,rust,fuse).rotation.z=Math.PI/2;
+  const archive=group(164,-8.7);
+  box(0,.1,0,.98,.2,.77,concrete,archive);
+  roundedBox(0,.73,0,.76,1.08,.46,.03,steel,archive);
+  box(0,.75,-.24,.66,.91,.034,dark,archive);
+  box(0,.76,-.266,.52,.70,.019,mat(0x5c6358),archive);
+  box(.18,.79,-.289,.043,.15,.035,cream,archive);
+  box(0,1.04,-.287,.27,.11,.015,rust,archive);
+  const archiveLight=box(0,1.04,-.30,.07,.032,.02,emissive(0xd0a361,.05),archive);
+  block(164,-8.7,.78,.5);
   const pulse=new T.Mesh(new T.RingGeometry(.93,1,44),new T.MeshBasicMaterial({color:0x84e8ff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
   pulse.rotation.x=-Math.PI/2;pulse.visible=false;scene.add(pulse);
   let pulseAge=3;
   function scan(x,z){pulse.position.set(x,.16,z);pulseAge=0;pulse.visible=true;}
-  function animate(dt,time,step,activated){
+  function animate(dt,time,step,activated,archiveAvailable){
+    archiveLight.material.emissiveIntensity=archiveAvailable?.3+.36*Math.sin(time*2.7)**2:.045;
     fuse.visible=step===4;
     pulseAge+=dt;
     pulse.visible=pulseAge<1.6;
@@ -192,7 +202,7 @@ window.buildHawkinsDistricts = function buildHawkinsDistricts(api) {
     }
     const open=step>=6;
     gateArm.rotation.x+=((open?-1.42:0)-gateArm.rotation.x)*Math.min(1,dt*3);
-    rotor.rotation.z+=dt*(step<10?5.8:.35);
+    rotor.rotation.z+=dt*(step<8?5.8:step<10?2.55:.35);
     const high=step>=7&&step<13;
     basin.position.y+=((high?.24:.055)-basin.position.y)*Math.min(1,dt*.7);
     river.material.opacity=.88+Math.sin(time*.78)*.024;
@@ -205,5 +215,5 @@ window.buildHawkinsDistricts = function buildHawkinsDistricts(api) {
     }
     for(const [index,lamp] of columns.entries())lamp.material.emissiveIntensity=step<13?.62+.43*Math.sin(time*2.9+index*1.6)**2:.16;
   }
-  return {animate,barrierState,scan,dynamic:[gateArm,rotor,alarm,basin,fuse,...Object.values(nodes).map(node=>node.g),...columns]};
+  return {animate,barrierState,scan,dynamic:[gateArm,rotor,alarm,basin,fuse,archiveLight,...Object.values(nodes).map(node=>node.g),...columns]};
 };

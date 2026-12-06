@@ -4,14 +4,14 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
   const {T, $, tr, scene, camera, suv, districts}=api;
   const plans=[
     ['Odbierz zgłoszenie Joyce','Answer Joyce’s call',[-8.35,22.7],'Rozdziały 3–5 · Wschodnie Hawkins','Chapters 3–5 · East Hawkins'],
-    ['Wsiądź do samochodu Hoppera','Get into Hopper’s car',[31,-19.35],'Joyce zgłosiła awarię przepompowni.','Joyce reported a failure at the pumping station.'],
+    ['Wsiądź do samochodu Hoppera','Get into Hopper’s car',[31,-19.35],'Sygnał 071 przestawił zasuwy. Do przepompowni prowadzi jedyna droga przez most.','Signal 071 moved the floodgates. The only route to the station is across the bridge.'],
     ['Jedź do mostu','Drive to the bridge',[79,-18],'Joystick: gaz w górę, hamulec i cofanie w dół.','Stick up to accelerate, down to brake and reverse.'],
     ['Sprawdź panel przy moście','Check the bridge controller',[84.55,-9.6],'Otwórz przejazd na wschodni brzeg.','Open the crossing to the east bank.'],
     ['Przynieś zapasowy bezpiecznik','Find a spare fuse',[81.3,-24.3],'Magazyn służb znajduje się po drugiej stronie ulicy.','The service depot is across the road.'],
     ['Włóż bezpiecznik w panelu','Fit the fuse in the controller',[84.55,-9.6],'Zasilanie podniesie szlaban mostu.','Power will lift the bridge barrier.'],
     ['Jedź przez most do pompowni','Drive across to the pumping station',[120,-18],'Wróć do samochodu i przejedź przez most.','Return to the car and cross the bridge.'],
     ['Ustal, skąd płynie woda','Trace the reversed flow',[133,-15.15],'Sprawdź przepompownię od strony drogi.','Inspect the pumping station from the road.'],
-    ['Odetnij trzy obwody pomp','Isolate the three pump circuits',[126,-10.25],'Masz 25 sekund od pierwszego przełączenia.','You have 25 seconds after the first switch.'],
+    ['Odetnij trzy obwody pomp','Isolate the three pump circuits',[126,-10.25],'Odcinaj obwody w dowolnej kolejności. Masz 25 sekund od pierwszego przełączenia.','Isolate the circuits in any order. The first switch starts a 25-second countdown.'],
     ['Podejdź do wejścia przekaźników','Reach the relay access point',[145,-14.5],'Nastka zbada źródło sygnału.','Eleven will investigate the signal source.'],
     ['Wycisz odbiorniki jako Nastka','Silence the receivers as Eleven',[154,-26.35],'Brzegi najpierw, odbiornik środkowy na końcu.','Outer receivers first, center receiver last.'],
     ['Wróć do wyjścia przed alarmem','Reach the exit before the alarm',[175,-10.25],'Sygnał ucichł. Biegnij do syreny.','The signal is down. Run to the siren.'],
@@ -24,10 +24,12 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
     8:[['p1',126,-10.25],['p2',132,-10.25],['p3',138,-10.25]],
     10:[['s1',154,-26.35],['s3',170,-26.35],['s2',162,-26.35]]
   };
-  let step=0, driving=false, throttle=0, steering=0, timeLeft=0;
+  let step=0, driving=false, speed=0, steering=0, timeLeft=0, cameraHeading=0;
   let activated=new Set();
   const carPosition=suv.position;
-  const cameraTarget=new T.Vector3(), lookTarget=new T.Vector3();
+  const cameraTarget=new T.Vector3(), lookTarget=new T.Vector3(), cameraFocus=new T.Vector3();
+  const secret=[164,-9.65];
+  const driveSteps=[2,6,13];
   const initialCar=[31,-19.35,Math.PI/2];
 
   function character(){return step===10||step===11?'Nastka':step>0?'Hopper':'Alex';}
@@ -37,7 +39,7 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
     return tr('5 / OSTATNI SYGNAŁ','5 / THE LAST SIGNAL');
   }
   function carPose(x,z,angle){
-    carPosition.set(x,.07,z);suv.rotation.set(0,angle,0);throttle=0;steering=0;
+    carPosition.set(x,.07,z);suv.rotation.set(0,angle,0);speed=0;steering=0;cameraHeading=angle;
   }
   function reset(saved,ready){
     step=ready?Math.max(0,Math.min(plans.length-1,Number(saved?.step)|0)):0;
@@ -52,8 +54,13 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
   function snapshot(){return {step,car:[carPosition.x,carPosition.z,suv.rotation.y],activated:[...activated]};}
   function mark(id){activated.add(id);}
   function puzzleTarget(){
-    const remaining=puzzles[step]?.find(([id])=>!activated.has(id));
-    return remaining?[remaining[1],remaining[2]]:null;
+    const pending=puzzles[step]?.filter(([id])=>!activated.has(id));
+    if(!pending?.length)return null;
+    // The center relay can be isolated only after both repeaters.
+    const available=step===10&&pending.length>1?pending.filter(([id])=>id!=='s2'):pending;
+    const {x,z}=camera.position;
+    const remaining=available.reduce((best,node)=>!best||Math.hypot(node[1]-x,node[2]-z)<Math.hypot(best[1]-x,best[2]-z)?node:best,null);
+    return remaining;
   }
   function carDoor(){
     const angle=suv.rotation.y;
@@ -64,14 +71,17 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
   }
   function getPoint(){
     if([1,2,6,13].includes(step)&&!driving)return carDoor();
-    return puzzleTarget()||plans[step][2];
+    const node=puzzleTarget();
+    return node?node.slice(1):plans[step][2];
   }
   function nav(){
     const p=plans[step],point=getPoint();
     const [x,z]=driving?[carPosition.x,carPosition.z]:[camera.position.x,camera.position.z];
     const distance=Math.hypot(point[0]-x,point[1]-z);
     const carNearby=Math.hypot(carPosition.x-x,carPosition.z-z)<3.15;
-    const nearby=driving?Math.abs(throttle)<.75?{id:'exit'}:null:
+    const canRead=step>=11&&api.hasArchive()&&!api.hasSideB()&&Math.hypot(secret[0]-x,secret[1]-z)<1.9&&api.clearInteraction(x,z,...secret);
+    const nearby=driving?Math.abs(speed)<.75?{id:'exit'}:null:
+      canRead?{id:'archive'}:
       [1,2,6,13,15].includes(step)&&carNearby?{id:'enter'}:
       step!==15&&![1,2,6,13].includes(step)&&distance<2.1&&api.clearInteraction(x,z,...point)?{id:'target'}:null;
     let title=tr(p[0],p[1]),reason=tr(p[3],p[4]);
@@ -84,6 +94,7 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
       index:step+1,total:plans.length,collected:8,kind:driving?'drive':'investigate',markerHeight:1.75};
   }
   function actionLabel(entry){
+    if(entry.id==='archive')return tr('Otwórz szafkę 181','Open cabinet 181');
     if(entry.id==='enter')return tr('Wsiądź','Enter vehicle');
     if(entry.id==='exit')return tr('Wysiądź','Exit vehicle');
     return tr(plans[step][0],plans[step][1]);
@@ -105,12 +116,12 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
     if(!api.pass(...door)&&!force){
       api.toast(tr('Zatrzymaj auto przy wolnym poboczu','Stop next to a clear shoulder'));return;
     }
-    driving=false;api.vehicleMode(false);throttle=0;
+    driving=false;api.vehicleMode(false);speed=0;
     moveTo(...door,Math.PI+suv.rotation.y);
     api.save();
   }
   function enter(){
-    driving=true;throttle=0;api.vehicleMode(true);api.fx('switch');
+    driving=true;speed=0;steering=0;cameraHeading=suv.rotation.y;api.vehicleMode(true);followCar(1,0);api.fx('switch');
     if(step===1)progress(2);
     api.sync();
   }
@@ -129,25 +140,26 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
   function interact(){
     const n=nav(), action=n.nearby;
     if(!action)return;
+    if(action.id==='archive'){api.findSideB();return;}
     if(action.id==='enter'){enter();return;}
     if(action.id==='exit'){exit();return;}
     switch(step){
       case 0:
         moveTo(29.35,-15.1,-1.7);progress(1);sceneBeat('dispatch');return;
-      case 3:progress(4);sceneBeat('bridge');return;
+      case 3:progress(4);api.radio('bridge');return;
       case 4:progress(5);api.toast(tr('Zapasowy bezpiecznik zabrany','Spare fuse collected'));return;
       case 5:mark('bridge');progress(6);api.fx('relay');return;
-      case 7:progress(8);sceneBeat('pump');return;
+      case 7:progress(8);api.radio('pump');return;
       case 8:
       case 10:{
         if(step===10)districts.scan(camera.position.x,camera.position.z);
-        const [id]=puzzles[step].find(([key])=>!activated.has(key));
+        const [id]=puzzleTarget();
         mark(id);api.fx('relay');
         if(step===8&&!timeLeft)timeLeft=25;
         if(!puzzleTarget()){
           timeLeft=step===10?32:0;
           progress(step+1);
-          if(step===11)sceneBeat('escape');
+          if(step===11)api.radio('escape');
         }else{api.sync();api.save();}
         return;
       }
@@ -170,39 +182,76 @@ window.createHawkinsContinuation = function createHawkinsContinuation(api) {
     }
     return true;
   }
+  function followCar(dt,velocity) {
+    const angle=suv.rotation.y,difference=angle-cameraHeading;
+    cameraHeading+=Math.atan2(Math.sin(difference),Math.cos(difference))*(1-Math.exp(-dt*5.5));
+    const fx=Math.sin(cameraHeading),fz=Math.cos(cameraHeading);
+    const dist=5.1+Math.min(1.7,Math.abs(velocity)*.12);
+    cameraFocus.set(carPosition.x,1.66,carPosition.z);
+    const chase=api.cameraDistance(carPosition.x,carPosition.z,-fx,-fz,dist);
+    cameraTarget.set(carPosition.x-fx*chase,2.52+chase*.18,carPosition.z-fz*chase);
+    camera.position.lerp(cameraTarget,1-Math.exp(-dt*9));
+    if(chase<dist-.1)camera.position.copy(cameraTarget);
+    lookTarget.copy(cameraFocus);
+    const lead=Math.max(-.8,velocity*.19);lookTarget.x+=fx*lead;lookTarget.z+=fz*lead;
+    camera.lookAt(lookTarget);
+  }
   function drive(dt,xInput,zInput,braking){
     if(!driving)return;
-    const desired=braking?0:zInput<-.08?-zInput*14:zInput>.08?-zInput*4.3:0;
-    throttle+=(desired-throttle)*(1-Math.exp(-dt*(braking?12:desired?2.45:3.4)));
-    steering+=(xInput-steering)*(1-Math.exp(-dt*7));
-    const yaw=suv.rotation.y-steering*dt*1.56*Math.min(1,Math.abs(throttle)/4.3)*Math.sign(throttle);
-    const dx=Math.sin(yaw)*throttle*dt,dz=Math.cos(yaw)*throttle*dt;
-    if(vehicleClear(carPosition.x+dx,carPosition.z+dz,yaw)){
-      carPosition.x+=dx;carPosition.z+=dz;suv.rotation.y=yaw;
-    }else{
-      if(Math.abs(throttle)>3)api.fx('fault');
-      throttle*=.22;
-    }
-    suv.rotation.z+=((-steering*Math.min(.09,Math.abs(throttle)*.006))-suv.rotation.z)*Math.min(1,dt*5);
-    for(const wheel of suv.userData.wheels||[])wheel.rotateY(throttle*dt/.38);
-    const angle=suv.rotation.y,fx=Math.sin(angle),fz=Math.cos(angle);
-    cameraTarget.set(carPosition.x-fx*6.6,3.55,carPosition.z-fz*6.6);
-    camera.position.lerp(cameraTarget,1-Math.exp(-dt*7));
-    lookTarget.set(carPosition.x+fx*3.4,1.2,carPosition.z+fz*3.4);
-    camera.lookAt(lookTarget);
-    api.drivingHud(Math.abs(throttle),angle);
-    if([2,6,13].includes(step)&&Math.hypot(carPosition.x-plans[step][2][0],carPosition.z-plans[step][2][1])<4.2){
-      if(step===2){
-        carPose(79.4,-18,Math.PI/2);exit(true);progress(3);
-      }else if(step===6){
-        carPose(120,-18,Math.PI/2);exit(true);progress(7);
-      }else{
-        carPose(63,-18,-Math.PI/2);exit(true);progress(14);
+    const input=Math.abs(zInput)>.085?zInput:0;
+    const road=api.roadSurface(carPosition.x,carPosition.z)==='asphalt';
+    const target=driveSteps.includes(step)?plans[step][2]:null;
+    const toTarget=target?Math.hypot(carPosition.x-target[0],carPosition.z-target[1]):Infinity;
+    const parking=toTarget<3.6;
+    const oldSpeed=speed;
+    const grip=road?1:.76;
+    const maxForward=Math.min(road?17:8,Math.sqrt(Math.max(0,toTarget-2.8)*15));
+    const desired=braking||parking?0:input<0?-input*maxForward:-input*4.6;
+    const brakingHard=braking||parking||desired*speed<0;
+    const acceleration=brakingHard?13.5:input?5.3*grip:2.6;
+    speed+=T.MathUtils.clamp(desired-speed,-acceleration*dt,acceleration*dt);
+    const steerTarget=-xInput*.57/(1+Math.abs(speed)*.075);
+    steering+=(steerTarget-steering)*(1-Math.exp(-dt*9));
+    const yaw=suv.rotation.y+Math.tan(steering)*speed*dt/2.6*grip;
+    const angle=(suv.rotation.y+yaw)*.5;
+    const dx=Math.sin(angle)*speed*dt,dz=Math.cos(angle)*speed*dt;
+    let travel=0;
+    const slices=Math.max(1,Math.ceil(Math.abs(speed)*dt/.27));
+    const originYaw=suv.rotation.y;
+    for(let i=1;i<=slices;i++){
+      const angle=originYaw+(yaw-originYaw)*i/slices;
+      const x=carPosition.x+dx/slices,z=carPosition.z+dz/slices;
+      if(!vehicleClear(x,z,angle)){
+        if(Math.abs(speed)>2.7)api.fx('fault');
+        speed=0;
+        break;
       }
+      carPosition.x=x;carPosition.z=z;suv.rotation.y=angle;
+      travel+=Math.hypot(dx,dz)/slices*Math.sign(speed);
+    }
+    const deck=carPosition.x>88.4&&carPosition.x<107.6?.14:.07;
+    carPosition.y+=(deck-carPosition.y)*(1-Math.exp(-dt*9));
+    const smoothing=1-Math.exp(-dt*8);
+    const lean=steering*Math.min(.16,Math.abs(speed)*.017);
+    suv.rotation.z+=(lean-suv.rotation.z)*smoothing;
+    const pitch=T.MathUtils.clamp((oldSpeed-speed)/Math.max(.015,dt)*.0035,-.05,.05);
+    suv.rotation.x+=(pitch-suv.rotation.x)*smoothing;
+    for(const {pivot,axle,front} of suv.userData.wheels){
+      pivot.rotation.y=front?steering:0;
+      axle.rotation.x+=travel/.38;
+    }
+    suv.userData.brakeLight.emissiveIntensity=brakingHard?2.2:.49;
+    suv.userData.reverseLight.emissiveIntensity=speed<-.22?.84:.08;
+    followCar(dt,speed);
+    api.drivingHud(Math.abs(speed),suv.rotation.y,parking?'P':speed<-.2?'R':'D');
+    if(parking&&Math.abs(speed)<.5){
+      const next=step+1;
+      const door=carDoor();
+      if(api.pass(...door)){exit();progress(next);}
     }
   }
   function animate(dt,time,canAct){
-    districts.animate(dt,time,step,activated);
+    districts.animate(dt,time,step,activated,step>=11&&api.hasArchive()&&!api.hasSideB());
     if(!canAct||!timeLeft)return;
     timeLeft=Math.max(0,timeLeft-dt);
     if(timeLeft>0)return;
