@@ -190,10 +190,21 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
  #hud .map{width:66px;height:66px}#hud .compass{min-height:22px;font-size:10px;padding:3px 7px}
 }
 @media(orientation:portrait){#hud .mission{max-width:57vw}#hud .map{width:76px;height:76px}#controls .actions{gap:7px}}
+/* 7.3 signal tracking: compact, non-obstructive markers */
+#marker{pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 3px #000);z-index:2}
+#marker i{width:26px;height:26px;transform:none;border:0;background:none;box-shadow:none;margin:0 auto 2px;color:#edca89}
+#marker i svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 4px #b58b51)}
+#marker[data-kind="talk"] i{color:#c7e0ca}#marker[data-kind="collect"] i{color:#e5ca87}#marker[data-kind="signal"] i{color:#91d2dd}
+#marker span{font-size:10px;display:inline-block;background:#111b23e8;border:1px solid #ad93604a;color:#f5e1b8;min-width:30px}
+#hud .compass{gap:7px;border-radius:4px;padding:4px 8px;min-width:86px;justify-content:center}
+#directionNeedle{width:15px;height:19px;clip-path:polygon(50% 0,95% 91%,50% 69%,5% 91%);background:linear-gradient(#f2d6a0,#b48e50)}
+#hud .compass.arrived #directionNeedle{background:#a7c7a8}
+#hud .compass.arrived #directionRange{color:#c4dfc3}
+@media (orientation:landscape) and (max-height:560px){#marker i{width:20px;height:20px}#hud .compass{min-width:74px;padding:3px 6px}#directionNeedle{width:12px;height:15px}}
 </style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>7.2 / HAWKINS AFTER DARK</div></div></div></div>
-<div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><div class="missionTop"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h10l3 3h13v15H3zM3 9V5h10l3 4h11v3"/><path d="M9 19h13m-13 4h8"/></svg><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><span id="missionIndex">01</span></div><b id="objective"></b><span id="lead"></span><div class="missionBottom"><span id="distance"></span><span id="evidenceCount"></span></div><div class="missionRail"><i id="missionFill"></i></div></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button" aria-label="Ekwipunek"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 8V5h10v3M7 10h18l3 5v13H4V15zM4 17h24M11 19v4m10-4v4"/><path d="M8 11v5m16-5v5"/></svg><span id="bagCount">0</span></button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"><span id="headingLabel">N</span><i id="directionNeedle"></i><span id="directionRange"></span></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i></i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
+<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>7.3 / SIGNAL & CHARACTER POLISH</div></div></div></div>
+<div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><div class="missionTop"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h10l3 3h13v15H3zM3 9V5h10l3 4h11v3"/><path d="M9 19h13m-13 4h8"/></svg><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><span id="missionIndex">01</span></div><b id="objective"></b><span id="lead"></span><div class="missionBottom"><span id="distance"></span><span id="evidenceCount"></span></div><div class="missionRail"><i id="missionFill"></i></div></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button" aria-label="Ekwipunek"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 8V5h10v3M7 10h18l3 5v13H4V15zM4 17h24M11 19v4m10-4v4"/><path d="M8 11v5m16-5v5"/></svg><span id="bagCount">0</span></button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"><span id="headingLabel">N</span><i id="directionNeedle"></i><span id="directionRange"></span></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z"/><circle cx="14" cy="14" r="3"/><path d="M14 5v4m0 10v4M5 14h4m10 0h4"/></svg></i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM13 11l-5 6-5 1m10-7 6 3 5-2m-10 0-2 9-7 7m7-7 9 2 3 5"/></svg></strong><span>RUN</span></button><button class="round" id="flash"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4h10l4 7-5 5v12h-8V16l-5-5zM7 11h18M12 19h8m-8 4h8"/><path d="M3 5l2 2m24-2-2 2M16 0v2"/></svg></strong><span>LIGHT</span></button><button class="round" id="interact"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19V9a2 2 0 0 1 4 0v6-9a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v6l1-2a2 2 0 0 1 4 1v6c0 5-4 8-8 8h-3c-3 0-5-2-7-5l-4-7a2 2 0 0 1 3-2z"/></svg></strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
 <div id="pause" class="hide"><div class="panel"><div class="eyebrow">HAWKINS 3D</div><h1 id="paused">PAUZA</h1><button class="btn" id="resume">WRÓĆ DO GRY</button><button class="btn alt" id="sound">DŹWIĘK: ON</button>
@@ -211,7 +222,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="footsteps-field.js?v=62"></script><script src="footsteps-natural.js?v=70"></script><script src="sound.js?v=70"></script>
-<script src="campaign.js?v=72"></script>
+<script src="campaign.js?v=73"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
 const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;const score=window.createHawkinsSound();let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
@@ -456,7 +467,10 @@ const [townX,townZ]=locations.townSign;
 townSign.position.set(townX,0,townZ);
 townSign.rotation.y=.17;
 scene.add(townSign);
-box(0,.035,.15,5.63,.07,2.65,dirt,townSign);
+// A single paved sign foundation, included in all vegetation and surface masks.
+box(0,.045,.36,5.82,.09,3.15,pavement,townSign);
+houseSurface(townX,townZ,.17,0,.36,5.82,3.15,.09,'concrete');
+for(const side of [-1,1])box(side*2.88,.085,.36,.065,.065,3.15,mat(0x696b63,.94),townSign);
 box(0,1.17,0,5.11,.12,.19,mat(0xb19970),townSign);
 box(0,3.015,0,4.87,.11,.21,mat(0x9b805a),townSign);
 const signWood=new T.MeshStandardMaterial({map:houseSiding,color:0x735640,bumpMap:houseSiding,bumpScale:.05,roughness:.9}), signBrass=mat(0xb4a17b,.55);
@@ -472,7 +486,7 @@ sq.strokeStyle='#bd9d65';sq.lineWidth=3;sq.beginPath();sq.moveTo(180,463);sq.lin
 let st=new T.CanvasTexture(sc);st.colorSpace=T.SRGBColorSpace;st.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());mesh(new T.PlaneGeometry(4.65,1.50),new T.MeshStandardMaterial({map:st,roughness:.76,emissive:0x78623c,emissiveIntensity:.13}),0,2.08,.159,1,1,1,townSign);
 for(let x of [-2.25,2.25])for(let y of [1.35,2.81])mesh(geos.sphere,signBrass,x,y,.173,.035,.035,.018,townSign);
 for(let x of [-1.65,1.65]){let spot=new T.SpotLight(0xffcd86,24,7,.54,.75,1.4);spot.position.set(x,.47,1.82);spot.target.position.set(x*.42,2.17,.16);townSign.add(spot,spot.target);roundedBox(x,.24,1.8,.22,.23,.26,.035,mat(0x383c3b),townSign)}
-block(townX,townZ,5.14,1.13);
+localBlock(townX,townZ,.17,0,0,5.14,1.13);
 
 const lamps=[],lampHalos=[];
 const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=128;let hctx=haloCanvas.getContext('2d'),hg=hctx.createRadialGradient(64,64,0,64,64,64);hg.addColorStop(0,'rgba(255,230,179,0.82)');hg.addColorStop(.14,'rgba(255,194,116,.31)');hg.addColorStop(.5,'rgba(255,168,74,.07)');hg.addColorStop(1,'rgba(255,150,60,0)');hctx.fillStyle=hg;hctx.fillRect(0,0,128,128);const haloTexture=new T.CanvasTexture(haloCanvas);
@@ -654,7 +668,22 @@ shopRoof.rotation.x=-.033;
 box(0,2.83,1.77,5.64,.36,.15,shopMetal,workshopModel);
 box(0,2.65,1.86,5.55,.05,.13,trimPaint,workshopModel);
 box(0,3.02,1.98,5.83,.11,.14,shopMetal,workshopModel);
-plaque(workshopModel,'ALEX RADIO REPAIR',0,2.84,1.856,3.27,.28);
+// Custom period-inspired enamel fascia, higher-resolution lettering and separate metal trim.
+const repairSign=new T.Group();workshopModel.add(repairSign);repairSign.position.set(0,2.85,1.944);
+const repairFrame=mat(0x6a6b60,.70),repairEdge=mat(0x302f2c,.84);
+roundedBox(0,0,0,4.70,.47,.074,.022,repairEdge,repairSign);
+const repairCanvas=document.createElement('canvas');repairCanvas.width=2048;repairCanvas.height=256;
+const rc=repairCanvas.getContext('2d');rc.fillStyle='#21312f';rc.fillRect(0,0,2048,256);
+const rg=rc.createLinearGradient(0,0,0,256);rg.addColorStop(0,'#354541');rg.addColorStop(1,'#192827');rc.fillStyle=rg;rc.fillRect(8,8,2032,240);
+rc.strokeStyle='#c2ab7b';rc.lineWidth=4;rc.strokeRect(17,17,2014,222);
+rc.fillStyle='#efe2c4';rc.textAlign='center';rc.textBaseline='middle';rc.font='bold 124px Georgia';rc.fillText('ALEX RADIO REPAIR',1064,103,1660);
+rc.font='600 35px Arial';rc.fillStyle='#d2bc95';rc.fillText('SERVICE  •  SHORTWAVE  •  ELECTRONICS',1064,203,1660);
+rc.strokeStyle='#d1bc95';rc.lineWidth=5;rc.beginPath();rc.arc(146,119,63,0,Math.PI*2);rc.stroke();
+for(let i=0;i<3;i++){rc.beginPath();rc.arc(146,119,18+i*17,-.8,.8);rc.stroke()}rc.fillRect(109,115,7,8);
+const rt=new T.CanvasTexture(repairCanvas);rt.colorSpace=T.SRGBColorSpace;rt.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+mesh(new T.PlaneGeometry(4.62,.415),new T.MeshStandardMaterial({map:rt,emissiveMap:rt,emissive:0xa98d62,emissiveIntensity:.23,roughness:.88}),0,0,.050,1,1,1,repairSign);
+for(const y of [-.222,.222])box(0,y,.045,4.72,.026,.033,repairFrame,repairSign);for(const x of [-2.35,2.35])box(x,0,.045,.025,.44,.033,repairFrame,repairSign);
+for(const x of [-2.25,2.25])for(const y of [-.178,.178])facingCylinder(repairSign,x,y,.054,.010,.008,repairFrame);
 for(const x of [-2.49,2.49]){
   box(x,1.44,1.68,.22,2.57,.20,trimPaint,workshopModel);
   box(x,1.77,1.80,.24,1.67,.055,boardEdge,workshopModel);
@@ -672,7 +701,8 @@ for(const side of [-1,1]){
 box(0,2.63,.65,1.19,.10,.20,shopMetal,workshopModel);
 box(0,2.57,.65,.99,.043,.13,emissive(0xdac6a0,.45),workshopModel);
 localLamp(workshopModel,0,2.43,.67,0xffd0a1,21,7.3);
-localLamp(workshopModel,0,2.68,2.03,0xffd1a2,5,3.1);
+// Keep illumination off the sign face to avoid the blown-out patch.
+for(const x of [-1.76,1.76]){box(x,2.60,2.06,.22,.07,.17,shopMetal,workshopModel);localLamp(workshopModel,x,2.53,2.11,0xf5c895,1.6,2.1);}
 
 makeRadioDesk(workshopModel);
 box(0,.84,-1.19,3.31,.10,.66,wood,workshopModel);
@@ -812,6 +842,8 @@ const sceneryClear = [...Object.values(locations),[0,-24],[-4,-27],[-7,-34],[4,-
 function pathDistance(x,z,route){let min=Infinity;const p=route.points;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));min=Math.min(min,Math.hypot(x-a.x-t*dx,z-a.z-t*dz))}return min}
 function hardGround(x,z,pad=0){
   if(Math.abs(x)<=6.9+pad&&z>=-30-pad&&z<=40+pad)return true;
+  // No decorative rocks, shrubs or blades on the town sign foundation or its rim.
+  {const dx=x-locations.townSign[0],dz=z-locations.townSign[1],c=Math.cos(.17),sn=Math.sin(.17),lx=dx*c-dz*sn,lz=dx*sn+dz*c;if(Math.abs(lx)<=3.01+pad&&Math.abs(lz-.36)<=1.69+pad)return true;}
   if(Math.abs(z+18)<=3.5+pad&&Math.abs(x)<=36+pad)return true;
   if(Math.abs(x)<=1.5+pad&&z>=-55-pad&&z<=-31+pad)return true;
   for(const f of walkSurfaces){const dx=x-f.x,dz=z-f.z,c=Math.cos(f.rot),sn=Math.sin(f.rot),lx=dx*c-dz*sn,lz=dx*sn+dz*c;if(Math.abs(lx-f.lx)<=f.w+pad&&Math.abs(lz-f.lz)<=f.d+pad)return true}
@@ -1405,13 +1437,17 @@ if(nav.point){
   $('directionNeedle').style.opacity=1;$('directionNeedle').style.transform='rotate('+(-diff*180/Math.PI)+'deg)';$('directionRange').textContent=Math.round(d)+'m';
   targetMarker.visible=false;
   targetMarker.position.set(x,2.10+floorAt(x,z)+Math.sin(time*2.7)*.08,z);diamond.scale.setScalar(now<missionPulse?.58+.08*Math.sin(time*12):.53);beam.visible=false;
-  vec.set(x,2.62,z).project(camera);
-  if(d>2.1&&Math.abs(diff)<1.17&&vec.z<1&&vec.y>-.85&&vec.y<.85&&Math.abs(vec.x)<.85){
-    $('marker').style.display='block';
-    $('marker').style.left=((vec.x*.5+.5)*100)+'%';
-    $('marker').style.top=((-vec.y*.5+.5)*100)+'%';
-    $('marker').querySelector('span').textContent=Math.round(d)+' m';
+  const markerY=nav.markerHeight??1.7;
+  camera.updateMatrixWorld(true);
+  vec.set(x,markerY,z).project(camera);
+  const marker=$('marker'),inView=Math.abs(diff)<1.17&&vec.z>-1&&vec.z<1&&vec.y>-.65&&vec.y<.62&&Math.abs(vec.x)<.72;
+  // One readable world target when visible; the compass needle guides to off-screen goals.
+  if(d>2.1&&inView){
+    marker.style.display='block';marker.style.left=((vec.x*.5+.5)*100)+'%';marker.style.top=((-vec.y*.5+.5)*100)+'%';
+    marker.querySelector('span').textContent=Math.round(d)+' m';marker.dataset.kind=nav.kind||'investigate';
   }
+  $('compass').classList.toggle('arrived',d<=2.1);$('directionRange').textContent=d<=2.1?tr('CEL','HERE'):Math.round(d)+' m';
+  $('directionNeedle').style.opacity=d<=2.1?.45:1;
 }
 drawMap();saveTime+=dt;if(saveTime>12){saveTime=0;save()}}
 updateShadows();renderer.render(scene,camera)}requestAnimationFrame(frame);
