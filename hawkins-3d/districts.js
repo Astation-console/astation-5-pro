@@ -17,13 +17,21 @@ window.buildHawkinsDistricts = function buildHawkinsDistricts(api) {
     box(x,y,z-.035,w+.08,h+.07,.08,steel,parent);
     mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:texture,roughness:.82,emissive:0x605343,emissiveIntensity:.23}),x,y,z+.016,1,1,1,parent);
   }
+  const lightPool=document.createElement('canvas');
+  lightPool.width=lightPool.height=48;
+  const poolCtx=lightPool.getContext('2d');
+  const poolGlow=poolCtx.createRadialGradient(24,24,1,24,24,24);
+  poolGlow.addColorStop(0,'rgba(239,185,115,.30)');poolGlow.addColorStop(1,'rgba(239,185,115,0)');
+  poolCtx.fillStyle=poolGlow;poolCtx.fillRect(0,0,48,48);
+  const poolTexture=new T.CanvasTexture(lightPool);poolTexture.colorSpace=T.SRGBColorSpace;
+  const poolMaterial=new T.MeshBasicMaterial({map:poolTexture,transparent:true,opacity:.58,depthWrite:false});
+  const poolPlane=new T.PlaneGeometry(1,1);
   function lamp(x,z,color=0xecc693){
     const g=group(x,z);
     cyl(0,2.1,0,.068,4.2,steel,g);
     box(.47,4.21,0,.96,.095,.12,steel,g);
     box(.88,4.13,0,.31,.073,.22,emissive(color,.72),g);
-    const light=new T.PointLight(color,21,11,1.8);
-    light.position.set(.9,3.98,0);g.add(light);
+    const pool=mesh(poolPlane,poolMaterial,.8,.060,0,4.7,2.8,1,g);pool.rotation.x=-Math.PI/2;
     block(x,z,.29,.29);
   }
   function industrial(x,z,w,d,label,color){
@@ -119,27 +127,40 @@ window.buildHawkinsDistricts = function buildHawkinsDistricts(api) {
   }
 
   // Pump machinery and protected walkway.
-  const pump=group(132,-21.5);
+  const pump=group(132,-24.12);pump.name='pump-platform';
   for(const x of [-4,0,4]){
-    cyl(x,.89,0,.69,1.63,steel,pump);
-    cyl(x,1.78,0,.74,.19,cream,pump);
-    beamBetween([x,.72,0],[x,1.12,-4],.17,rust,pump);
-    block(132+x,-21.5,1.39,1.39);
+    box(x,.13,0,1.56,.26,1.76,concrete,pump);
+    box(x,.31,0,1.35,.17,1.42,dark,pump);
+    cyl(x,.85,0,.53,.98,steel,pump);
+    cyl(x,1.32,0,.60,.123,rust,pump);
+    cyl(x,1.45,0,.39,.18,steel,pump);
+    for(const dx of [-.50,.50])for(const z of [-.53,.53])cyl(x+dx,.284,z,.039,.096,cream,pump);
+    beamBetween([x,.72,-.34],[x,.72,-1.23],.141,rust,pump);
+    beamBetween([x,.72,-1.23],[x,1.12,-1.23],.14,rust,pump);
+    block(132+x,-24.12,1.57,1.76);
   }
-  const rotor=group(132,-20.56);
-  rotor.position.y=1.38;
-  const shaft=mesh(new T.TorusGeometry(.36,.039,6,24),cream,0,0,0,1,1,1,rotor);
+  beamBetween([-5.3,1.12,-1.23],[5.3,1.12,-1.23],.16,rust,pump);
+  for(const x of [-5.1,-2,2,5.1]){
+    box(x,.046,-1.18,.27,.092,.29,concrete,pump);box(x,.58,-1.18,.092,1.06,.08,steel,pump);
+  }
+  const rotor=group(132,-23.53);
+  rotor.position.y=1.03;
+  beamBetween([0,.66,.48],[0,1.03,.62],.082,steel,pump);
+  const shaft=mesh(new T.TorusGeometry(.24,.029,6,20),cream,0,0,0,1,1,1,rotor);
   for(let i=0;i<5;i++){
     const a=i*Math.PI*2/5;
-    const blade=box(.23*Math.cos(a),.23*Math.sin(a),.01,.31,.065,.09,steel,rotor);blade.rotation.z=a;
+    const blade=box(.12*Math.cos(a),.12*Math.sin(a),.01,.22,.043,.071,steel,rotor);blade.rotation.z=a;
   }
-  const basin=box(133,.055,-4,18,.09,10,waterMat);
+  const basin=box(133,.055,-4,17.6,.09,9.7,waterMat.clone());
   for(const x of [124,142]){
     box(x,.39,-4,.22,.78,10.2,concrete);
     block(x,-4,.27,10.2);
   }
   box(133,.39,.96,18.3,.78,.26,concrete);block(133,.96,18.3,.26);
-  const alarm=box(0,3.34,2.68,.22,.13,.14,emissive(0xe74431,1.16),pump);
+  box(0,2.31,-.92,.17,3.72,.17,steel,pump);
+  box(0,4.14,-.92,.36,.13,.30,dark,pump);
+  const alarm=box(0,4.26,-.92,.22,.16,.17,emissive(0xe74431,1.16),pump);
+  alarm.name='mounted-alarm';
   const nodes={bridge:switchBox(84.5,-10.9),p1:switchBox(126,-11.4),p2:switchBox(132,-11.4),p3:switchBox(138,-11.4),
     s1:switchBox(154,-27.5,0x79d4ec),s2:switchBox(162,-27.5,0x79d4ec),s3:switchBox(170,-27.5,0x79d4ec),gate:switchBox(175,-11.7)};
   const columns=[];

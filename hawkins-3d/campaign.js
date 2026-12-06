@@ -125,7 +125,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     will:[0xd8ad93,0x473b30,0x9a6f5c,0x34495a,.99],eleven:[0xd3a68c,0x574139,0x866b99,0x3c465e,.97],
     hopper:[0xd3a585,0x594638,0x8a7954,0x4a4b39,1.18]
   };
-  const actorSphere=new T.SphereGeometry(1,28,20);
+  const actorSphere=new T.SphereGeometry(1,16,12);
   function skinRings(rows,segments=40,warp=null){
     const refined=[];const interp=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
     for(let i=0;i<rows.length-1;i++){const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[Math.min(rows.length-1,i+2)];
@@ -138,24 +138,35 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   }
 
   const styles={
-    max:{top:0x577e95,accent:0xd9a34b,eyes:0x59716a,hair:'long',shoes:0x9b8270},
-    mike:{top:0x587f93,accent:0xe5d5a5,eyes:0x63513e,hair:'waves',shoes:0x405261},
-    lucas:{top:0x78824b,accent:0xd9b57e,eyes:0x3c2c20,hair:'curls',shoes:0x78694e},
-    joyce:{top:0x64705c,accent:0xbeb9a3,eyes:0x5d4935,hair:'bob',shoes:0x554539},
-    will:{top:0x99715b,accent:0xddc69a,eyes:0x635c51,hair:'bowl',shoes:0x655a4d},
-    eleven:{top:0x78678e,accent:0xd4a58c,eyes:0x635442,hair:'bob',shoes:0x80694d},
-    hopper:{top:0x9b875d,accent:0x5e624c,eyes:0x626b55,hair:'short',shoes:0x3c3935}
+    max:{top:0xc2a44d,accent:0x64879a,eyes:0x59716a,hair:'long',shoes:0x9b8270},
+    mike:{top:0x31535c,accent:0x28464e,eyes:0x63513e,hair:'waves',shoes:0x405261},
+    lucas:{top:0x934839,accent:0x8e7962,eyes:0x3c2c20,hair:'curls',shoes:0x78694e},
+    joyce:{top:0x383b42,accent:0x666263,eyes:0x5d4935,hair:'bob',shoes:0x554539},
+    will:{top:0xb99c75,accent:0x8b9b9f,eyes:0x635c51,hair:'bowl',shoes:0x655a4d},
+    eleven:{top:0x315779,accent:0xc7b19c,eyes:0x635442,hair:'buzz',shoes:0x80694d},
+    hopper:{top:0x89765a,accent:0x78664f,eyes:0x626b55,hair:'short',shoes:0x3c3935}
   };
+  const avatarCloth=new Map(),avatarHair=new Map();
   function avatar(key,group){
     const [skin,hair,shirt,pants,scale]=profiles[key],style=styles[key],body=new T.Group();group.add(body);body.scale.setScalar(scale);
-    const face=mat(skin,.84),locks=mat(hair,.87),fabric=mat(style.top,.95),denim=mat(key==='max'?0x48586e:pants,.96),trim=mat(style.accent,.94),shoe=mat(style.shoes,.86),sole=mat(0xb1a79a,.94);
+    const face=mat(skin,.84),locks=mat(hair,.87),fabric=new T.MeshStandardMaterial({roughness:.91}),denim=new T.MeshStandardMaterial({roughness:.95}),trim=mat(style.accent,.94),shoe=mat(style.shoes,.86),sole=mat(0xb1a79a,.94);
     // Cloth weave with character-specific colors, instead of shiny uniform plastic.
-    for(const [m,col] of [[fabric,style.top],[denim,key==='max'?0x48586e:pants]]){
-      const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');c.fillStyle=new T.Color(col).getStyle();c.fillRect(0,0,128,128);
-      for(let y=0;y<128;y+=2){c.fillStyle='rgba(0,0,0,.065)';c.fillRect(0,y,128,1)}
-      for(let x=0;x<128;x+=3){c.fillStyle='rgba(255,255,255,.055)';c.fillRect(x,0,1,128)}
-      for(let k=0;k<8;k++){let x=k*17;c.fillStyle='rgba(0,0,0,.035)';c.fillRect(x,0,4,128)}
-      const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;m.map=t;m.color.setHex(0xffffff);m.needsUpdate=true;
+    for(const [index,m] of [fabric,denim].entries()){
+      const cacheKey=key+index;
+      if(!avatarCloth.has(cacheKey)){
+        const cv=document.createElement('canvas');cv.width=cv.height=128;
+        const c=cv.getContext('2d');c.fillStyle=new T.Color(index?pants:style.top).getStyle();c.fillRect(0,0,128,128);
+        for(let y=0;y<128;y+=3){c.fillStyle='#00000012';c.fillRect(0,y,128,1);}
+        if(!index&&['will','joyce'].includes(key)){
+          for(let n=0;n<128;n+=16){
+            c.fillStyle=key==='will'?'#d7c09d95':'#98a2a33e';c.fillRect(n,0,4,128);c.fillRect(0,n,128,4);
+            c.fillStyle=key==='will'?'#566c7b65':'#161c2088';c.fillRect(n+6,0,2,128);c.fillRect(0,n+6,128,2);
+          }
+        }
+        if(!index&&key==='mike')for(let y=6;y<128;y+=17){c.fillStyle='#162d3755';c.fillRect(0,y,128,3);}
+        const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;avatarCloth.set(cacheKey,tx);
+      }
+      m.map=avatarCloth.get(cacheKey);
     }
     const oval=(p,m,x,y,z,rx,ry,rz)=>mesh(actorSphere,m,x,y,z,rx,ry,rz,p);
     const shape=(p,m,rows,segments=28,warp=null)=>mesh(skinRings(rows,segments,warp),m,0,0,0,1,1,1,p);
@@ -187,12 +198,33 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       // Collar flaps are thin triangular surfaces.
       const cv=new T.BufferGeometry();cv.setAttribute('position',new T.Float32BufferAttribute([0,1.253,.062,side*.098,1.235,.077,side*.045,1.168,.103],3));cv.computeVertexNormals();mesh(cv,new T.MeshStandardMaterial({color:style.accent,side:T.DoubleSide,roughness:.94}),0,0,0,1,1,1,body);
     }
-    if(['max','mike','will','eleven'].includes(key)){
-      for(let k=0;k<3;k++){let y=.95+k*.061,rx=.135*w+(k*.004),rz=.096+k*.002;shape(body,k===1?trim:mat(key==='max'?0xd7e3dd:0xb7b09d),[[y,rx+.001,rz+.001],[y+.011,rx+.001,rz+.001]],40)}
-    }else{
-      box(0,1.048,.101,.008,.28,.009,trim,body);
-      for(let i=0;i<4;i++)oval(body,mat(0x4c4942),0,.91+i*.073,.105,.006,.006,.004);
-      for(const side of [-1,1])box(side*.074,1.115,.098,.064,.045,.009,trim,body);
+    if(['eleven','lucas'].includes(key)){
+      const trimRows=[[.84,.101,.098],[1.03,.092,.112],[1.17,.094,.111],[1.25,.056,.084]];
+      const shirt=new T.MeshStandardMaterial({color:key==='eleven'?0xceac9f:0x39594a,roughness:.87});
+      for(let i=0;i<trimRows.length-1;i++){
+        const [y,rx,z]=trimRows[i], [yy,rr,zz]=trimRows[i+1];
+        const positions=[-rx,y,z,rx,y,z,-rr,yy,zz,rr,yy,zz];
+        const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex([0,1,2,1,3,2]);g.computeVertexNormals();
+        mesh(g,shirt,0,0,0,1,1,1,body);
+      }
+      for(let i=0;i<5;i++){
+        const isLucas=key==='lucas';
+        box(0,.92+i*.055,.117,.127,.013,.004,
+          mat(isLucas?(i%2?0xb88153:0xe5d6b3):0xb58d83),body);
+      }
+      if(key==='eleven')shape(body,shirt,[[.68,.157,.109],[.73,.143,.105],[.83,.133,.107]],26);
+    }
+    const buttonColor=mat(0x514132,.72);
+    for(let i=0;i<(key==='mike'?2:4);i++)oval(body,buttonColor,0,1.079+i*.042,.110,.004,.004,.003);
+    for(const side of [-1,1]){
+      if(['hopper','lucas'].includes(key)){
+        box(side*.080,1.109,.108,.073,.043,.009,fabric,body);
+        box(side*.080,1.133,.113,.075,.011,.008,trim,body);
+      }
+      if(key==='max'||key==='lucas'){
+        const strap=oval(body,mat(key==='max'?0x584632:0x64727e),side*.116,1.131,.089,.013,.087,.009);
+        strap.rotation.z=side*.13;
+      }
     }
     // A single shaped head: integrated bridge, nose and chin (no separate cheek balls).
     const head=new T.Group();head.position.set(0,1.436,0);body.add(head);
@@ -244,11 +276,14 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     contour([[-lip,mouthY,.0015],[-lip*.52,mouthY+.002,.003],[0,mouthY+.001,.003], [lip*.52,mouthY+.002,.003],[lip,mouthY,.0015]],.0013,lipColor);
     contour([[-lip*.77,mouthY-.003,.002],[0,mouthY-.006,.0035],[lip*.77,mouthY-.003,.002]],.002,lipColor);
 
-    const hairCanvas=document.createElement('canvas');hairCanvas.width=256;hairCanvas.height=256;const hc=hairCanvas.getContext('2d');const base=new T.Color(hair);
+    if(!avatarHair.has(key)){const hairCanvas=document.createElement('canvas');hairCanvas.width=256;hairCanvas.height=256;const hc=hairCanvas.getContext('2d');const base=new T.Color(hair);
     hc.fillStyle=base.getStyle();hc.fillRect(0,0,256,256);for(let i=0;i<280;i++){let x=(i*37.17)%256;hc.strokeStyle=i%3?'rgba(0,0,0,.11)':'rgba(255,230,200,.14)';hc.lineWidth=.5+(i%4)*.24;hc.beginPath();hc.moveTo(x,-15);hc.bezierCurveTo(x+8,68,x-7,145,x+5,270);hc.stroke()}
-    const hairTex=new T.CanvasTexture(hairCanvas);hairTex.colorSpace=T.SRGBColorSpace;const hairMat=new T.MeshStandardMaterial({map:hairTex,roughness:.88});
+    const hairTex=new T.CanvasTexture(hairCanvas);hairTex.colorSpace=T.SRGBColorSpace;avatarHair.set(key,new T.MeshStandardMaterial({map:hairTex,roughness:.88}));}
+    const hairMat=avatarHair.get(key);
     const hairRows=[[.037,.094,.084,-.014],[.067,.101,.092,-.014],[.103,.092,.084,-.018],[.133,.063,.062,-.019],[.153,.014,.015,-.02],[.156,.001,.001,-.02]];
-    const cap=shape(head,hairMat,hairRows,52);
+    const cap=shape(head,hairMat,style.hair==='buzz'?
+      [[.055,.091,.080,-.008],[.079,.089,.085,-.010],[.112,.074,.073,-.015],[.136,.045,.047,-.016],[.149,.003,.003,-.017]]:
+      hairRows,36);
     if(style.hair==='long'||style.hair==='bob'){
       cap.position.y=.008;const length=style.hair==='long'?.22:.13;
       for(const side of [-1,1]){
@@ -259,12 +294,29 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(key==='max'){oval(head,hairMat,-.017,.120,.056,.067,.023,.026).rotation.z=.22;oval(head,hairMat,.055,.106,.056,.044,.018,.026).rotation.z=-.49}
     }else if(style.hair==='curls'){
       const capRows=[[.055,.097,.083,-.012],[.080,.101,.091,-.012],[.125,.100,.088,-.013],[.154,.093,.079,-.014],[.167,.070,.059,-.014],[.171,.002,.002,-.014]];
-      shape(head,hairMat,capRows,52);for(let i=0;i<64;i++){let a=i*2.399,r=Math.sqrt((i+.5)/64)*.091;oval(head,hairMat,Math.cos(a)*r,.154-.014*(r/.091)**2,Math.sin(a)*r*.83-.012,.012,.014,.013)}
+      shape(head,hairMat,capRows,52);for(let i=0;i<25;i++){let a=i*2.399,r=Math.sqrt((i+.5)/25)*.091;oval(head,hairMat,Math.cos(a)*r,.154-.014*(r/.091)**2,Math.sin(a)*r*.83-.012,.012,.014,.013)}
     }
-    else for(let k=0;k<8;k++){let lock=oval(head,hairMat,-.066+k*.019,.083,.067,.021,style.hair==='bowl'?.024:.019,.021);lock.rotation.z=style.hair==='waves'?.30:0}
+    else if(style.hair!=='buzz')for(let k=0;k<9;k++){
+      const side=k-4,x=side*.015;
+      const lock=oval(head,hairMat,x,style.hair==='bowl'?.083+.012*(side/4)**2:.099+side*.002,.070,.019,style.hair==='bowl'?.029:.024,.022);
+      lock.rotation.z=key==='hopper'?-.58:style.hair==='waves'?.43:0;
+    }
+    if(key==='joyce')for(let i=0;i<9;i++)oval(head,hairMat,(i-4)*.014,.077,.075,.012,.030,.021);
 
     if(key==='max'){for(const side of [-1,1]){const seam=oval(body,trim,side*.117,1.145,.085,.011,.075,.006);seam.rotation.z=side*.15}}
-    if(key==='hopper'){cyl(0,.15,-.005,.117,.018,fabric,head);oval(head,fabric,0,.177,-.010,.084,.035,.075);oval(body,mat(0xc9ae62,.48),-.081,1.15,.106,.019,.023,.006);oval(head,locks,0,-.041,.080,.025,.006,.005);oval(body,mat(0x3b342a),0,.817,0,.147,.020,.103)}
+    if(key==='hopper'){
+      oval(body,mat(0xb19452,.47),-.085,1.163,.118,.020,.027,.005);
+      oval(body,mat(0x685936),-.085,1.164,.124,.010,.012,.004);
+      for(const side of [-1,1]){
+        const moustache=oval(head,locks,side*.014,-.040,front(side*.014,-.040)+.004,.020,.009,.009);
+        moustache.rotation.z=side*-.20;
+        oval(head,locks,side*.068,-.069,front(side*.068,-.069)+.003,.012,.025,.004);
+      }
+      box(.031,-.055,.058,.063,.043,.005,mat(0xab4334),arms[0]);
+      for(let i=0;i<4;i++)box(.031,-.070+i*.010,.062,.060,.003,.004,mat(0xbfae8d),arms[0]);
+      box(.014,-.047,.065,.028,.022,.004,mat(0x364963),arms[0]);
+      oval(body,mat(0x3b342a),0,.817,0,.147,.020,.103);
+    }
     return {body,arms,legs,head,mouth,eyelids};
   }
 
