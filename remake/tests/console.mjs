@@ -14,7 +14,7 @@ export async function testRemake(browser,origin){
    await page.waitForFunction(()=>Number(document.querySelector('#session iframe')?.contentDocument?.querySelector('#score')?.textContent)>0);
    await page.getByRole('button',{name:'Exit game',exact:true}).click();
    await page.getByRole('button',{name:/Trophies 1 \/ 20/}).click();
-   await page.getByText('First flight',{exact:true}).waitFor();
+   await page.locator('#view').getByText('First flight',{exact:true}).waitFor();
    await page.getByRole('button',{name:'Store',exact:true}).click();
    await page.getByPlaceholder('Search games').fill('Mario');
    assert.equal(await page.locator('.game-card').count(),1);
