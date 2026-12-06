@@ -151,7 +151,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 }
 @keyframes missionPulse{0%{color:#fff4ce;text-shadow:0 0 16px #e6a759}100%{color:inherit;text-shadow:none}}.missionPulse{animation:missionPulse 1.4s ease-out}</style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>6.0 / LIVING HAWKINS</div></div></div></div>
+<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>6.1 / STREET & CHARACTER FIX</div></div></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><b id="objective"></b><span id="lead"></span><span id="distance"></span><span id="evidenceCount" style="color:#e0bb86;font-size:10px"></span></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button">EKWIPUNEK</button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i>◇</i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong>»</strong><span>RUN</span></button><button class="round" id="flash"><strong>◉</strong><span>LIGHT</span></button><button class="round" id="interact"><strong>✦</strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
@@ -169,8 +169,8 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
   </article>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="sound.js?v=60"></script>
-<script src="campaign.js?v=60"></script>
+<script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="sound.js?v=61"></script>
+<script src="campaign.js?v=61"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
 const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;const score=window.createHawkinsSound();let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
@@ -184,7 +184,7 @@ const locations = {
   recorder: [10.4,-36.8],
   relay: [-10.9,-31.25]
 };
-const spawn = [-8.65,23.05];
+const SHOP_ANGLE=Math.PI/2;const shopPoint=(x,z)=>[locations.workshop[0]+z,locations.workshop[1]-x];const spawn = [-7.65,20.8];
 function localUI(){document.documentElement.lang=lang;$('intro').textContent=tr('Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły. Sprawdź, skąd wraca sygnał.','July 1985. When the lights go out in Hawkins, Alex’s radio starts repeating conversations that haven’t happened yet. Trace where the signal is coming from.');$('new').textContent=tr('NOWA GRA','NEW GAME');$('continue').textContent=tr('KONTYNUUJ','CONTINUE');$('language').textContent='LANGUAGE: '+lang.toUpperCase();$('quality').textContent=tr('GRAFIKA: ','GRAPHICS: ')+quality;$('paused').textContent=tr('PAUZA','PAUSED');$('pauseBtn').setAttribute('aria-label',tr('Pauza','Pause'));
 $('run').lastElementChild.textContent=tr('BIEG','RUN');
 $('flash').lastElementChild.textContent=tr('LATARKA','LIGHT');
@@ -431,7 +431,7 @@ function propGroup([x,z]) {
   return group;
 }
 function solid(group,x,z,w,d) {
-  block(group.position.x+x,group.position.z+z,w,d);
+  localBlock(group.position.x,group.position.z,group.rotation.y,x,z,w,d);
 }
 function facingCylinder(group,x,y,z,r,depth,material) {
   const object=cyl(x,y,z,r,depth,material,group);
@@ -440,7 +440,7 @@ function facingCylinder(group,x,y,z,r,depth,material) {
 }
 function plaque(group,label,x,y,z,w,h) {
   box(x,y,z-.014,w+.055,h+.05,.028,agedSteel,group);
-  group.attach(sign(label,group.position.x+x,y,group.position.z+z+.012,w,h));
+  const panel=sign(label,0,0,0,w,h);group.add(panel);panel.position.set(x,y,z+.012);
 }
 function localLamp(group,x,y,z,rgb,intensity,reach) {
   const light=new T.PointLight(rgb,intensity,reach,1.8);
@@ -500,7 +500,7 @@ function makeRadioDesk(group) {
   for(let i=0;i<3;i++)box(-1.04,1.04+i*.035,-.028,.24,.009,.009,rubberCase,group);
 }
 
-const workshopModel=propGroup(locations.workshop);
+const workshopModel=propGroup(locations.workshop);workshopModel.rotation.y=SHOP_ANGLE;
 const siding=mat(0x5c6358,.92), boardEdge=mat(0x444c43), trimPaint=mat(0x827d67);
 const brick=mat(0x574239), mortar=mat(0x726857);
 const shopMetal=mat(0x464d50,.74);
@@ -528,9 +528,9 @@ function workshopWall(side){
 for(const side of [-1,1])workshopWall(side);
 solid(workshopModel,0,-2.60,5.48,.20);
 solid(workshopModel,0,0,2.55,.91);
-houseSurface(locations.workshop[0],locations.workshop[1],0,0,-.28,5.72,4.84,.15);houseSurface(locations.workshop[0],locations.workshop[1],0,0,2.38,4.76,.63,.072);
+houseSurface(locations.workshop[0],locations.workshop[1],SHOP_ANGLE,0,-.28,5.72,4.84,.15);houseSurface(locations.workshop[0],locations.workshop[1],SHOP_ANGLE,0,2.38,4.76,.63,.072);
 for(let i=0;i<19;i++){box(-2.39+i*.264,.178,1.06,.256,.052,1.58,wood,workshopModel);for(const z of [.34,1.77])box(-2.39+i*.264,.205,z,.018,.004,.018,benchMetal,workshopModel)}
-houseSurface(locations.workshop[0],locations.workshop[1],0,0,1.06,5.02,1.58,.204,'wood');
+houseSurface(locations.workshop[0],locations.workshop[1],SHOP_ANGLE,0,1.06,5.02,1.58,.204,'wood');
 
 const shopRoof=box(0,3.04,-.46,5.84,.20,4.98,sharedRoofMat,workshopModel);
 shopRoof.rotation.x=-.033;
@@ -683,7 +683,7 @@ const forestRoutes=[
   [locations.relay,[-8,-29],[-6,-24],[-4,-19]]
 ];
 for(const points of forestRoutes)groundRoute(points,1.55,dirt);
-groundRoute([[-6.74,20.72],[-8.49,21.77],[-9.66,23.05],[-11.44,23.18]],1.47,pavement,.057);
+groundRoute([[-6.74,20.8],[-7.45,20.8],shopPoint(0,2.38)],1.75,pavement,.057);
 groundRoute([[6.65,7.5],[9.1,7.2],[11.3,6.6],locations.power],1.66,pavement,.035);
 
 const sceneryClear = [...Object.values(locations),[0,-24],[-4,-27],[-7,-34],[4,-39],[8,-35],[-14,-28],[-12,-35],spawn];
@@ -971,7 +971,7 @@ function playVoiceLine(c){if(!c||cinematic!==c)return;stopVoice();let l=c.lines[
 function introLines(){
   return [
     {who:'NARRATOR',k:'introSignal',text:tr("Hawkins w Indianie. Lipiec tysiąc dziewięćset osiemdziesiątego piątego roku. O dwudziestej drugiej czterdzieści jeden zegary na całej ulicy stanęły. Chwilę później zgasły światła.","Hawkins, Indiana. July 1985. At 10:41 p.m., every clock on the street stopped. Moments later, the lights went out."),duration:12,shot:{p:locations.townSign,offset:[1.5,2.33,6.35],wide:true,focus:[0,2.12,.1]}},
-    {who:'ALEX',k:'storyAlex',text:tr("Naprawiam radia. Tej nocy Mike miał sprawdzić mój odbiornik z domu, ale naszą próbę przerwała awaria. Słyszę go przez szum. Jeśli uda mi się dostroić radio, powie mi, co widział.","I repair radios. Tonight Mike was supposed to test my receiver from home, but the blackout cut our test short. I can hear him through the static. If I can tune him in, he’ll tell me what he saw."),duration:12,shot:{p:locations.workshop,offset:[1.95,1.79,4.3],focus:[0,1.52,.1]}}
+    {who:'ALEX',k:'storyAlex',text:tr("Naprawiam radia. Tej nocy Mike miał sprawdzić mój odbiornik z domu, ale naszą próbę przerwała awaria. Słyszę go przez szum. Jeśli uda mi się dostroić radio, powie mi, co widział.","I repair radios. Tonight Mike was supposed to test my receiver from home, but the blackout cut our test short. I can hear him through the static. If I can tune him in, he’ll tell me what he saw."),duration:12,shot:{p:locations.workshop,offset:[4.3,1.89,-1.30],focus:[.1,1.52,0]}}
   ];
 }
 function subtitle(who,line,duration=5300){clearTimeout(subTimer);$('speaker').textContent=who;$('line').textContent=line;$('sub').style.opacity=1;subTimer=setTimeout(()=>$('sub').style.opacity=0,duration)}
@@ -980,13 +980,13 @@ function chapter(n,t){clearTimeout(chapterTimer);$('chapterNum').textContent=n;$
 function save(){
   try{
     localStorage.setItem('hawk-save-v1',JSON.stringify({
-      stage:campaign.legacyStage(),x:camera.position.x,z:camera.position.z,yaw,lightOn,campaign:campaign.snapshot()
+      shop61:true,stage:campaign.legacyStage(),x:camera.position.x,z:camera.position.z,yaw,lightOn,campaign:campaign.snapshot()
     }));
   }catch(e){}
 }
 function getSave(){try{return JSON.parse(localStorage.getItem('hawk-save-v1'))}catch(e){return null}}
 function showMenu(){stopVoice();state='menu';camera.fov=baseFov();camera.updateProjectionMatrix();updateAudio();$('menu').classList.remove('hide');$('hud').classList.add('hide');$('controls').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('chapter').style.opacity=0;$('continue').disabled=!getSave();$('continue').style.opacity=getSave()?1:.35;camera.position.set(8,3.2,26);camera.lookAt(-4,1.8,-10);flashlight.visible=false;torch.visible=false}
-function start(load){if(voiceImporting)return;initAudio();let s=load?getSave():null;campaign.load(s);stage=campaign.legacyStage();yaw=s?s.yaw||0:Math.atan2(spawn[0]-locations.workshop[0],spawn[1]-locations.workshop[1]);pitch=0;lightOn=s?s.lightOn!==false:true;const safeSave=s&&pass(s.x,s.z);
+function start(load){if(voiceImporting)return;initAudio();let s=load?getSave():null;if(s&&!s.shop61&&Math.hypot(s.x-locations.workshop[0],s.z-locations.workshop[1])<5.4){const p=shopPoint(s.x-locations.workshop[0],s.z-locations.workshop[1]);s.x=p[0];s.z=p[1];s.yaw=(s.yaw||0)+SHOP_ANGLE;}campaign.load(s);stage=campaign.legacyStage();yaw=s?s.yaw||0:Math.atan2(spawn[0]-locations.workshop[0],spawn[1]-locations.workshop[1]);pitch=0;lightOn=s?s.lightOn!==false:true;const safeSave=s&&pass(s.x,s.z);
 camera.position.set(safeSave?s.x:spawn[0],1.68,safeSave?s.z:spawn[1]);camera.position.y+=floorAt(camera.position.x,camera.position.z);vel.set(0,0,0);sprinting=false;$('run').classList.remove('active');state='play';$('menu').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('hud').classList.remove('hide');$('controls').classList.remove('hide');$('sub').style.opacity=0;flashlight.visible=lightOn;torch.visible=true;sync();save();chapter(tr('ROZDZIAŁ PIERWSZY','CHAPTER ONE'),tr('Zaginiona częstotliwość','The Lost Frequency'));if(!s)playIntro();else subtitle('ALEX',tr('Aktualny trop: ','Current lead: ')+campaign.nav().title,3500);}
 $('new').onclick=()=>start(false);$('continue').onclick=()=>start(true);$('endmenu').onclick=showMenu;$('back').onclick=()=>{save();showMenu()};$('pauseBtn').onclick=pause;function pause(){if(state!=='play')return;save();state='pause';updateAudio();$('pause').classList.remove('hide');$('controls').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();resetJoy()}$('resume').onclick=()=>{state='play';$('pause').classList.add('hide');$('controls').classList.remove('hide');initAudio()};$('sound').onclick=()=>{muted=!muted;voicePlayer.muted=muted;score.voice(!muted&&!voicePlayer.paused);updateAudio();localUI()};
 for(const [id,key] of [['musicMix','music'],['effectsMix','effects']]){
@@ -1063,7 +1063,7 @@ let cinematic=null;
 let gateClosingAt=0;
 let gateWasOpen=false;
 function playIntro(){
-  const shot={p:locations.workshop,offset:[2.12,2.18,5.1],focus:[0,1.42,0]};
+  const shot={p:locations.workshop,offset:[5.1,2.18,-1.5],focus:[0,1.42,0]};
   cinematic={shot,player:camera.position.clone(),yaw,pitch,t:0,lines:introLines(),lineIndex:0,lineElapsed:0,lineDuration:7,waitAudio:false};
   state='cinema';camera.fov=baseFov();camera.updateProjectionMatrix();resetJoy();vel.set(0,0,0);
   $('hud').classList.add('hide');$('controls').classList.add('hide');
@@ -1158,7 +1158,7 @@ for(let i=0;i<900&&fernCount<180;i++){let x=range(-42,42),z=range(-55,-26);if(!c
 rockDetail.count=rockCount;fernDetail.count=fernCount;rockDetail.instanceMatrix.needsUpdate=true;fernDetail.instanceMatrix.needsUpdate=true;scene.add(rockDetail,fernDetail);
 batchScenery();
 campaign=window.createHawkinsCampaign({
-  T,$,tr,scene,camera,locations,propGroup,box,cyl,mesh,mat,emissive,geos,pass,clearInteraction,
+  T,$,tr,scene,camera,locations,propGroup,box,cyl,mesh,mat,emissive,geos,pass,clearInteraction,floorAt,shopPoint,
   freeze:freezeGameplay,speak:speakDuringPlay,sync,save,toast,chapter,fx,missionCue,focusPerson
 });
 campaign.load(null);
@@ -1212,7 +1212,7 @@ if(nav.point){
   const diff=Math.atan2(Math.sin(bearing-yaw),Math.cos(bearing-yaw));
   $('compass').textContent=facing+'  ·  '+(Math.abs(diff)<.24?'◇':diff>0?'‹ ◇':'◇ ›');
   targetMarker.visible=true;
-  targetMarker.position.set(x,2.12+Math.sin(time*2.7)*.13,z);diamond.scale.setScalar(now<missionPulse?1+.22*Math.sin(time*12):1);
+  targetMarker.position.set(x,2.10+floorAt(x,z)+Math.sin(time*2.7)*.08,z);diamond.scale.setScalar(now<missionPulse?.58+.08*Math.sin(time*12):.53);beam.visible=false;
   vec.set(x,2.62,z).project(camera);
   if(Math.abs(diff)<1.17&&vec.z<1&&vec.y>-1&&vec.y<1){
     $('marker').style.display='block';
