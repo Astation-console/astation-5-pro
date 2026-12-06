@@ -151,7 +151,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 }
 </style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>5.3 / CASE 071</div></div></div></div>
+<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>5.4 / CASE 071</div></div></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><b id="objective"></b><span id="lead"></span><span id="distance"></span><span id="evidenceCount" style="color:#e0bb86;font-size:10px"></span></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button">EKWIPUNEK</button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i>◇</i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong>»</strong><span>RUN</span></button><button class="round" id="flash"><strong>◉</strong><span>LIGHT</span></button><button class="round" id="interact"><strong>✦</strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
@@ -170,7 +170,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="sound.js?v=51"></script>
-<script src="campaign.js?v=51"></script>
+<script src="campaign.js?v=54"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
 const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;const score=window.createHawkinsSound();let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
@@ -241,7 +241,11 @@ function texture(base,kind){let c=document.createElement('canvas');c.width=c.hei
 function texmat(base,repeat,kind){let t=texture(base,kind);t.repeat.set(...repeat);return new T.MeshStandardMaterial({map:t,roughness:kind==='asphalt'?.82:1,bumpMap:t,bumpScale:kind==='wood'?.015:.008})}
 const grass=texmat('#434f44',[25,25]), asphalt=texmat('#363c44',[5,44],'asphalt'), pavement=texmat('#777775',[3,20]),wood=texmat('#766e5b',[2,2],'wood'), dirt=texmat('#575047',[8,18]);
 box(0,-.17,-10,120,.32,130,grass);box(0,.01,5,10,.05,70,asphalt);box(0,.03,-18,72,.055,7,asphalt);for(let z=-28;z<39;z+=5)if(Math.abs(z+18)>3.8&&Math.abs(z-19.2)>2.0)box(0,.047,z,.10,.01,2.15,mat(0xc0ad79));for(let s of [-1,1]){for(let [center,length] of [[12.75,54.5],[-25.75,8.5]]){box(s*6,.08,center,1.65,.16,length,pavement);box(s*5.12,.10,center,.20,.18,length,mat(0x77756c));}}box(0,.015,-43,3,.04,24,dirt);
-const obstacles=[];function block(x,z,w,d){obstacles.push({x,z,w:w/2+.38,d:d/2+.38})}const roof=mat(0x343b46),trim=mat(0xc0b29d),glass=emissive(0xffc579,.9),darkglass=mat(0x17283b,.22),trunk=mat(0x41362e);
+const obstacles=[],walkSurfaces=[];const PLAYER_RADIUS=.29;
+function block(x,z,w,d){obstacles.push({x,z,hw:w/2,hd:d/2,w:w/2+PLAYER_RADIUS,d:d/2+PLAYER_RADIUS})}
+function houseSurface(x,z,rot,lx,lz,w,d,height){walkSurfaces.push({x,z,rot,lx,lz,w:w/2,d:d/2,height})}
+function floorAt(x,z){let y=0;if(Math.abs(x)>5.18&&Math.abs(x)<6.82&&z>-30&&z<39&&Math.abs(z+18)>3.6)y=.16;for(const f of walkSurfaces){let dx=x-f.x,dz=z-f.z,c=Math.cos(f.rot),s=Math.sin(f.rot),lx=dx*c-dz*s,lz=dx*s+dz*c;if(Math.abs(lx-f.lx)<=f.w+.045&&Math.abs(lz-f.lz)<=f.d+.045)y=Math.max(y,f.height)}return y}
+function localBlock(x,z,rot,lx,lz,w,d){let c=Math.cos(rot),s=Math.sin(rot);block(x+lx*c+lz*s,z-lx*s+lz*c,Math.abs(c)*w+Math.abs(s)*d,Math.abs(s)*w+Math.abs(c)*d)}const roof=mat(0x343b46),trim=mat(0xc0b29d),glass=emissive(0xffc579,.9),darkglass=mat(0x17283b,.22),trunk=mat(0x41362e);
 const houseSiding=texture('#e6dfd4','wood');houseSiding.repeat.set(3,3);
 const shingleTex=texture('#4c5153','asphalt');
 const shingleCanvas=shingleTex.image;
@@ -327,7 +331,10 @@ for(const s of [-1,1]){
   box(s*2.71,2.08,3.24,.65,.065,.09,fascia,g);
 }
 box(.215,1.22,3.29,.115,.025,.048,mat(0xb59e72,.53),g);
-box(0,.650,3.445,.75,.012,.33,mat(0x4c4940),g);for(let side of [-1,1]){box(side*2.7,.12,4.45,1.7,.20,.8,mat(0x62584d),g);mesh(foliageGeo,mat(0x344c39),side*2.7,.47,4.45,.8,.52,.45,g)}block(x,z,rot?6:8,rot?8:6)}
+box(0,.650,3.445,.75,.012,.33,mat(0x4c4940),g);for(let side of [-1,1]){box(side*2.7,.12,4.45,1.7,.20,.8,mat(0x62584d),g);mesh(foliageGeo,mat(0x344c39),side*2.7,.47,4.45,.8,.52,.45,g)}block(x,z,rot?6.18:8.18,rot?8.18:6.18);
+for(const side of [-1,1]){localBlock(x,z,rot,side*1.24,3.83,.14,1.30);localBlock(x,z,rot,side*2.7,4.45,1.7,.8);localBlock(x,z,rot,side*2.4,3.23,1.58,.40)}
+houseSurface(x,z,rot,0,4.64,1.93,.27,.15);houseSurface(x,z,rot,0,4.43,1.93,.27,.29);houseSurface(x,z,rot,0,4.23,1.93,.27,.43);houseSurface(x,z,rot,0,3.84,2.92,1.54,.645)
+}
 
 house(-13,10,0x8e826c,Math.PI/2);house(13,14,0x667c80,-Math.PI/2);house(-15,-4,0x8f7168,Math.PI/2);house(14,-29,0x6c7774,0);house(-26,-8,0x9b947d,0);house(23,3,0x78797e,-Math.PI/2);
 function sign(text,x,y,z,w=4,h=.7){let c=document.createElement('canvas');c.width=1024;c.height=256;let q=c.getContext('2d');let grad=q.createLinearGradient(0,0,0,256);grad.addColorStop(0,'#2e423e');grad.addColorStop(1,'#172a27');q.fillStyle=grad;q.fillRect(0,0,1024,256);q.strokeStyle='#cbbd91';q.lineWidth=7;q.strokeRect(17,17,990,222);q.fillStyle='#e8dfc7';q.font='bold 76px Georgia';q.textAlign='center';q.textBaseline='middle';q.fillText(text,512,128,930);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,roughness:.85,side:T.DoubleSide}),x,y,z)}
@@ -496,27 +503,23 @@ for(let row=0;row<11;row++)box(0,.27+row*.239,-2.522,5.35,.014,.013,boardEdge,wo
 function workshopWall(side){
   const x=side*2.65;
   const wall=(y,z,height,depth,material=siding)=>box(x,y,z,.16,height,depth,material,workshopModel);
-  wall(.51,-.47,.74,4.28);
-  wall(2.46,-.47,.88,4.28);
-  wall(1.47,-2.09,1.25,1.03);
-  wall(1.47,1.28,1.25,.78);
-  wall(1.48,-.41,1.40,2.44,trimPaint);
-  box(x+side*.093,1.48,-.41,.023,1.10,2.16,darkglass,workshopModel);
-  box(x+side*.109,1.48,-.41,.014,1.03,1.95,mat(0x494941,.73),workshopModel);
-  for(const z of [-1.46,-.73,-.03,.65]){
-    box(x+side*.13,1.48,z,.044,1.14,.074,trimPaint,workshopModel);
-  }
-  box(x+side*.13,1.65,-.41,.043,.052,2.21,trimPaint,workshopModel);
-  box(x+side*.15,.88,-.41,.14,.08,2.48,trimPaint,workshopModel);
-  for(let row=0;row<11;row++){
-    const y=.22+row*.244;
-    if(y<.84||y>2.16)box(x+side*.091,y,-.47,.018,.016,4.20,boardEdge,workshopModel);
-  }
+  wall(.51,-.47,.74,4.28);wall(2.46,-.47,.88,4.28);
+  wall(1.45,-2.0925,1.14,1.035);wall(1.45,1.28,1.14,.78);
+  const winZ=-.3425,winWidth=2.465;
+  const pane=new T.MeshStandardMaterial({color:0x55676c,roughness:.27,metalness:.08,transparent:true,opacity:.43,depthWrite:false,side:T.DoubleSide});
+  box(x,1.45,winZ,.035,1.04,winWidth-.12,pane,workshopModel);
+  for(const z of [-1.535,.85])box(x,1.45,z,.25,1.14,.085,trimPaint,workshopModel);
+  for(const y of [.925,1.975])box(x,y,winZ,.25,.085,winWidth,trimPaint,workshopModel);
+  for(const z of [-.745,.05])box(x,1.45,z,.14,1.00,.058,trimPaint,workshopModel);
+  box(x,1.45,winZ,.14,.048,winWidth-.13,trimPaint,workshopModel);
+  box(x+side*.045,.88,winZ,.31,.065,winWidth+.06,trimPaint,workshopModel);
+  for(let row=0;row<11;row++){const y=.22+row*.244;if(y<.84||y>2.16)box(x+side*.091,y,-.47,.018,.016,4.20,boardEdge,workshopModel);else for(const [z,d] of [[-2.0925,1.01],[1.28,.75]])box(x+side*.091,y,z,.018,.016,d,boardEdge,workshopModel)}
   solid(workshopModel,x,-.47,.18,4.28);
 }
 for(const side of [-1,1])workshopWall(side);
 solid(workshopModel,0,-2.60,5.48,.20);
 solid(workshopModel,0,0,2.55,.91);
+houseSurface(locations.workshop[0],locations.workshop[1],0,0,-.28,5.72,4.84,.15);houseSurface(locations.workshop[0],locations.workshop[1],0,0,2.38,4.76,.63,.072);
 
 const shopRoof=box(0,3.04,-.46,5.84,.20,4.98,sharedRoofMat,workshopModel);
 shopRoof.rotation.x=-.033;
@@ -556,7 +559,7 @@ for(let i=0;i<7;i++){
   const tool=box(-1.98+i*.16,1.48+(i%2)*.16,-2.444,.024,.20+i%3*.037,.026,agedSteel,workshopModel);
   tool.rotation.z=i%2?.13:-.09;
 }
-for(const [x,z] of [[-1.88,-1.41],[1.68,-.58]]){
+solid(workshopModel,0,-1.19,3.31,.66);solid(workshopModel,1.62,-2.19,1.28,.37);for(const [x,z] of [[-1.88,-1.41],[1.68,-.58]]){solid(workshopModel,x,z,.65,.64);
   box(x,.36,z,.65,.64,.61,wood,workshopModel);
   box(x,.36,z+.32,.53,.052,.025,agedSteel,workshopModel);
 }
@@ -585,7 +588,7 @@ for(const x of [-2.57,2.57]){
   for(const y of [.35,.83])beamBetween([x,y,-3.02],[x,y,-.58],.03,agedSteel,powerModel);
   solid(powerModel,x,-1.78,.13,2.45);
 }
-solid(powerModel,0,-1.31,3.32,1.86);
+solid(powerModel,0,-1.31,3.32,1.86);houseSurface(locations.power[0],locations.power[1],0,0,-1.13,5.72,4.63,.14);
 
 const shedModel=propGroup(locations.shed);
 box(0,.29,-2.10,4.76,.38,3.60,concrete,shedModel);
@@ -959,7 +962,7 @@ function save(){
 function getSave(){try{return JSON.parse(localStorage.getItem('hawk-save-v1'))}catch(e){return null}}
 function showMenu(){stopVoice();state='menu';camera.fov=baseFov();camera.updateProjectionMatrix();updateAudio();$('menu').classList.remove('hide');$('hud').classList.add('hide');$('controls').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('chapter').style.opacity=0;$('continue').disabled=!getSave();$('continue').style.opacity=getSave()?1:.35;camera.position.set(8,3.2,26);camera.lookAt(-4,1.8,-10);flashlight.visible=false;torch.visible=false}
 function start(load){if(voiceImporting)return;initAudio();let s=load?getSave():null;campaign.load(s);stage=campaign.legacyStage();yaw=s?s.yaw||0:Math.atan2(spawn[0]-locations.workshop[0],spawn[1]-locations.workshop[1]);pitch=0;lightOn=s?s.lightOn!==false:true;const safeSave=s&&pass(s.x,s.z);
-camera.position.set(safeSave?s.x:spawn[0],1.68,safeSave?s.z:spawn[1]);state='play';$('menu').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('hud').classList.remove('hide');$('controls').classList.remove('hide');$('sub').style.opacity=0;flashlight.visible=lightOn;torch.visible=true;sync();save();chapter(tr('ROZDZIAŁ PIERWSZY','CHAPTER ONE'),tr('Zaginiona częstotliwość','The Lost Frequency'));if(!s)playIntro();else subtitle('ALEX',tr('Aktualny trop: ','Current lead: ')+campaign.nav().title,3500);}
+camera.position.set(safeSave?s.x:spawn[0],1.68,safeSave?s.z:spawn[1]);camera.position.y+=floorAt(camera.position.x,camera.position.z);vel.set(0,0,0);sprinting=false;$('run').classList.remove('active');state='play';$('menu').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('hud').classList.remove('hide');$('controls').classList.remove('hide');$('sub').style.opacity=0;flashlight.visible=lightOn;torch.visible=true;sync();save();chapter(tr('ROZDZIAŁ PIERWSZY','CHAPTER ONE'),tr('Zaginiona częstotliwość','The Lost Frequency'));if(!s)playIntro();else subtitle('ALEX',tr('Aktualny trop: ','Current lead: ')+campaign.nav().title,3500);}
 $('new').onclick=()=>start(false);$('continue').onclick=()=>start(true);$('endmenu').onclick=showMenu;$('back').onclick=()=>{save();showMenu()};$('pauseBtn').onclick=pause;function pause(){if(state!=='play')return;save();state='pause';updateAudio();$('pause').classList.remove('hide');$('controls').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();resetJoy()}$('resume').onclick=()=>{state='play';$('pause').classList.add('hide');$('controls').classList.remove('hide');initAudio()};$('sound').onclick=()=>{muted=!muted;voicePlayer.muted=muted;score.voice(!muted&&!voicePlayer.paused);updateAudio();localUI()};
 for(const [id,key] of [['musicMix','music'],['effectsMix','effects']]){
   const slider=$(id);
@@ -1045,7 +1048,7 @@ function finishScene(){
   if(!cinematic)return;
   const c=cinematic;cinematic=null;stopVoice();
   $('cinema').classList.remove('on');$('cinema').classList.add('hide');
-  camera.position.copy(c.player);yaw=c.yaw;pitch=c.pitch;
+  camera.position.copy(c.player);yaw=c.yaw;pitch=c.pitch;vel.set(0,0,0);
   state='play';torch.visible=true;flashlight.visible=lightOn;
   $('hud').classList.remove('hide');$('controls').classList.remove('hide');save();
 }
@@ -1074,7 +1077,10 @@ map.fillStyle='#345344';for(let o of obstacles)map.fillRect(o.x-o.w,o.z-o.d,o.w*
 for(const [x,z] of campaign.markers()){
   map.fillStyle='#f0bd73';map.beginPath();map.arc(x,z,1.27,0,Math.PI*2);map.fill();
 }map.restore();map.save();map.translate(94,94);map.rotate(-yaw);map.fillStyle='#fff5df';map.beginPath();map.moveTo(0,-10);map.lineTo(-6,7);map.lineTo(0,4);map.lineTo(6,7);map.closePath();map.fill();map.restore()}
-function pass(x,z){return Math.abs(x)<49&&z>-57&&z<39&&obstacles.every(o=>Math.abs(x-o.x)>o.w||Math.abs(z-o.z)>o.d)}
+function pass(x,z){if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>49-PLAYER_RADIUS||z<-57+PLAYER_RADIUS||z>39-PLAYER_RADIUS)return false;for(const o of obstacles){const dx=Math.max(0,Math.abs(x-o.x)-o.hw),dz=Math.max(0,Math.abs(z-o.z)-o.hd);if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS)return false}return true}
+function clearInteraction(ax,az,bx,bz){const vx=bx-ax,vz=bz-az,len=Math.hypot(vx,vz);if(len<.05)return true;
+for(const o of obstacles){let lo=0,hi=Math.max(0,1-.10/len);for(const [p,v,min,max] of [[ax,vx,o.x-o.hw,o.x+o.hw],[az,vz,o.z-o.hd,o.z+o.hd]]){if(Math.abs(v)<1e-8){if(p<min||p>max){lo=1;hi=0;break}}else{let a=(min-p)/v,b=(max-p)/v;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);if(lo>hi)break}}if(lo<=hi&&hi>.001)return false}return true}
+function movePlayer(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075)),sx=dx/n,sz=dz/n,p=camera.position;for(let i=0;i<n;i++){const nx=p.x+sx,nz=p.z+sz;if(pass(nx,nz)){p.x=nx;p.z=nz;continue}const canX=pass(nx,p.z),canZ=pass(p.x,nz);if(Math.abs(sx)>=Math.abs(sz)){if(canX)p.x=nx;if(pass(p.x,nz))p.z=nz}else{if(canZ)p.z=nz;if(pass(nx,p.z))p.x=nx}}}
 // Merge opaque scenery in local cells. Moving and transparent models retain their own meshes.
 function batchScenery() {
   const entries=new Map();
@@ -1123,7 +1129,7 @@ function batchScenery() {
 }
 batchScenery();
 campaign=window.createHawkinsCampaign({
-  T,$,tr,scene,camera,locations,propGroup,box,cyl,mesh,mat,emissive,geos,pass,
+  T,$,tr,scene,camera,locations,propGroup,box,cyl,mesh,mat,emissive,geos,pass,clearInteraction,
   freeze:freezeGameplay,speak:speakDuringPlay,sync,save,toast,chapter,fx
 });
 campaign.load(null);
@@ -1140,9 +1146,9 @@ const vx=(dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed,vz=(-dx*Math.sin(yaw)+dz*Math
 const smoothing=1-Math.exp(-dt*(mag>.04?13:18));
 vel.x+=(vx-vel.x)*smoothing;vel.z+=(vz-vel.z)*smoothing;
 const previousX=camera.position.x,previousZ=camera.position.z;
-const x=previousX+vel.x*dt,z=previousZ+vel.z*dt;
-if(pass(x,previousZ))camera.position.x=x;
-if(pass(camera.position.x,z))camera.position.z=z;
+movePlayer(vel.x*dt,vel.z*dt);
+if(Math.abs(camera.position.x-previousX)<.0001&&Math.abs(vel.x)>.05)vel.x=0;
+if(Math.abs(camera.position.z-previousZ)<.0001&&Math.abs(vel.z)>.05)vel.z=0;
 const moved=Math.hypot(camera.position.x-previousX,camera.position.z-previousZ);
 const moving=dt>0?moved/dt:0;
 const targetFov=baseFov()+(running&&moving>1?3:0);
@@ -1150,7 +1156,9 @@ if(Math.abs(camera.fov-targetFov)>.025){
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*7);
   camera.updateProjectionMatrix();
 }
-camera.position.y=1.68+Math.sin(time*(running?12:9))*Math.min(.027,moving*.007);
+const ground=floorAt(camera.position.x,camera.position.z);
+const eyeHeight=1.68+ground+Math.sin(time*(running?12:9))*Math.min(.027,moving*.007);
+camera.position.y+=(eyeHeight-camera.position.y)*(1-Math.exp(-dt*14));
 const portrait=touch&&camera.aspect<1;
 const weaponScale=portrait?.82:phoneLandscape?.77:1;
 torch.scale.setScalar(weaponScale);
