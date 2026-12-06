@@ -94,26 +94,26 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     [I('Rozdziały ukończone','Chapters complete'),[]]
   ];
   const coordinates = {
-    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[14.65,-1.98],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
+    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[14.65,-1.98],fuseB:[15.1,-5.7],lucas:[9.9,-6.65],power:locations.power,
     joyceShed:[-21.1,-24.4],willNote:[-20.10,-25.32],will:[-15.35,-29.3],
     markerA:[-16.7,-32.8],markerB:[-9.4,-36.75],markerC:[-3.85,-40.6],mike:[12.1,-35.6],recorder:[10.4,-35.65],
     hopperRelay:[-11.17,-29.55],eleven:[1.22,-42.35],relay1:[4.6,-40.65],relay2:[-4.9,-41.0],relay3:[.15,-47.1],
     willSafe:[-1.6,-40.1],joyceEnd:api.shopPoint?api.shopPoint(-1.2,1.85):[-12.6,22.65],finalLetter:api.shopPoint?api.shopPoint(.80,.18):[-10.60,20.98],hopperEnd:api.shopPoint?api.shopPoint(2.17,2.82):[-9.23,23.62],
     frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.65,33.05],arcade:[-16.65,4.72],map:[-11,-21.5],photo:[-13.25,-31.2],
-    key:[-15.65,-9.68],mixtape:[7.6,-38.9],dispatch:[15.7,-4.7],signalTrace:[12.2,-5.15],stoppedClock:[7.55,-12.1],relayLog:[-8.5,-30.2],silentReceiver:[-5.5,-38.5]
+    key:[-15.65,-9.68],mixtape:[7.6,-38.9],dispatch:[14.2,-6.85],signalTrace:[12.2,-5.15],stoppedClock:[7.55,-12.1],relayLog:[-8.5,-30.2],silentReceiver:[-5.5,-38.5]
   };
   const entries = {}, actors = new Map();
   const bag = new Set();
   const heard = new Set();
   let step = 0, relayCount = 0, mode = '', panelCleanup = null, lastSpeaker = '', speakingUntil = 0, pendingConversation=null, lastAnimTime=null;
 
-  function safePoint(point) {
-    if (pass(...point)) return point;
+  function safePoint(point,check=pass) {
+    if (check(...point)) return point;
     for (const radius of [.45,.9,1.35,1.8,2.25,2.7]) {
       for (let i=0;i<12;i++){
         const angle=i*Math.PI/6;
         const candidate=[point[0]+radius*Math.cos(angle),point[1]+radius*Math.sin(angle)];
-        if(pass(...candidate))return candidate;
+        if(check(...candidate))return candidate;
       }
     }
     return point;
@@ -341,14 +341,17 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     {step:16,id:'silentReceiver',title:I('Sprawdź, czy echo naprawdę zniknęło','Check whether the echo is truly gone'),reason:I('Will nic nie słyszy. Zrób ostatni pomiar, zanim wrócisz do miasta.','Will hears nothing. Take one last reading before returning to town.')}
   ];
   const currentInvestigation=()=>investigations.find(q=>q.step===step&&!bag.has(q.id));
+  const shelfApproach={arcade:[-16.65,3.94],key:[-15.65,-10.46],fuseA:[14.65,-2.76]};
+  const walkableNPC=api.npcPass||pass;
   for(const [id,p] of Object.entries(coordinates)){
-    const position=safePoint(id==='finalLetter'?(api.shopPoint?api.shopPoint(.8,1.12):[-10.60,21.82]):p);
-    const person=people[id];let actor=person?actors.get(person):null;
-    const group=actor?actor.group:propGroup(id==='willNote'||id==='finalLetter'?p:position);
+    const person=people[id];
+    const position=safePoint(shelfApproach[id]||(id==='finalLetter'?(api.shopPoint?api.shopPoint(.8,1.12):[-10.60,21.82]):p),person?walkableNPC:pass);
+    let actor=person?actors.get(person):null;
+    const group=actor?actor.group:propGroup(id==='willNote'||id==='finalLetter'||shelfApproach[id]?p:position);
     const model=person?(actor?actor.model:avatar(person,group)):null;
     if(!actor&&api.floorAt&&id!=='willNote'&&id!=='finalLetter')group.position.y=api.floorAt(position[0],position[1]);
     const indicator=!person&&id!=='radio'&&id!=='power'&&id!=='recorder'?pickupModel(id,group):null;
-    if(id==='arcade')group.position.y+=.372;else if(id==='key')group.position.y+=.352;else if(id==='fuseA')group.position.y+=.40;
+    if(id==='arcade')group.position.y=.512;else if(id==='key')group.position.y=.49;else if(id==='fuseA')group.position.y=.54;
     const entry=entries[id]={id,position,group,person,model,indicator,homeX:group.position.x,homeZ:group.position.z,homeY:group.position.y};
     if(person){if(!actor){actor={group,model,person,entries:[],route:[],phase:0,blend:0,destination:null,wait:0};actors.set(person,actor)}actor.entries.push(entry);}
   }
@@ -704,7 +707,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     if(items[id].note)read(id);
   }
   // A* on a local navigation grid, with segment checks against the actual map.
-  function segment(a,b){const n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.18));for(let i=1;i<=n;i++)if(!pass(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true}
+  function segment(a,b){const n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.18));for(let i=1;i<=n;i++)if(!walkableNPC(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true}
   function routeTo(origin,target,cell=.65){
     if(segment(origin,target))return [target];
     const heap=[],nodes=new Map(),key=(x,z)=>x+','+z;
@@ -728,7 +731,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   function restRoute(actor,origin){
     const angle=Math.atan2(origin[0]-camera.position.x,origin[1]-camera.position.z);
     for(const dist of [5.5,3.8,2.2])for(const offset of [0,.8,-.8,1.6,-1.6,Math.PI]){
-      const p=[origin[0]+Math.sin(angle+offset)*dist,origin[1]+Math.cos(angle+offset)*dist];if(pass(...p)){const route=routeTo(origin,p);if(route.length)return route}
+      const p=[origin[0]+Math.sin(angle+offset)*dist,origin[1]+Math.cos(angle+offset)*dist];if(walkableNPC(...p)){const route=routeTo(origin,p);if(route.length)return route}
     }return [];
   }
   function animate(time){
@@ -746,8 +749,8 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(!talking){actor.wait-=dt;if(actor.wait<=0){
         if(actor.route===null){const origin=[group.position.x,group.position.z];actor.route=actor.target?routeTo(origin,actor.target):restRoute(actor,origin);if(actor.target&&!actor.route.length)actor.route=routeTo(origin,actor.target,.42);}
         const p=actor.route[0];if(p){const vx=p[0]-group.position.x,vz=p[1]-group.position.z,dist=Math.hypot(vx,vz),move=Math.min(dist,dt*1.28);
-          if(dist>.008){const a=Math.atan2(vx,vz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*9);group.position.x+=vx/dist*move;group.position.z+=vz/dist*move;actor.phase+=move*5.8;moving=true}
-          if(dist<=move+.008)actor.route.shift();
+          if(dist>.008){const a=Math.atan2(vx,vz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*9);const nx=group.position.x+vx/dist*move,nz=group.position.z+vz/dist*move;if(walkableNPC(nx,nz)){group.position.x=nx;group.position.z=nz;actor.phase+=move*5.8;moving=true}else{actor.route=null;actor.wait=.35;}}
+          if(actor.route&&dist<=move+.008)actor.route.shift();
           group.position.y+=( (api.floorAt?.(group.position.x,group.position.z)||0)-group.position.y)*Math.min(1,dt*12);
         }
       }}
