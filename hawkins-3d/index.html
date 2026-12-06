@@ -201,9 +201,9 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 #hud .compass.arrived #directionNeedle{background:#a7c7a8}
 #hud .compass.arrived #directionRange{color:#c4dfc3}
 @media (orientation:landscape) and (max-height:560px){#marker i{width:20px;height:20px}#hud .compass{min-width:74px;padding:3px 6px}#directionNeedle{width:12px;height:15px}}
-#menu{isolation:isolate}#menuFade{position:absolute;inset:0;background:#05080c;pointer-events:none;z-index:-1;opacity:0}#menuScene{position:absolute;right:5%;bottom:7%;font:10px monospace;letter-spacing:.18em;color:#d8c49a;text-shadow:0 2px 6px #000;pointer-events:none}#menu .panel{position:relative;z-index:2}#menu .caseStamp span{animation:casePulse 2.8s ease-in-out infinite}@keyframes casePulse{50%{opacity:.35}}@media(orientation:portrait){#menuScene{bottom:2.5%;right:5%;font-size:8px}}</style></head><body>
+#menu{isolation:isolate}#menuFade{position:absolute;inset:0;background:#05080c;pointer-events:none;z-index:1;opacity:0}#menuScene{position:absolute;right:5%;bottom:7%;z-index:2;font:10px monospace;letter-spacing:.18em;color:#d8c49a;text-shadow:0 2px 6px #000;pointer-events:none}#menu .panel{position:relative;z-index:2}#menu .caseStamp span{animation:casePulse 2.8s ease-in-out infinite}@keyframes casePulse{50%{opacity:.35}}@media(orientation:portrait){#menuScene{bottom:2.5%;right:5%;font-size:8px}}</style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>7.6 / LIVING STORY</div></div></div></div>
+<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.0 / THE ECHO REMAINS</div></div></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><div class="missionTop"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h10l3 3h13v15H3zM3 9V5h10l3 4h11v3"/><path d="M9 19h13m-13 4h8"/></svg><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><span id="missionIndex">01</span></div><b id="objective"></b><span id="lead"></span><div class="missionBottom"><span id="distance"></span><span id="evidenceCount"></span></div><div class="missionRail"><i id="missionFill"></i></div></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button" aria-label="Ekwipunek"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 8V5h10v3M7 10h18l3 5v13H4V15zM4 17h24M11 19v4m10-4v4"/><path d="M8 11v5m16-5v5"/></svg><span id="bagCount">0</span></button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"><span id="headingLabel">N</span><i id="directionNeedle"></i><span id="directionRange"></span></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z"/><circle cx="14" cy="14" r="3"/><path d="M14 5v4m0 10v4M5 14h4m10 0h4"/></svg></i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM13 11l-5 6-5 1m10-7 6 3 5-2m-10 0-2 9-7 7m7-7 9 2 3 5"/></svg></strong><span>RUN</span></button><button class="round" id="flash"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4h10l4 7-5 5v12h-8V16l-5-5zM7 11h18M12 19h8m-8 4h8"/><path d="M3 5l2 2m24-2-2 2M16 0v2"/></svg></strong><span>LIGHT</span></button><button class="round" id="interact"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19V9a2 2 0 0 1 4 0v6-9a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v6l1-2a2 2 0 0 1 4 1v6c0 5-4 8-8 8h-3c-3 0-5-2-7-5l-4-7a2 2 0 0 1 3-2z"/></svg></strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
@@ -222,7 +222,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="footsteps-field.js?v=62"></script><script src="footsteps-natural.js?v=70"></script><script src="sound.js?v=70"></script>
-<script src="campaign.js?v=76"></script>
+<script src="campaign.js?v=800"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
 const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;const score=window.createHawkinsSound();let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
@@ -549,9 +549,9 @@ function car(x,z,c,rot=0){let g=new T.Group();g.position.set(x,.07,z);g.rotation
   box(0,.66,-2.12,.19,.037,.021,mat(0xa6a49a,.36),g);for(let side of [-1,1])for(let f of [-1,1]){let rim=mesh(new T.TorusGeometry(.23,.026,8,24),mat(0x969da4,.32),side*1.14,.4,f*1.3,1,1,1,g);rim.rotation.y=Math.PI/2}localBlock(x,z,rot,0,0,2.25,4.26);return g;}
 // Planned garage lots: front faces street; vehicle entirely under roof.
 const garageLots=[
- {x:-15,z:3,rot:Math.PI/2,color:0x627d8c,wall:0x95816b},
- {x:-17,z:-10.8,rot:Math.PI/2,color:0xb8a47f,wall:0x81796a},
- {x:15.5,z:-1.7,rot:-Math.PI/2,color:0x713e39,wall:0x8c8678}
+ {x:-19,z:3,rot:Math.PI/2,color:0x627d8c,wall:0x95816b},
+ {x:-18,z:-11.4,rot:Math.PI/2,color:0xb8a47f,wall:0x81796a},
+ {x:17,z:-3.7,rot:-Math.PI/2,color:0x713e39,wall:0x8c8678}
 ];
 function lotPoint(lot,x,z){const c=Math.cos(lot.rot),s=Math.sin(lot.rot);return [lot.x+x*c+z*s,lot.z-x*s+z*c]}
 function garage(lot,index){
@@ -581,12 +581,21 @@ function garage(lot,index){
  box(mid[0],.035,mid[1],length,.07,3.78,pavement);houseSurface(mid[0],mid[1],0,0,0,length,3.78,.07);
  for(let i=1;i<Math.floor(length/1.35);i++)box(street[0]+Math.sign(x)*i*1.35,.072,front[1],.012,.003,3.73,steel);
  const [cx,cz]=lotPoint(lot,.12,-.60);car(cx,cz,color,rot);
+ for(const z of [-2.4,-1.2,0,1.2])box(0,2.50,z,4.32,.105,.10,wood,g);
+ box(0,2.33,-.28,.25,.13,.43,steel,g);box(0,2.30,1.17,.055,.055,2.40,steel,g);
+ for(const side of [-1,1]){
+  for(const y of [1.15,1.57]){box(side*2.00,y,-1.65,.39,.055,1.52,wood,g);for(let i=0;i<3;i++)roundedBox(side*2.00,y+.13,-2.13+i*.46,.27,.20,.30,.02,mat([0x71664d,0x535f61,0x78554a][i]),g)}
+  box(side*2.15,1.76,.10,.045,.50,.65,mat(0x655b49),g);
+  for(let i=0;i<4;i++){const tool=box(side*2.11,1.75,.10+(i-1.5)*.12,.025,.27,.034,steel,g);tool.rotation.x=(i-1.5)*.16;}
+  box(side*2.04,1.76,3.17,.17,.27,.07,mat(0x403e36),g);box(side*2.04,1.76,3.22,.12,.17,.035,emissive(0xd8ad77,.55),g);
+ }
+
  box(0,.77,-2.80,2.8,.12,.42,wood,g);for(const side of [-1,1])box(side*1.24,.39,-2.80,.08,.75,.35,steel,g);solid(g,0,-2.80,2.8,.42);
  for(let i=0;i<3;i++)roundedBox(-.9+i*.65,.94,-2.80,.42,.24,.30,.025,mat(i===1?0x70483b:0x6a695d),g);
  // Wall-mounted storage and small evidence shelf. No furniture in the walking aisle.
- const shelfZ=index===0?.9:index===1?.8:1.55,shelfTop=index===1?.518:.498;
- box(-1.91,shelfTop-.07-.025,shelfZ,.64,.05,.69,wood,g);
- for(const offset of [-.23,.23]){box(-2.10,.28,shelfZ+offset,.045,.36,.045,steel,g);const bracket=box(-1.94,.37,shelfZ+offset,.40,.035,.035,steel,g);bracket.rotation.z=.48}
+ const shelfZ=2.35,shelfTop=.54;
+ for(const side of [-1,1])box(side*1.72,shelfTop-.07-.025,shelfZ,.48,.05,.60,wood,g);
+ for(const side of [-1,1])for(const offset of [-.23,.23]){box(side*1.91,.28,shelfZ+offset,.045,.36,.045,steel,g);const bracket=box(side*1.78,.37,shelfZ+offset,.30,.035,.035,steel,g);bracket.rotation.z=-side*.48}
  for(let i=0;i<2;i++){roundedBox(-2.05,.83,-1.7+i*.52,.24,.31,.31,.024,mat(i?0x675a45:0x485c5d),g);box(-2.05,.64,-1.7+i*.52,.35,.045,.42,wood,g)}
  for(const side of [-1,1]){box(side*2.15,1.85,-1.9,.12,.22,.85,frame,g);box(side*2.08,1.85,-1.9,.027,.16,.71,residentialGlass(false),g)}
  box(0,2.35,.04,.86,.065,.19,steel,g);box(0,2.306,.04,.76,.023,.14,emissive(0xd5c59f,.85),g);localLamp(g,0,2.16,.05,0xffcf96,7,5.5);
@@ -921,7 +930,7 @@ for(const points of forestRoutes)groundRoute(points,1.55,dirt);
 groundRoute([[-6.74,20.8],[-7.45,20.8],shopPoint(0,2.38)],1.75,pavement,.057);
 groundRoute([[6.78,-5.7],[9.1,-5.7],[11.6,-5.7],[13.1,-6.25]],1.66,pavement,.035);
 
-const sceneryClear = [...Object.values(locations),[-14.1,4.72],[13.6,-.10],[-16.2,-9.12],[15.1,-5.7],[12.2,-4.75],[0,-24],[-4,-27],[-7,-34],[4,-39],[8,-35],[-14,-28],[-12,-35],spawn];
+const sceneryClear = [...Object.values(locations),[-16.65,4.65],[14.65,-2.05],[-15.65,-9.75],[15.1,-5.7],[7.55,-12.1],[-8.5,-30.2],[-5.5,-38.5],[12.2,-5.15],[0,-24],[-4,-27],[-7,-34],[4,-39],[8,-35],[-14,-28],[-12,-35],spawn];
 // A shared no-vegetation mask, including actual curved paths and rotated surfaces.
 function pathDistance(x,z,route){let min=Infinity;const p=route.points;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));min=Math.min(min,Math.hypot(x-a.x-t*dx,z-a.z-t*dz))}return min}
 function hardGround(x,z,pad=0){
@@ -1191,7 +1200,7 @@ function animateHands(dt,moving,running,moved){
  const portrait=touch&&camera.aspect<1,scale=portrait?.82:phoneLandscape?.77:1;
  gaitPhase+=moved*Math.PI/(running?1.42:.91);
  gaitBlend+=(Math.min(1,moving/(running?4:2))-gaitBlend)*(1-Math.exp(-dt*8));
- const dyaw=Math.atan2(Math.sin(yaw-previousHandYaw),Math.cos(yaw-previousHandYaw));previousHandYaw=yaw;
+ const dyaw=Math.atan2(Math.sin(yaw-previousHandYaw),Math.cos(yaw-previousHandYaw));previousHandYaw+=dyaw*Math.min(1,dt*12);
  handTurn+=(Math.max(-.11,Math.min(.11,dyaw*1.6))-handTurn)*(1-Math.exp(-dt*9));
  let press=0,roll=0,reach=0;
  if(torchTransition){const trn=torchTransition;trn.elapsed+=dt;const t=trn.elapsed;
@@ -1202,13 +1211,13 @@ function animateHands(dt,moving,running,moved){
    if(t>=.87){torchPose=trn.on?1:0;torchTransition=null;}
  }
  const phase=gaitPhase,amp=gaitBlend*(running?1.35:1),bob=(Math.cos(phase*2)*.012+Math.sin(phase*2)*.004)*amp,sw=Math.sin(phase)*.020*amp;
- torch.visible=torchPose>.012||!!torchTransition;torch.scale.setScalar(scale);
+ torch.visible=torchPose>.025;torch.scale.setScalar(scale);
  const x=portrait?camera.aspect*.25:phoneLandscape?.425:.36,y=portrait?-.288:phoneLandscape?-.242:-.355;
  const lift=1-torchPose;torch.position.set(x+sw+lift*.19+handTurn*.20,y+bob-lift*.56,-.77+lift*.27-reach);
  torch.rotation.set(-.035+lift*.82+Math.sin(phase)*.032*amp,-.08+lift*.37+handTurn,.04+lift*.27+sw+roll);
  thumbGroup.rotation.x=-press*.32;thumbGroup.rotation.z=press*.10;torchSwitch.position.y=.054-press*.006;
- armReveal+=(ease01((-pitch-.12)/.40)-armReveal)*(1-Math.exp(-dt*12));
- walkingRig.rotation.set(-pitch,0,0);walkingRig.position.set(0,-(1-armReveal)*.22,0);walkingRig.visible=armReveal>.035;
+ armReveal+=(Math.max(ease01((-pitch-.12)/.40),gaitBlend*.66)-armReveal)*(1-Math.exp(-dt*12));
+ walkingRig.rotation.set(-pitch*.72,0,0);walkingRig.position.set(0,-(1-armReveal)*.22,0);walkingRig.visible=armReveal>.035;
  for(const a of [leftArm,rightArm]){
    const f=Math.sin(phase+(a.side===1?Math.PI:0)),swing=(running?.68:.43)*gaitBlend;
    a.upper.rotation.set(f*swing-.13,handTurn*.24,a.side*(.13+.035*Math.cos(phase)*gaitBlend));
@@ -1216,7 +1225,7 @@ function animateHands(dt,moving,running,moved){
    a.lower.rotation.x=-.24-(running?.34:.12)*gaitBlend-Math.max(0,-f)*.22*gaitBlend;
    a.hand.rotation.x=Math.sin(phase+.6)*.11*gaitBlend;a.hand.rotation.z=a.side*.035*Math.cos(phase)*gaitBlend;
  }
- rightArm.upper.visible=torchPose<.10&&!torchTransition;
+ rightArm.upper.visible=torchPose<.035&&!torchTransition;
 }
 
 
@@ -1348,7 +1357,7 @@ let missionPulse=0,focusUntil=0,focusYaw=0;
 function missionCue(step,label){missionPulse=performance.now()+1450;const el=$('objective');el.classList.remove('missionPulse');void el.offsetWidth;el.classList.add('missionPulse');toast(tr('NOWY ETAP · ','NEW STAGE · ')+label);}
 function focusPerson(pos){focusYaw=Math.atan2(-(pos.x-camera.position.x),-(pos.z-camera.position.z));focusUntil=performance.now()+850;}
 function speakDuringPlay(who,line,key){
- stopVoice();const token=conversationToken,readTime=Math.max(4300,line.length*57);conversationEnd=performance.now()+readTime;subtitle(who.toUpperCase(),line,readTime);
+ stopVoice();const token=conversationToken,readTime=Math.max(6500,line.length*66);conversationEnd=performance.now()+readTime;subtitle(who.toUpperCase(),line,readTime);
  if(lang!=='pl'||muted)return;
  conversationAudio=true;voicePlayer.src='audio/story-'+key+'.mp3';voicePlayer.volume=1;
  const done=()=>{if(token!==conversationToken)return;conversationAudio=false};
@@ -1506,8 +1515,8 @@ function boundaryFence(a,b,skipFirst=false){
  block((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(dx)+.12,Math.abs(dz)+.12)
 }
 function yardFence(points){for(let i=1;i<points.length;i++)boundaryFence(points[i-1],points[i],i>1)}
-yardFence([[-17.0,5.7],[-18.6,5.7],[-18.6,15.2],[-16.9,15.2]]);
-yardFence([[-31,-11.2],[-31,-3.65],[-21,-3.65],[-21,-11.2]]);
+yardFence([[-17.0,6.1],[-18.6,6.1],[-18.6,15.2],[-16.9,15.2]]);
+yardFence([[-31,-11.2],[-31,-3.65],[-21.9,-3.65],[-21.9,-8.5]]);
 yardFence([[16.9,9.0],[18.6,9.0],[18.6,19.1],[16.9,19.1]]);
 
 const shrubMat=mat(0x405636,.97),shrubLight=mat(0x63714a,.97);
@@ -1538,18 +1547,24 @@ rockDetail.count=rockCount;fernDetail.count=fernCount;rockDetail.instanceMatrix.
 batchScenery();
 campaign=window.createHawkinsCampaign({
   T,$,tr,scene,camera,locations,propGroup,box,cyl,mesh,mat,emissive,geos,pass,clearInteraction,floorAt,shopPoint,
-  freeze:freezeGameplay,speak:speakDuringPlay,dialogueBusy,isPlaying:()=>state==='play',sync,save,toast,chapter,fx,missionCue,focusPerson
+  freeze:freezeGameplay,speak:speakDuringPlay,dialogueBusy,isPlaying:()=>state==='play',sync,save,toast,chapter,fx,missionCue,focusPerson,storyBeat
 });
 campaign.load(null);
+let storyPulse=0;
+function storyBeat(id){
+ storyPulse=performance.now()+2400;
+ const lines={signalTrace:['Prąd wrócił. Dlaczego radio nadal odpowiada?','The power is back. Why is the radio still answering?'],stoppedClock:['22:41. Dokładnie ta sama godzina.','10:41 PM. Exactly the same time.'],relayLog:['Odpowiedź przyszła przed pytaniem. To niemożliwe.','The answer came before the question. That is impossible.'],silentReceiver:['Szczelina jest zamknięta. Ale coś w mieście nadal nadaje.','The opening is sealed. But something in town is still transmitting.']};
+ const line=lines[id];if(line)subtitle('ALEX',tr(...line),5500);
+}
 let last=performance.now(),time=0,footDistance=0,saveTime=0;const vec=new T.Vector3();showMenu();sync();function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
 if(gateClosingAt){
   const remaining=Math.max(0,1-(now-gateClosingAt)/1250);
   gate.scale.set(Math.max(.02,remaining),1,Math.max(.02,remaining));
   glow.intensity=46*remaining;
   if(remaining===0){gateClosingAt=0;gate.visible=false;gate.scale.setScalar(1);}
-}core.scale.x=.75+Math.sin(time*2)*.07;ringMat.opacity=.65+Math.sin(time*3)*.14;membrane.uniforms.clock.value=time;lamps[1].intensity=66*(Math.sin(time*3.1)> .97&&stage<2?.23:1);lampHalos[1].material.opacity=lamps[1].intensity/82;targetMarker.visible=false;walkingRig.visible=false;campaign.animate(time);diamond.rotation.y=time*1.3;
+}core.scale.x=.75+Math.sin(time*2)*.07;ringMat.opacity=.65+Math.sin(time*3)*.14;membrane.uniforms.clock.value=time;lamps[1].intensity=66*(Math.sin(time*3.1)> .97&&stage<2?.23:1);if(now<storyPulse)lamps[1].intensity*=.64+.36*Math.abs(Math.sin(now*.012));lampHalos[1].material.opacity=lamps[1].intensity/82;targetMarker.visible=false;walkingRig.visible=false;campaign.animate(time);diamond.rotation.y=time*1.3;
 if(state==='cinema')cinematicFrame(dt);if(state==='menu'){
- menuTime+=dt;const shots=[{a:[2.6,2.45,30],b:[2.8,2.8,19.5],look:[-11.4,1.7,20.8],name:'HAWKINS · 22:41'},{a:[-2.7,2.2,-6.4],b:[-2.5,2.65,-14.2],look:[13.1,1.6,-7.5],name:'CASE 071 · POWER FAILURE'},{a:[-4.1,2.65,-24],b:[-3.8,3.05,-29.3],look:[-19.5,1.6,-25.5],name:'THE WOODS · UNKNOWN SIGNAL'}];
+ menuTime+=dt;const shots=[{a:[2.6,2.45,30],b:[2.8,2.8,19.5],look:[-11.4,1.7,20.8],name:'HAWKINS · 22:41'},{a:[-2.7,2.2,-6.4],b:[-2.5,2.65,-14.2],look:[13.1,1.6,-7.5],name:'CASE 071 · POWER FAILURE'},{a:[-4.1,2.65,-24],b:[-3.8,3.05,-29.3],look:[-19.5,1.6,-25.5],name:'THE WOODS · UNKNOWN SIGNAL'},{a:[1.9,2.65,-32],b:[.9,2.3,-37.4],look:[0,1.8,-43.1],name:'CASE 071 · THE CLEARING'}];
  const shotIndex=Math.floor(menuTime/11)%shots.length,t=menuTime%11,shot=shots[shotIndex],k=ease01(t/11);camera.position.set(...shot.a.map((v,i)=>v+(shot.b[i]-v)*k));camera.lookAt(...shot.look);
  const shade=Math.max(0,1-t/.85,1-(11-t)/.85);$('menuFade').style.opacity=String(shade);$('menuScene').textContent=shot.name;
 }if(state==='play'){yaw+=(keys.ArrowLeft?1:0)*dt*1.8-(keys.ArrowRight?1:0)*dt*1.8;pitch=Math.max(-1.12,Math.min(1.12,pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.5));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);let dx=joyX+(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=joyY+(keys.KeyS?1:0)-(keys.KeyW?1:0);let mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag}if(now<focusUntil&&mag<.12&&lookId===null&&!keys.ArrowLeft&&!keys.ArrowRight){let d=focusYaw-yaw;yaw+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*4);camera.rotation.y=yaw}else if(mag>.12||lookId!==null)focusUntil=0;const running=(sprinting||keys.ShiftLeft)&&mag>.14;
