@@ -106,12 +106,12 @@ window.createHawkinsSound = function createHawkinsSound() {
   }
   function footstep(detail,t){
     const surface=typeof detail==='string'?(detail==='forest'?'leaves':'asphalt'):detail?.surface||'asphalt';
-    const category={asphalt:'concrete',concrete:'concrete',wood:'wood',grass:'grass',leaves:'grass',dirt:'gravel'}[surface]||'concrete';
+    const category={asphalt:'asphalt',concrete:'concrete',wood:'wood',grass:'grass',leaves:'leaves',dirt:'gravel'}[surface]||'concrete';
     const bank=stepBank[category]||[],fallback=sampleFallback[category]||[];
     const total=bank.length||fallback.length;if(!total)return;
     let index=Math.floor(Math.random()*total);if(total>1&&index===sampleLast[category])index=(index+1)%total;sampleLast[category]=index;
-    const gain=detail?.running?.82:.61;
-    if(bank.length){const source=ctx.createBufferSource(),g=ctx.createGain();source.buffer=bank[index];source.playbackRate.value=.97+Math.random()*.06;g.gain.value=gain;source.connect(g);g.connect(fxBus);source.start(t)}
+    const gain=detail?.running?1.05:.86;
+    if(bank.length){const source=ctx.createBufferSource(),g=ctx.createGain();source.buffer=bank[index];source.playbackRate.value=.96+Math.random()*.08;g.gain.value=gain;source.connect(g);g.connect(fxBus);source.start(t)}
     else{const audio=new Audio('data:audio/ogg;base64,'+fallback[index]);audio.volume=Math.min(1,gain*settings.effects*.72);audio.play().catch(()=>{})}
   }
 
