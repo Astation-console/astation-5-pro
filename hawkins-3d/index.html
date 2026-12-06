@@ -51,9 +51,107 @@
   }
 }
 .pauseGlyph{display:block;width:9px;height:12px;border-inline:2px solid currentColor}
+.menuCopy,.menuActions{display:contents}
+html,body{height:100%;height:100dvh;overscroll-behavior:none}
+@media (pointer:coarse) and (orientation:landscape){
+  :root{
+    --edge-left:max(15px,calc(env(safe-area-inset-left) + 10px));
+    --edge-right:max(15px,calc(env(safe-area-inset-right) + 10px));
+    --edge-top:max(10px,calc(env(safe-area-inset-top) + 6px));
+    --edge-bottom:max(10px,calc(env(safe-area-inset-bottom) + 7px));
+    --map-size:clamp(60px,19vh,82px);
+    --stick-size:clamp(78px,27vh,112px);
+    --control-size:clamp(44px,15vh,60px);
+  }
+  #menu,#pause,#ending{
+    padding:var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
+  }
+  #menu{background:linear-gradient(90deg,#090b10f1,#0b0e18e1 60%,#0a0d15bf)}
+  #menu .panel{
+    display:grid;grid-template-columns:1.04fr .96fr;align-items:center;
+    width:min(660px,100%);gap:clamp(12px,4vw,36px);
+    max-height:100%;padding:8px 7px;
+  }
+  .menuCopy,.menuActions{display:block;min-width:0}
+  #menu .logo{font-size:clamp(39px,14vh,68px);margin:14px 0 10px}
+  #menu .eyebrow{letter-spacing:.18em}
+  #menu .tag{display:inline-block;margin:2px 0;font-size:8px}
+  #menu .rule{margin:8px 0}
+  #menu .desc{font-size:12px;line-height:1.45;margin:7px 0;max-width:29ch}
+  #menu .btn{min-height:44px;margin:4px 0;padding:7px 10px}
+  #menu .foot{font-size:8px;letter-spacing:.08em;margin-top:8px}
+  #pause .panel,#ending .panel{max-height:100%;padding:4px 7px;width:min(410px,100%)}
+  #pause .panel{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center;
+  }
+  #pause .panel .eyebrow,#paused,#mixControls{grid-column:1/-1}
+  #paused{margin:0 0 3px;font-size:24px}
+  #pause .btn{min-height:44px;margin:0}
+  #mixControls{margin:0;grid-template-columns:1fr 1fr;gap:12px}
+  #mixControls label{grid-template-columns:auto minmax(0,1fr);gap:8px}
+  #resume{grid-column:1}#sound{grid-column:2}#back{grid-column:1/-1}
+  #voices{padding:var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left)}
+  #voices .panel{max-height:100%}
+  #hud{padding:var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left)}
+  #hud .top{gap:12px}
+  #hud .mission{max-width:min(43vw,310px);padding:7px 9px}
+  #hud .mission b{font-size:13px;margin:3px 0}
+  #hud .mission small{font-size:8px;letter-spacing:.13em}
+  #lead{display:block;margin-bottom:3px;font-size:10px}
+  #hud .hudbtn{min-height:44px}
+  #hud .map{right:var(--edge-right);top:calc(var(--edge-top) + 52px);height:var(--map-size);width:var(--map-size)}
+  #hud .map canvas{height:var(--map-size);width:var(--map-size)}
+  #hud .compass{
+    top:var(--edge-top);left:50%;width:max-content;transform:translateX(-50%);
+    padding:5px 8px;border-radius:4px;background:#101723ce;font-size:10px;
+  }
+  #hud #sub{
+    bottom:calc(var(--edge-bottom) + 3px);width:min(48vw,560px);
+    padding:7px 10px;font-size:clamp(11px,3.8vh,14px);
+  }
+  #hud #prompt{bottom:calc(var(--edge-bottom) + var(--control-size) + 35px);max-width:46vw;font-size:11px;padding:5px 8px}
+  #hud #toast{top:calc(var(--edge-top) + 77px);max-width:47vw;white-space:normal;text-align:center;padding:5px 8px;font-size:11px}
+  #controls .stick{left:var(--edge-left);bottom:var(--edge-bottom);width:var(--stick-size);height:var(--stick-size)}
+  #controls .stick::after{inset:13%}
+  #controls .knob{height:42%;width:42%}
+  #controls .actions{
+    right:var(--edge-right);bottom:var(--edge-bottom);
+    display:grid;grid-template-columns:var(--control-size) calc(var(--control-size) + 12px);
+    grid-template-areas:"flash use" "run use";gap:5px 9px;align-items:end;
+  }
+  #controls .round{height:var(--control-size);width:var(--control-size);font-size:9px;gap:2px}
+  #controls #run{grid-area:run}
+  #controls #flash{grid-area:flash}
+  #controls #interact{grid-area:use;width:calc(var(--control-size) + 10px);height:calc(var(--control-size) + 10px)}
+  #cinema .bar:first-child{height:calc(var(--edge-top) + 34px)}
+  #cinema .bottom{
+    height:auto;min-height:clamp(57px,19vh,78px);justify-content:flex-start;
+    padding:7px max(var(--edge-right),9vw) calc(var(--edge-bottom) + 2px) max(var(--edge-left),9vw);
+  }
+  #cinemaLine{width:min(100%,720px);font-size:clamp(12px,3.95vh,15px)}
+  #skip{right:var(--edge-right);top:var(--edge-top);min-height:34px}
+  #sceneTitle{left:var(--edge-left);top:calc(var(--edge-top) + 10px);font-size:9px}
+  #campaignPanel{padding:var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left)}
+  #campaignCard{max-height:100%;width:min(530px,100%);padding:12px 16px}
+  #campaignTitle{margin:0 0 7px}
+  #campaignBody{gap:7px}
+  #campaignClose{margin-top:8px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:315px){
+  #menu .tag{display:none}
+  #menu .logo{font-size:clamp(35px,13vh,45px);margin:8px 0}
+  #menu .panel{gap:12px}
+  #menu .menuActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px}
+  #menu .menuActions .btn,#menu .foot{margin:0}
+  #menu #voiceBtn,#menu .foot{grid-column:1/-1}
+  #hud .mission{max-width:min(38vw,310px)}
+  #hud #lead{display:none}
+  #hud #sub{font-size:11px}
+  #hud #prompt{bottom:calc(var(--edge-bottom) + 75px)}
+}
 </style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div class="panel"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>5.2 / CASE 071</div></div></div>
+<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>5.3 / CASE 071</div></div></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><b id="objective"></b><span id="lead"></span><span id="distance"></span><span id="evidenceCount" style="color:#e0bb86;font-size:10px"></span></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button">EKWIPUNEK</button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i>◇</i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong>»</strong><span>RUN</span></button><button class="round" id="flash"><strong>◉</strong><span>LIGHT</span></button><button class="round" id="interact"><strong>✦</strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
@@ -93,7 +191,43 @@ $('flash').lastElementChild.textContent=tr('LATARKA','LIGHT');
 $('interact').lastElementChild.textContent=tr('UŻYJ','USE');$('musicLabel').textContent=tr('Muzyka','Music');$('effectsLabel').textContent=tr('Efekty','Effects');$('resume').textContent=tr('WRÓĆ DO GRY','RESUME');$('back').textContent=tr('MENU GŁÓWNE','MAIN MENU');$('chaplabel').textContent=tr('ROZDZIAŁ 01 / CEL','CHAPTER 01 / OBJECTIVE');$('sound').textContent=tr('DŹWIĘK: ','SOUND: ')+(muted?'OFF':'ON');$('endtext').textContent=tr('Taśma jest bezpieczna, a Hopper otrzymał raport. Kto jednak zostawił zdjęcie na stole? Ukończono rozdział: Zaginiona częstotliwość.','The tape is safe and Hopper received the report. But who left the photograph on the desk? Chapter complete: The Lost Frequency.');}
 localUI();$('language').onclick=()=>{lang=lang==='pl'?'en':'pl';localStorage.setItem('hawk-lang',lang);localUI()};$('quality').onclick=()=>{quality=quality==='AUTO'?'HIGH':quality==='HIGH'?'LOW':'AUTO';localStorage.setItem('hawk-quality',quality);localUI();resize()};
 let scene=new T.Scene();scene.background=new T.Color(0x101a2b);scene.fog=new T.FogExp2(0x1b2b3c,.017);let camera=new T.PerspectiveCamera(67,innerWidth/innerHeight,.1,135);let renderer;try{renderer=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'});}catch(e){$('world').innerHTML='<div class="error">WebGL unavailable / Spróbuj w Safari.</div>';return}renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.23;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(quality==='LOW'?1:Math.min(devicePixelRatio,quality==='HIGH'?1.65:touch?1.25:1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=quality!=='LOW';if(typeof shadowReady!=='undefined'&&shadowReady)configureShadows()}addEventListener('resize',resize);resize();
+let layoutPending=false;
+let phoneLandscape=false;
+let viewWidth=0,viewHeight=0,viewRatio=0;
+function baseFov(){return phoneLandscape?56:67;}
+function resize(){
+  layoutPending=false;
+  const world=$('world');
+  const width=world.clientWidth||innerWidth,height=world.clientHeight||innerHeight;
+  const nextLandscape=touch&&width>height;
+  if(viewWidth&&phoneLandscape!==nextLandscape){resetJoy();vel.set(0,0,0);}
+  phoneLandscape=nextLandscape;
+  const maxRatio=quality==='HIGH'?1.65:touch?(phoneLandscape?1.18:1.25):1.8;
+  const ratio=quality==='LOW'?1:Math.min(devicePixelRatio,maxRatio);
+  if(width!==viewWidth||height!==viewHeight||ratio!==viewRatio){
+    camera.aspect=width/height;
+    if(state!=='play')camera.fov=baseFov();
+    camera.updateProjectionMatrix();
+    if(ratio!==viewRatio)renderer.setPixelRatio(ratio);
+    renderer.setSize(width,height);
+    viewWidth=width;viewHeight=height;viewRatio=ratio;
+  }
+  const shadows=quality!=='LOW';
+  const shadowSize=quality==='HIGH'?2048:1024;
+  if(renderer.shadowMap.enabled!==shadows||(typeof shadowReady!=='undefined'&&shadowReady&&moonlight.shadow.mapSize.x!==shadowSize)){
+    renderer.shadowMap.enabled=shadows;
+    if(typeof shadowReady!=='undefined'&&shadowReady)configureShadows();
+  }
+}
+function queueResize(){
+  if(layoutPending)return;
+  layoutPending=true;requestAnimationFrame(resize);
+}
+addEventListener('resize',queueResize);
+addEventListener('orientationchange',queueResize);
+window.visualViewport?.addEventListener('resize',queueResize);
+if(window.ResizeObserver)new ResizeObserver(queueResize).observe($('world'));
+resize();
 scene.add(new T.HemisphereLight(0xacc4ed,0x5d493c,1.10));const moonlight=new T.DirectionalLight(0xaac7fb,2.10);moonlight.position.set(-25,40,-30);scene.add(moonlight,moonlight.target);var shadowReady=true;
 function configureShadows(){moonlight.castShadow=quality!=='LOW';let size=quality==='HIGH'?2048:1024;moonlight.shadow.mapSize.set(size,size);if(moonlight.shadow.map){moonlight.shadow.map.dispose();moonlight.shadow.map=null}Object.assign(moonlight.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:105});moonlight.shadow.camera.updateProjectionMatrix();moonlight.shadow.normalBias=.035;moonlight.shadow.bias=-.00015;moonlight.shadow.radius=2;moonlight.shadow.autoUpdate=false;moonlight.shadow.needsUpdate=true}
 configureShadows();let shadowX=999,shadowZ=999;
@@ -823,8 +957,8 @@ function save(){
   }catch(e){}
 }
 function getSave(){try{return JSON.parse(localStorage.getItem('hawk-save-v1'))}catch(e){return null}}
-function showMenu(){stopVoice();state='menu';updateAudio();$('menu').classList.remove('hide');$('hud').classList.add('hide');$('controls').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('chapter').style.opacity=0;$('continue').disabled=!getSave();$('continue').style.opacity=getSave()?1:.35;camera.position.set(8,3.2,26);camera.lookAt(-4,1.8,-10);flashlight.visible=false;torch.visible=false}
-function start(load){if(voiceImporting)return;initAudio();let s=load?getSave():null;campaign.load(s);stage=campaign.legacyStage();yaw=s?s.yaw||0:0;pitch=0;lightOn=s?s.lightOn!==false:true;const safeSave=s&&pass(s.x,s.z);
+function showMenu(){stopVoice();state='menu';camera.fov=baseFov();camera.updateProjectionMatrix();updateAudio();$('menu').classList.remove('hide');$('hud').classList.add('hide');$('controls').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('chapter').style.opacity=0;$('continue').disabled=!getSave();$('continue').style.opacity=getSave()?1:.35;camera.position.set(8,3.2,26);camera.lookAt(-4,1.8,-10);flashlight.visible=false;torch.visible=false}
+function start(load){if(voiceImporting)return;initAudio();let s=load?getSave():null;campaign.load(s);stage=campaign.legacyStage();yaw=s?s.yaw||0:Math.atan2(spawn[0]-locations.workshop[0],spawn[1]-locations.workshop[1]);pitch=0;lightOn=s?s.lightOn!==false:true;const safeSave=s&&pass(s.x,s.z);
 camera.position.set(safeSave?s.x:spawn[0],1.68,safeSave?s.z:spawn[1]);state='play';$('menu').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('hud').classList.remove('hide');$('controls').classList.remove('hide');$('sub').style.opacity=0;flashlight.visible=lightOn;torch.visible=true;sync();save();chapter(tr('ROZDZIAŁ PIERWSZY','CHAPTER ONE'),tr('Zaginiona częstotliwość','The Lost Frequency'));if(!s)playIntro();else subtitle('ALEX',tr('Aktualny trop: ','Current lead: ')+campaign.nav().title,3500);}
 $('new').onclick=()=>start(false);$('continue').onclick=()=>start(true);$('endmenu').onclick=showMenu;$('back').onclick=()=>{save();showMenu()};$('pauseBtn').onclick=pause;function pause(){if(state!=='play')return;save();state='pause';updateAudio();$('pause').classList.remove('hide');$('controls').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();resetJoy()}$('resume').onclick=()=>{state='play';$('pause').classList.add('hide');$('controls').classList.remove('hide');initAudio()};$('sound').onclick=()=>{muted=!muted;voicePlayer.muted=muted;score.voice(!muted&&!voicePlayer.paused);updateAudio();localUI()};
 for(const [id,key] of [['musicMix','music'],['effectsMix','effects']]){
@@ -900,7 +1034,7 @@ let gateWasOpen=false;
 function playIntro(){
   const shot={p:locations.workshop,offset:[2.12,2.18,5.1],focus:[0,1.42,0]};
   cinematic={shot,player:camera.position.clone(),yaw,pitch,t:0,lines:introLines(),lineIndex:0,lineElapsed:0,lineDuration:7,waitAudio:false};
-  state='cinema';camera.fov=67;camera.updateProjectionMatrix();resetJoy();vel.set(0,0,0);
+  state='cinema';camera.fov=baseFov();camera.updateProjectionMatrix();resetJoy();vel.set(0,0,0);
   $('hud').classList.add('hide');$('controls').classList.add('hide');
   $('chapter').style.opacity=0;torch.visible=false;flashlight.visible=false;
   $('cinema').classList.remove('hide');$('cinema').classList.add('on');
@@ -1011,17 +1145,17 @@ if(pass(x,previousZ))camera.position.x=x;
 if(pass(camera.position.x,z))camera.position.z=z;
 const moved=Math.hypot(camera.position.x-previousX,camera.position.z-previousZ);
 const moving=dt>0?moved/dt:0;
-const targetFov=running&&moving>1?70:67;
+const targetFov=baseFov()+(running&&moving>1?3:0);
 if(Math.abs(camera.fov-targetFov)>.025){
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*7);
   camera.updateProjectionMatrix();
 }
 camera.position.y=1.68+Math.sin(time*(running?12:9))*Math.min(.027,moving*.007);
 const portrait=touch&&camera.aspect<1;
-const weaponScale=portrait?.82:1;
+const weaponScale=portrait?.82:phoneLandscape?.77:1;
 torch.scale.setScalar(weaponScale);
-torch.position.y=(portrait?-.288:-.355)+Math.sin(time*8)*Math.min(.011,moving*.0035);
-torch.position.x=(portrait?camera.aspect*.25:.36)+Math.cos(time*4.5)*Math.min(.008,moving*.0025);
+torch.position.y=(portrait?-.288:phoneLandscape?-.242:-.355)+Math.sin(time*8)*Math.min(.011,moving*.0035);
+torch.position.x=(portrait?camera.aspect*.25:phoneLandscape?.425:.36)+Math.cos(time*4.5)*Math.min(.008,moving*.0025);
 torch.rotation.z=.07+Math.sin(time*5)*Math.min(.021,moving*.005);
 footDistance+=moved;
 if(footDistance>(running?1.38:1.04)){
