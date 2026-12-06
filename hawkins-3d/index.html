@@ -222,7 +222,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="footsteps-field.js?v=62"></script><script src="footsteps-natural.js?v=70"></script><script src="sound.js?v=70"></script>
-<script src="campaign.js?v=800"></script>
+<script src="campaign.js?v=801"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
 const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;const score=window.createHawkinsSound();let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
@@ -930,7 +930,7 @@ for(const points of forestRoutes)groundRoute(points,1.55,dirt);
 groundRoute([[-6.74,20.8],[-7.45,20.8],shopPoint(0,2.38)],1.75,pavement,.057);
 groundRoute([[6.78,-5.7],[9.1,-5.7],[11.6,-5.7],[13.1,-6.25]],1.66,pavement,.035);
 
-const sceneryClear = [...Object.values(locations),[-16.65,4.65],[14.65,-2.05],[-15.65,-9.75],[15.1,-5.7],[7.55,-12.1],[-8.5,-30.2],[-5.5,-38.5],[12.2,-5.15],[0,-24],[-4,-27],[-7,-34],[4,-39],[8,-35],[-14,-28],[-12,-35],spawn];
+const sceneryClear = [...Object.values(locations),[-16.65,4.72],[14.65,-1.98],[-15.65,-9.68],[15.1,-5.7],[7.55,-12.1],[-8.5,-30.2],[-5.5,-38.5],[12.2,-5.15],[0,-24],[-4,-27],[-7,-34],[4,-39],[8,-35],[-14,-28],[-12,-35],spawn];
 // A shared no-vegetation mask, including actual curved paths and rotated surfaces.
 function pathDistance(x,z,route){let min=Infinity;const p=route.points;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));min=Math.min(min,Math.hypot(x-a.x-t*dx,z-a.z-t*dz))}return min}
 function hardGround(x,z,pad=0){
