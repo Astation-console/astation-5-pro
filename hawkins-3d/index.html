@@ -201,9 +201,32 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 #hud .compass.arrived #directionNeedle{background:#a7c7a8}
 #hud .compass.arrived #directionRange{color:#c4dfc3}
 @media (orientation:landscape) and (max-height:560px){#marker i{width:20px;height:20px}#hud .compass{min-width:74px;padding:3px 6px}#directionNeedle{width:12px;height:15px}}
-#menu{isolation:isolate}#menuFade{position:absolute;inset:0;background:#05080c;pointer-events:none;z-index:1;opacity:0}#menuScene{position:absolute;right:5%;bottom:7%;z-index:2;font:10px monospace;letter-spacing:.18em;color:#d8c49a;text-shadow:0 2px 6px #000;pointer-events:none}#menu .panel{position:relative;z-index:2}#menu .caseStamp span{animation:casePulse 2.8s ease-in-out infinite}@keyframes casePulse{50%{opacity:.35}}@media(orientation:portrait){#menuScene{bottom:2.5%;right:5%;font-size:8px}}</style></head><body>
+#menu{isolation:isolate}#menuFade{position:absolute;inset:0;background:#05080c;pointer-events:none;z-index:1;opacity:0}#menuScene{position:absolute;right:5%;bottom:7%;z-index:2;font:10px monospace;letter-spacing:.18em;color:#d8c49a;text-shadow:0 2px 6px #000;pointer-events:none}#menu .panel{position:relative;z-index:2}#menu .caseStamp span{animation:casePulse 2.8s ease-in-out infinite}@keyframes casePulse{50%{opacity:.35}}@media(orientation:portrait){#menuScene{bottom:2.5%;right:5%;font-size:8px}}/* A real scene-entry transition, shared by New Game and Continue. */
+#gameLoading{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;background:#030406;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .55s cubic-bezier(.3,0,.2,1),visibility 0s linear .55s}
+#gameLoading.active{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .55s cubic-bezier(.3,0,.2,1),visibility 0s}
+#gameLoading::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 43%,#4a162c25 0%,#06070a 42%,#030406 72%);pointer-events:none}
+#loadingInner{position:relative;width:min(86vw,440px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1);perspective:700px}
+#gameLoading.reveal #loadingInner{opacity:1;transform:translateY(0) scale(1)}
+#loadingBrand{font:600 10px/1.3 Arial,sans-serif;letter-spacing:.33em;color:#a6a19e}
+#loadingEmblem{position:relative;display:grid;place-items:center;width:88px;height:88px}
+#loadingEmblem .orbit{position:absolute;inset:2px;border:1px solid #6e353b;border-top:2px solid #f5b5a2;border-right-color:#ab5052;border-radius:50%;box-shadow:0 0 15px #8f273b30;animation:loadingSpin 1.65s linear infinite}
+#loadingEmblem .orbit2{position:absolute;inset:10px;border:1px dashed #633943;border-left-color:#eaa484;border-radius:50%;animation:loadingSpin 5s linear infinite reverse}
+#loadingEmblem svg{width:37px;height:37px;color:#edc0ab;filter:drop-shadow(0 0 7px #c34a4c);animation:loadingPulse 2.4s ease-in-out infinite}
+#loadingLogo{font:900 clamp(37px,8vw,67px)/.86 Georgia,serif;letter-spacing:-.07em;color:#f0b5a6;text-shadow:0 0 2px #f4d0c0,0 0 28px #a43245;animation:loadingLogo 3.6s ease-in-out infinite}
+#loadingLogo b{font-size:.52em;color:#d9a580;margin-left:.08em}#loadingLogo small{display:block;font:600 clamp(8px,1.9vw,11px)/1.2 Arial,sans-serif;letter-spacing:.29em;color:#d8bba9;margin-top:12px}
+#loadingRail{width:min(230px,64vw);height:3px;background:#282127;margin-top:8px;overflow:hidden;border-radius:3px}
+#loadingFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c303f,#e7a990);box-shadow:0 0 10px #d9777a;transition:width .35s ease}
+#loadingStatus{min-height:16px;font:600 10px/1.4 Arial,sans-serif;letter-spacing:.13em;color:#c5b9b2}
+#loadingReturn{padding:10px 24px;border:1px solid #6b4850;border-radius:4px;background:#21181e;color:#f0dfd6;font-size:12px}
+#gameLoading.ready #loadingEmblem .orbit,#gameLoading.ready #loadingEmblem .orbit2{animation-play-state:paused;border-color:#b4c3a5}
+#gameLoading.ready #loadingLogo{animation:none}
+@keyframes loadingSpin{to{transform:rotate(360deg)}}@keyframes loadingPulse{50%{opacity:.55;transform:scale(.91)}}@keyframes loadingLogo{0%,100%{transform:rotateY(-7deg);opacity:.94}50%{transform:rotateY(7deg);opacity:1}}
+@media(max-height:460px) and (orientation:landscape){#loadingInner{gap:9px}#loadingEmblem{width:58px;height:58px}#loadingEmblem svg{width:25px;height:25px}#loadingLogo{font-size:clamp(34px,11vh,53px)}#loadingLogo small{margin-top:8px}#loadingRail{margin-top:4px}}
+@media(prefers-reduced-motion:reduce){#loadingEmblem .orbit,#loadingEmblem .orbit2,#loadingEmblem svg,#loadingLogo{animation:none}#gameLoading,#loadingInner,#loadingFill{transition-duration:.12s}}
+</style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.2 / LIVING WORLD</div></div></div></div>
+<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.3 / CINEMATIC ENTRY</div></div></div></div>
+<div id="gameLoading" role="dialog" aria-modal="true" aria-label="Ładowanie gry" aria-hidden="true"><div id="loadingInner"><div id="loadingBrand">NOUBEK STUDIO</div><div id="loadingEmblem" aria-hidden="true"><i class="orbit"></i><i class="orbit2"></i><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 3 37 20 20 37 3 20Z"/><path d="M20 12v16M12 20h16"/><circle cx="20" cy="20" r="4"/></svg></div><div id="loadingLogo">HAWKINS<b>3D</b><small>THE LOST FREQUENCY</small></div><div id="loadingRail" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadingFill"></i></div><div id="loadingStatus" role="status" aria-live="polite"></div><button id="loadingReturn" class="hide" type="button">WRÓĆ DO MENU</button></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><div class="missionTop"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h10l3 3h13v15H3zM3 9V5h10l3 4h11v3"/><path d="M9 19h13m-13 4h8"/></svg><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><span id="missionIndex">01</span></div><b id="objective"></b><span id="lead"></span><div class="missionBottom"><span id="distance"></span><span id="evidenceCount"></span></div><div class="missionRail"><i id="missionFill"></i></div></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button" aria-label="Ekwipunek"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 8V5h10v3M7 10h18l3 5v13H4V15zM4 17h24M11 19v4m10-4v4"/><path d="M8 11v5m16-5v5"/></svg><span id="bagCount">0</span></button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"><span id="headingLabel">N</span><i id="directionNeedle"></i><span id="directionRange"></span></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z"/><circle cx="14" cy="14" r="3"/><path d="M14 5v4m0 10v4M5 14h4m10 0h4"/></svg></i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM13 11l-5 6-5 1m10-7 6 3 5-2m-10 0-2 9-7 7m7-7 9 2 3 5"/></svg></strong><span>RUN</span></button><button class="round" id="flash"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4h10l4 7-5 5v12h-8V16l-5-5zM7 11h18M12 19h8m-8 4h8"/><path d="M3 5l2 2m24-2-2 2M16 0v2"/></svg></strong><span>LIGHT</span></button><button class="round" id="interact"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19V9a2 2 0 0 1 4 0v6-9a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v6l1-2a2 2 0 0 1 4 1v6c0 5-4 8-8 8h-3c-3 0-5-2-7-5l-4-7a2 2 0 0 1 3-2z"/></svg></strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
@@ -302,13 +325,22 @@ if(kind==='grass'){for(let i=0;i<350;i++){let x=rnd()*512,y=rnd()*512;p.strokeSt
 const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 for(const [m,col,k,rep] of [[grass,'#59664a','grass',[42,46]],[asphalt,'#35383b','asphalt',[8,40]],[dirt,'#655749','dirt',[6,12]]]){let t=groundTexture(col,k);t.repeat.set(...rep);m.map=t;m.bumpMap=t;m.bumpScale=k==='asphalt'?.009:.021;m.needsUpdate=true}
 
+function lawnTexture(){
+ const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');let seed=99171;const r=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+ ctx.fillStyle='#525d40';ctx.fillRect(0,0,512,512);
+ const palette=['#596344','#69704c','#475237','#78815a','#5f6b48','#3c4832','#8a8864'];
+ function stroke(x,y,dx,dy,col,w){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dx*.28,y+dy*.65,x+dx,y+dy);ctx.stroke()}
+ for(let i=0;i<24000;i++){const x=r()*512,y=r()*512,dx=(r()-.5)*9,dy=(r()-.5)*11,col=palette[Math.floor(r()*palette.length)],w=.55+r()*.9;stroke(x,y,dx,dy,col,w);if(x<6)stroke(x+512,y,dx,dy,col,w);if(x>506)stroke(x-512,y,dx,dy,col,w);if(y<6)stroke(x,y+512,dx,dy,col,w);if(y>506)stroke(x,y-512,dx,dy,col,w)}
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+}
+const lawnTex=lawnTexture();grass.map=lawnTex;grass.bumpMap=lawnTex;grass.bumpScale=.008;grass.needsUpdate=true;
 // Continuous terrain with variation on a neighborhood scale and rolling wooded outskirts.
 const terrain=new T.PlaneGeometry(154,154,100,100);terrain.rotateX(-Math.PI/2);terrain.translate(0,0,-12);
 const tp=terrain.attributes.position,tc=[],tcol=new T.Color(),ta=new T.Color(0xb4b69c),tb=new T.Color(0x798865);
 function outerTerrain(x,z){const edge=Math.max(Math.abs(x)-49,-z-57,z-40,0);return -0.035+Math.min(1,edge/13)**2*(1.9+1.6*Math.sin(x*.15+z*.10)+.9*Math.cos(z*.26))}
 for(let i=0;i<tp.count;i++){let x=tp.getX(i),z=tp.getZ(i);tp.setY(i,outerTerrain(x,z));const broad=.50+.24*Math.sin(x*.19+z*.11)+.16*Math.sin(z*.46-x*.08);tcol.copy(ta).lerp(tb,T.MathUtils.clamp(broad,0,1));tc.push(tcol.r,tcol.g,tcol.b)}
 terrain.setAttribute('color',new T.Float32BufferAttribute(tc,3));terrain.computeVertexNormals();
-const terrainMaterial=grass.clone();terrainMaterial.vertexColors=true;terrainMaterial.color.setHex(0xe4e9d8);terrainMaterial.map=grass.map.clone();terrainMaterial.map.repeat.set(48,48);terrainMaterial.map.needsUpdate=true;terrainMaterial.bumpMap=terrainMaterial.map;
+const terrainMaterial=grass.clone();terrainMaterial.vertexColors=true;terrainMaterial.color.setHex(0xe4e9d8);terrainMaterial.map=grass.map.clone();terrainMaterial.map.repeat.set(80,80);terrainMaterial.map.needsUpdate=true;terrainMaterial.bumpMap=terrainMaterial.map;
 const terrainMesh=new T.Mesh(terrain,terrainMaterial);terrainMesh.receiveShadow=true;scene.add(terrainMesh);
 // Single cross-shaped road: no intersecting slabs, uniform world-space UVs.
 const roadPositions=[],roadUV=[],roadIndices=[];
@@ -1163,11 +1195,11 @@ function foliageBladeGeometry(kind){
  function leaf(x,z,a,h,w,bend,steps=4){const base=positions.length/3,dx=Math.sin(a),dz=Math.cos(a);
   for(let i=0;i<=steps;i++){const t=i/steps,half=w*Math.pow(1-t,.72)*.5+.0004;
    const cx=x+dx*bend*t*t,cz=z+dz*bend*t*t,y=h*(t-.13*t*t);
-   for(const side of [-1,1]){positions.push(cx+dz*half*side,y,cz-dx*half*side);col.setRGB(.43+t*.49,.48+t*.47,.35+t*.53);colors.push(col.r,col.g,col.b);}
+   for(const side of [-1,1]){positions.push(cx+dz*half*side,y,cz-dx*half*side);col.setRGB(.62+t*.31,.66+t*.28,.51+t*.38);colors.push(col.r,col.g,col.b);}
    if(i){const n=base+i*2;idx.push(n-2,n-1,n,n,n-1,n+1)}
   }
  }
- if(kind==='grass'){for(let i=0;i<7;i++){const a=i*2.399;leaf(Math.sin(a)*.024,Math.cos(a)*.024,a,.11+(i%4)*.036,.016+(i%3)*.005,.047+(i%3)*.024)}}
+ if(kind==='grass'){for(let i=0;i<9;i++){const a=i*2.399;leaf(Math.sin(a)*.056,Math.cos(a)*.056,a,.065+(i%4)*.021,.009+(i%3)*.003,.045+(i%3)*.021,3)}}
  else{for(let i=0;i<5;i++){const a=i*1.257,dx=Math.sin(a),dz=Math.cos(a);for(let n=1;n<5;n++){let t=n/5;for(const side of [-1,1])leaf(dx*t*.15,dz*t*.15,a+side*1.02,.08+.14*t,.031*(1-.5*t),.055*(1-.4*t),3)}}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();return g;
 }
@@ -1181,6 +1213,7 @@ for(let i=0;i<14000&&gi<3400;i++){let x=range(-42,42),z=range(-53,38);if(!canPla
 }
 
 grassBlades.count=gi;leafBits.count=li;grassBlades.instanceMatrix.needsUpdate=true;leafBits.instanceMatrix.needsUpdate=true;scene.add(grassBlades,leafBits);
+grassBlades.frustumCulled=false;
 const contactCanvas=document.createElement('canvas');contactCanvas.width=contactCanvas.height=64;let cctx=contactCanvas.getContext('2d'),cg=cctx.createRadialGradient(32,32,0,32,32,32);cg.addColorStop(0,'rgba(0,0,0,.64)');cg.addColorStop(.55,'rgba(0,0,0,.24)');cg.addColorStop(1,'rgba(0,0,0,0)');cctx.fillStyle=cg;cctx.fillRect(0,0,64,64);let contactMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(contactCanvas),transparent:true,depthWrite:false,opacity:.75});for(let o of obstacles){let w=o.w*2,d=o.d*2;if(w>14||d>14)continue;let sh=mesh(new T.PlaneGeometry(w+1.5,d+1.5),contactMat,o.x,.066,o.z);sh.rotation.x=-Math.PI/2}
 for(let z=-28;z<39;z+=2.6){if(Math.abs(z+18)<4.4||Math.abs(z-19.2)<1.02)continue;for(let side of [-1,1]){box(side*6,.161,z,1.55,.006,.025,mat(0x505456));if(z%5<2.6)box(side*4.74,.043,z,.07,.008,.88,mat(0x9e9d8b))}}
 for(let i=0;i<35;i++){let z=range(-29,38),x=range(-4.6,4.6);if(Math.abs(z+18)<4)continue;let crack=box(x,.041,z,range(.13,.5),.004,.016,mat(0x282e33));crack.rotation.y=range(-1.3,1.3)}
@@ -1338,7 +1371,7 @@ function animateHands(dt,moving,running,moved){
 let targetMarker=new T.Group();scene.add(targetMarker);let diamond=mesh(new T.OctahedronGeometry(.19),emissive(0xffdb94,1.5),0,0,0);scene.remove(diamond);targetMarker.add(diamond);let beam=mesh(new T.CylinderGeometry(.025,.13,1.2,8),new T.MeshBasicMaterial({color:0xffe1ad,transparent:true,opacity:.22,depthWrite:false}),0,-.65,0,1,1,1,targetMarker);
 // Dialogue uses recorded audio. The game has no synthesized effects.
 function updateAudio(){
-  score.context({phase:state==='menu'?0:campaign.soundPhase(),muted,quiet:state==='pause'||state==='journal'});
+  score.context({phase:state==='menu'||state==='loading'?0:campaign.soundPhase(),muted,quiet:state==='pause'||state==='journal'});
 }
 function initAudio(){score.unlock();updateAudio();}
 function fx(key,detail){score.effect(key,detail);}
@@ -1432,8 +1465,55 @@ function save(){
 function getSave(){try{return JSON.parse(localStorage.getItem('hawk-save-v1'))}catch(e){return null}}
 let menuTime=0;
 function showMenu(){stopVoice();menuTime=0;state='menu';camera.fov=baseFov();camera.updateProjectionMatrix();updateAudio();$('menu').classList.remove('hide');$('hud').classList.add('hide');$('controls').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('chapter').style.opacity=0;$('continue').disabled=!getSave();$('continue').style.opacity=getSave()?1:.35;camera.position.set(8,3.2,26);camera.lookAt(-4,1.8,-10);flashlight.visible=false;torch.visible=false;walkingRig.visible=false}
-function start(load){if(voiceImporting)return;initAudio();let s=load?getSave():null;if(s&&!s.shop61&&Math.hypot(s.x-locations.workshop[0],s.z-locations.workshop[1])<5.4){const p=shopPoint(s.x-locations.workshop[0],s.z-locations.workshop[1]);s.x=p[0];s.z=p[1];s.yaw=(s.yaw||0)+SHOP_ANGLE;}campaign.load(s);stage=campaign.legacyStage();yaw=s?s.yaw||0:Math.atan2(spawn[0]-locations.workshop[0],spawn[1]-locations.workshop[1]);pitch=0;lightOn=s?s.lightOn!==false:true;const safeSave=s&&pass(s.x,s.z);
-camera.position.set(safeSave?s.x:spawn[0],1.68,safeSave?s.z:spawn[1]);camera.position.y+=floorAt(camera.position.x,camera.position.z);vel.set(0,0,0);sprinting=false;$('run').classList.remove('active');state='play';$('menu').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('hud').classList.remove('hide');$('controls').classList.remove('hide');$('sub').style.opacity=0;resetHandPose();sync();save();chapter(tr('ROZDZIAŁ PIERWSZY','CHAPTER ONE'),tr('Zaginiona częstotliwość','The Lost Frequency'));if(!s)playIntro();else subtitle('ALEX',tr('Aktualny trop: ','Current lead: ')+campaign.nav().title,3500);}
+let enteringGame=false;
+const entryDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+function loadingStage(value,pl,en){$('loadingFill').style.width=value+'%';$('loadingRail').setAttribute('aria-valuenow',String(value));$('loadingStatus').textContent=tr(pl,en);}
+function prepareEntry(load){
+ let s=load?getSave():null;
+ if(load&&!s)throw Error('Missing save');
+ if(s&&!s.shop61&&Math.hypot(s.x-locations.workshop[0],s.z-locations.workshop[1])<5.4){const p=shopPoint(s.x-locations.workshop[0],s.z-locations.workshop[1]);s.x=p[0];s.z=p[1];s.yaw=(s.yaw||0)+SHOP_ANGLE;}
+ campaign.load(s);stage=campaign.legacyStage();yaw=s?s.yaw||0:Math.atan2(spawn[0]-locations.workshop[0],spawn[1]-locations.workshop[1]);pitch=0;lightOn=s?s.lightOn!==false:true;
+ const safeSave=s&&pass(s.x,s.z);camera.position.set(safeSave?s.x:spawn[0],1.68,safeSave?s.z:spawn[1]);camera.position.y+=floorAt(camera.position.x,camera.position.z);
+ camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.fov=baseFov();camera.updateProjectionMatrix();resetJoy();vel.set(0,0,0);sprinting=false;focusUntil=0;footDistance=0;saveTime=0;
+ $('run').classList.remove('active');$('menu').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('hud').classList.add('hide');$('controls').classList.add('hide');$('sub').style.opacity=0;
+ resetHandPose();sync();
+ return s;
+}
+async function start(load){
+ if(voiceImporting||enteringGame||state!=='menu')return;
+ if(load&&!getSave())return;
+ // Audio must be unlocked during the original touch/click, before the first await.
+ initAudio();enteringGame=true;state='loading';resetJoy();vel.set(0,0,0);
+ const overlay=$('gameLoading');overlay.classList.remove('ready','reveal');$('loadingReturn').classList.add('hide');
+ overlay.setAttribute('aria-hidden','false');overlay.setAttribute('aria-label',tr('Ładowanie gry','Loading game'));
+ $('new').disabled=true;$('continue').disabled=true;loadingStage(0,'PRZYGOTOWANIE','INITIALIZING');
+ overlay.classList.add('active');await nextPaint();await entryDelay(500);
+ try{
+  overlay.classList.add('reveal');loadingStage(15,'WCZYTYWANIE ŚWIATA','PREPARING WORLD');await nextPaint();
+  const saved=prepareEntry(load);
+  loadingStage(45,saved?'ODTWARZANIE ZAPISU':'PRZYGOTOWANIE NOWEJ GRY',saved?'RESTORING SAVE':'PREPARING NEW GAME');await nextPaint();
+  // Prepare the actual destination camera (the first cinematic shot for New Game).
+  const playerPosition=camera.position.clone();
+  if(!saved){const sh=introLines()[0].shot;const [x,z]=sh.p,[ox,oy,oz]=sh.offset,[fx,fy,fz]=sh.focus;camera.position.set(x+ox,oy,z+oz*(sh.wide?Math.max(1,.77/camera.aspect):1));camera.lookAt(x+fx,fy,z+fz);flashlight.visible=false;torch.visible=false;}
+  refreshLawn(true);updateShadows();scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+  loadingStage(70,'PRZYGOTOWANIE GRAFIKI','PREPARING GRAPHICS');await nextPaint();
+  if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
+  if(typeof renderer.compile==='function')renderer.compile(scene,camera);
+  renderer.render(scene,camera);
+  loadingStage(100,'GOTOWE','READY');overlay.classList.add('ready');await nextPaint();await entryDelay(380);
+  // Reveal the prepared frame first. Gameplay/cutscene timing only begins afterwards.
+  overlay.classList.remove('reveal');await entryDelay(220);overlay.classList.remove('active');await entryDelay(570);
+  overlay.setAttribute('aria-hidden','true');overlay.classList.remove('ready');
+  camera.position.copy(playerPosition);camera.rotation.set(pitch,yaw,0);
+  state='play';resetJoy();resetHandPose();$('hud').classList.remove('hide');$('controls').classList.remove('hide');sync();save();updateAudio();
+  if(!saved)playIntro();else{chapter(tr('WITAJ PONOWNIE','WELCOME BACK'),campaign.nav().chapter);subtitle('ALEX',tr('Aktualny trop: ','Current lead: ')+campaign.nav().title,3500);}
+ }catch(error){
+  console.error('Game entry failed',error);showMenu();overlay.classList.add('active','reveal');overlay.classList.remove('ready');loadingStage(0,'NIE UDAŁO SIĘ WCZYTAĆ GRY','COULD NOT LOAD GAME');$('loadingReturn').textContent=tr('WRÓĆ DO MENU','RETURN TO MENU');$('loadingReturn').classList.remove('hide');
+ }finally{enteringGame=false;$('new').disabled=false;$('continue').disabled=!getSave();}
+}
+$('loadingReturn').onclick=()=>{$('gameLoading').classList.remove('active','reveal','ready');$('gameLoading').setAttribute('aria-hidden','true');showMenu();};
+
 $('new').onclick=()=>start(false);$('continue').onclick=()=>start(true);$('endmenu').onclick=showMenu;$('back').onclick=()=>{save();showMenu()};$('pauseBtn').onclick=pause;function pause(){if(state!=='play')return;save();state='pause';updateAudio();$('pause').classList.remove('hide');$('controls').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();resetJoy()}$('resume').onclick=()=>{state='play';$('pause').classList.add('hide');$('controls').classList.remove('hide');initAudio()};$('sound').onclick=()=>{muted=!muted;voicePlayer.muted=muted;score.voice(!muted&&!voicePlayer.paused);updateAudio();localUI()};
 for(const [id,key] of [['musicMix','music'],['effectsMix','effects']]){
   const slider=$(id);
@@ -1538,7 +1618,7 @@ function interact(){if(state==='play')campaign.interact();}
 
 let keys={},joyX=0,joyY=0,jid=null,lookId=null,lastX=0,lastY=0;function resetJoy(){joyX=joyY=0;jid=null;lookId=null;keys={};$('knob').style.transform='none'}function moveStick(e){let r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),max=r.width*.31;let f=d>max?max/d:1;joyX=x*f/max;joyY=y*f/max;$('knob').style.transform='translate('+x*f+'px,'+y*f+'px)'}$('stick').addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;$('stick').setPointerCapture(jid);moveStick(e)});$('stick').addEventListener('pointermove',e=>{if(e.pointerId===jid)moveStick(e)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,e=>{if(e.pointerId===jid){jid=null;joyX=joyY=0;$('knob').style.transform='none'}});
 renderer.domElement.addEventListener('pointerdown',e=>{if(state!=='play'||lookId!==null)return;if(!touch&&e.pointerType==='mouse'){if(renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();return}lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId)});renderer.domElement.addEventListener('pointermove',e=>{if(state!=='play')return;if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0023;pitch-=e.movementY*.0023}else if(e.pointerId===lookId){yaw-=(e.clientX-lastX)*.0046;pitch-=(e.clientY-lastY)*.0046;lastX=e.clientX;lastY=e.clientY}pitch=Math.max(-1.12,Math.min(1.12,pitch))});for(let e of ['pointerup','pointercancel'])renderer.domElement.addEventListener(e,v=>{if(v.pointerId===lookId)lookId=null});
-addEventListener('keydown',e=>{if(state==='journal'){
+addEventListener('keydown',e=>{if(enteringGame)return;if(state==='journal'){
   if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();campaign.close();}
   return;
 }
@@ -1665,6 +1745,33 @@ const detailDummy=new T.Object3D();let rockCount=0,fernCount=0;
 for(let i=0;i<900&&rockCount<130;i++){let x=range(-44,44),z=range(-54,38);if(!canPlant(x,z)||surfaceAt(x,z)!=='grass'&&surfaceAt(x,z)!=='leaves')continue;let r=range(.055,.20);detailDummy.position.set(x,r*.19,z);detailDummy.scale.set(r,r*.43,r*.74);detailDummy.rotation.set(0,rnd()*6.28,0);detailDummy.updateMatrix();rockDetail.setMatrixAt(rockCount++,detailDummy.matrix)}
 for(let i=0;i<900&&fernCount<180;i++){let x=range(-42,42),z=range(-55,-26);if(!canPlant(x,z)||surfaceAt(x,z)!=='leaves')continue;let r=range(.12,.28);detailDummy.position.set(x,.004,z);detailDummy.scale.setScalar(r*4.5);detailDummy.rotation.set(0,rnd()*6.28,0);detailDummy.updateMatrix();fernDetail.setMatrixAt(fernCount,detailDummy.matrix);shadeColor.setHSL(.24,.36,range(.31,.43));fernDetail.setColorAt(fernCount++,shadeColor)}
 rockDetail.count=rockCount;fernDetail.count=fernCount;rockDetail.instanceMatrix.needsUpdate=true;fernDetail.instanceMatrix.needsUpdate=true;scene.add(rockDetail,fernDetail);
+// Dense close-up grass, deterministic 6m tiles. The original ground mask excludes roads, floors and furniture.
+const lawnCache=new Map();let lawnKey='',lawnFrame=0;
+function lawnTile(cx,cz){
+ const key=cx+','+cz;if(lawnCache.has(key))return lawnCache.get(key);
+ let seed=(Math.imul(cx+113,73856093)^Math.imul(cz+157,19349663))>>>0;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const points=[];
+ for(let i=0;i<216;i++){const x=cx*6+(i%15+rand())*.4,z=cz*6+(Math.floor(i/15)+rand())*.4;
+  if(!canPlant(x,z,.22))continue;
+  const lawn=z>-28&&Math.abs(x)<32,h=lawn?.64+rand()*.45:.85+rand()*.65;
+  points.push([x,z,rand()*Math.PI*2,.75+rand()*.55,h,.19+rand()*.047,.32+rand()*.16]);
+ }
+ // Shuffle deterministically so lower detail keeps the entire tile covered.
+ for(let i=points.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[points[i],points[j]]=[points[j],points[i]];}
+ lawnCache.set(key,points);return points;
+}
+function refreshLawn(force=false){
+ const cx=Math.floor(camera.position.x/6),cz=Math.floor(camera.position.z/6),key=cx+','+cz+'/'+quality;
+ if(!force&&key===lawnKey)return;lawnKey=key;
+ const tiles=[],reach=quality==='LOW'?1:2,limit=quality==='LOW'?850:quality==='HIGH'?3400:2600;
+ for(let dz=-reach;dz<=reach;dz++)for(let dx=-reach;dx<=reach;dx++)tiles.push([dx,dz]);
+ tiles.sort((a,b)=>a[0]*a[0]+a[1]*a[1]-b[0]*b[0]-b[1]*b[1]);
+ let count=0;
+ for(const [dx,dz] of tiles){const pts=lawnTile(cx+dx,cz+dz),near=Math.abs(dx)<=1&&Math.abs(dz)<=1,cap=quality==='LOW'?95:near?(quality==='HIGH'?190:150):(quality==='HIGH'?105:78);
+  for(const [x,z,angle,w,h,hue,light] of pts.slice(0,cap)){if(count>=limit)break;dummy.position.set(x,.001,z);dummy.rotation.set(0,angle,0);dummy.scale.set(w,h,w);dummy.updateMatrix();grassBlades.setMatrixAt(count,dummy.matrix);shadeColor.setHSL(hue,.30,light);grassBlades.setColorAt(count++,shadeColor);}
+ }
+ grassBlades.count=count;grassBlades.instanceMatrix.needsUpdate=true;if(grassBlades.instanceColor)grassBlades.instanceColor.needsUpdate=true;
+}
 batchScenery();
 campaign=window.createHawkinsCampaign({
   T,$,tr,scene,camera,locations,propGroup,box,cyl,mesh,mat,emissive,geos,pass,npcPass,clearInteraction,floorAt,shopPoint,
@@ -1677,7 +1784,7 @@ function storyBeat(id){
  const lines={signalTrace:['Prąd wrócił. Dlaczego radio nadal odpowiada?','The power is back. Why is the radio still answering?'],stoppedClock:['22:41. Dokładnie ta sama godzina.','10:41 PM. Exactly the same time.'],relayLog:['Odpowiedź przyszła przed pytaniem. To niemożliwe.','The answer came before the question. That is impossible.'],silentReceiver:['Szczelina jest zamknięta. Ale coś w mieście nadal nadaje.','The opening is sealed. But something in town is still transmitting.']};
  const line=lines[id];if(line)subtitle('ALEX',tr(...line),5500);
 }
-let last=performance.now(),time=0,footDistance=0,saveTime=0,mapRefresh=0;const vec=new T.Vector3();showMenu();sync();function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;grassBlades.count=Math.min(gi,quality==='LOW'?1200:quality==='HIGH'?3400:2400);groundPlants.count=Math.min(plantCount,quality==='HIGH'?600:320);groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
+let last=performance.now(),time=0,footDistance=0,saveTime=0,mapRefresh=0;const vec=new T.Vector3();showMenu();sync();refreshLawn(true);function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;if((++lawnFrame%12)===0)refreshLawn();groundPlants.count=Math.min(plantCount,quality==='HIGH'?600:320);groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
 if(gateClosingAt){
   const remaining=Math.max(0,1-(now-gateClosingAt)/1250);
   gate.scale.set(Math.max(.02,remaining),1,Math.max(.02,remaining));
