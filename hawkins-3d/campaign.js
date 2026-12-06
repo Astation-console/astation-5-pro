@@ -182,20 +182,41 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const head=new T.Group();head.position.set(0,1.436,0);body.add(head);
     const headRows=[[-.115,.002,.003,.012],[-.104,.038,.045,.010],[-.086,.060,.062,.005],[-.065,.073,.073,.003],[-.040,.083,.079,0],[-.013,.093,.083,0],[.020,.096,.083,-.003],[.050,.092,.084,-.007],[.080,.087,.083,-.011],[.110,.072,.071,-.014],[.133,.043,.046,-.016],[.145,.002,.003,-.017]];
     const warp=(x,y,a)=>Math.max(0,Math.cos(a))**8*(.028*Math.exp(-((x/.020)**2+((y-.005)/.026)**2))+.010*Math.exp(-((x/.015)**2+((y-.032)/.043)**2))+.005*Math.exp(-((x/.030)**2+((y+.052)/.018)**2)));
-    const faceForm={max:[.91,1.02,1.04],mike:[.89,1.11,1.03],lucas:[.98,1.03,1.01],joyce:[.92,1.08,1.03],will:[.96,.98,1.02],eleven:[.90,1.01,1.03],hopper:[1.15,1.09,1.10]}[key];
-    shape(head,face,headRows,64,(x,y,a)=>warp(x,y,a)-Math.max(0,Math.cos(a))**10*.007*Math.exp(-(((Math.abs(x)-.038)/.024)**2+((y-.033)/.018)**2)));
+    const facial={
+      max:{scale:[.94,1.04,1.03],jaw:.87,cheek:1.04,eye:.041,ey:.034,nose:.92,lip:.024},
+      mike:{scale:[.92,1.09,1.04],jaw:.87,cheek:.96,eye:.039,ey:.035,nose:1.05,lip:.024},
+      lucas:{scale:[1.03,1.01,1.02],jaw:1.06,cheek:1.04,eye:.041,ey:.034,nose:1.08,lip:.027},
+      joyce:{scale:[.94,1.05,1.02],jaw:.91,cheek:1.05,eye:.040,ey:.033,nose:1.02,lip:.023},
+      will:{scale:[.98,1.01,1.01],jaw:.97,cheek:1.03,eye:.041,ey:.036,nose:.96,lip:.024},
+      eleven:{scale:[.95,1.03,1.03],jaw:.89,cheek:1.02,eye:.040,ey:.032,nose:.91,lip:.023},
+      hopper:{scale:[1.16,1.08,1.10],jaw:1.15,cheek:1.06,eye:.041,ey:.032,nose:1.14,lip:.027}
+    }[key];const faceForm=facial.scale;
+    for(const row of headRows){if(row[0]<-.045)row[1]*=facial.jaw;else if(row[0]<.025)row[1]*=facial.cheek}
+    const relief=(x,y,a)=>warp(x,y,a)*facial.nose-Math.max(0,Math.cos(a))**10*.005*Math.exp(-(((Math.abs(x)-facial.eye)/.022)**2+((y-facial.ey)/.017)**2));
+    shape(head,face,headRows,72,relief);
+    // Place facial details on the actual curved surface rather than a fixed depth.
+    function front(x,y){let i=0;while(i<headRows.length-2&&headRows[i+1][0]<y)i++;const a=headRows[i],b=headRows[i+1],t=Math.max(0,Math.min(1,(y-a[0])/(b[0]-a[0]))),rx=a[1]+(b[1]-a[1])*t,rz=a[2]+(b[2]-a[2])*t,zc=a[3]+(b[3]-a[3])*t,angle=Math.asin(Math.max(-.99,Math.min(.99,x/rx)));return zc+rz*Math.cos(angle)+relief(x,y,angle)}
     head.scale.set(...faceForm);
     const eyeWhite=mat(0xe4d9ca,.72),iris=mat(style.eyes,.51),pupil=mat(0x27201f,.55);
     for(const side of [-1,1]){
       oval(head,face,side*.094,-.003,-.004,.016,.027,.014);
-      const eyeX=side*.040,eyeY=.032,eyeZ=.072;
-      oval(head,mat(0x6a4940,.92),eyeX,eyeY,eyeZ,.023,.009,.009);
-      oval(head,eyeWhite,eyeX,eyeY,eyeZ+.002,.018,.0058,.005);
-      oval(head,iris,eyeX,eyeY,eyeZ+.006,.0068,.0058,.0028);
-      oval(head,pupil,eyeX,eyeY,eyeZ+.008,.0034,.004,.0018);
-      const brow=oval(head,locks,eyeX,.052,eyeZ+.002,.021,.0027,.003);brow.rotation.z=side*.11;
+      const eyeX=side*facial.eye,eyeY=facial.ey,eyeZ=front(eyeX,eyeY);
+      const lidMat=mat(skin,.9);
+      oval(head,lidMat,eyeX,eyeY,eyeZ+.001,.021,.010,.008);
+      const eye=oval(head,eyeWhite,eyeX,eyeY,eyeZ+.008,.0175,.0085,.007);eye.rotation.y=side*.14;
+      oval(head,iris,eyeX,eyeY,eyeZ+.014,.007,.0076,.0032);
+      oval(head,pupil,eyeX,eyeY,eyeZ+.017,.0037,.0053,.002);
+      oval(head,mat(0xf1ece2,.25),eyeX-.002,eyeY+.0025,eyeZ+.019,.0016,.0016,.001);
+      const browY=eyeY+.023,brow=oval(head,locks,eyeX,browY,front(eyeX,browY)+.003,.022,.003,.004);brow.rotation.z=side*.06;
+      // Small upper and lower eyelids keep the eyes embedded in the face.
+      const upper=oval(head,face,eyeX,eyeY+.008,eyeZ+.008,.019,.0035,.006);upper.rotation.z=-side*.03;
+      oval(head,face,eyeX,eyeY-.008,eyeZ+.007,.018,.0025,.005);
     }
-    const mouth=oval(head,mat(0x87594e,.92),0,-.059,.078,.023,.0025,.0035);oval(head,mat(0xb77f6c,.9),0,-.063,.078,.018,.0032,.0027);
+    const mouthY=-.057,mouthZ=front(0,mouthY);
+    const mouth=oval(head,mat(key==='lucas'?0x653c32:0x87594e,.92),0,mouthY,mouthZ+.002,facial.lip,.0025,.0035);
+    oval(head,mat(key==='lucas'?0x98664d:0xb77f6c,.9),0,mouthY-.005,mouthZ+.003,facial.lip*.85,.0032,.0027);
+    for(const side of [-1,1])oval(head,mat(skin,.86),side*.015,.000,front(side*.015,.000)+.002,.008,.007,.006);
+
     const hairCanvas=document.createElement('canvas');hairCanvas.width=256;hairCanvas.height=256;const hc=hairCanvas.getContext('2d');const base=new T.Color(hair);
     hc.fillStyle=base.getStyle();hc.fillRect(0,0,256,256);for(let i=0;i<280;i++){let x=(i*37.17)%256;hc.strokeStyle=i%3?'rgba(0,0,0,.11)':'rgba(255,230,200,.14)';hc.lineWidth=.5+(i%4)*.24;hc.beginPath();hc.moveTo(x,-15);hc.bezierCurveTo(x+8,68,x-7,145,x+5,270);hc.stroke()}
     const hairTex=new T.CanvasTexture(hairCanvas);hairTex.colorSpace=T.SRGBColorSpace;const hairMat=new T.MeshStandardMaterial({map:hairTex,roughness:.88});
@@ -209,7 +230,10 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       }
       oval(head,hairMat,0,-length*.24,-.084,.078,length*.64,.034);
       if(key==='max'){oval(head,hairMat,-.017,.120,.056,.067,.023,.026).rotation.z=.22;oval(head,hairMat,.055,.106,.056,.044,.018,.026).rotation.z=-.49}
-    }else if(style.hair==='curls'){for(let i=0;i<18;i++){let a=i*2.399;oval(head,hairMat,Math.cos(a)*.066,.12+(i%3)*.008,Math.sin(a)*.055-.01,.023,.023,.024)}}
+    }else if(style.hair==='curls'){
+      const capRows=[[.055,.097,.083,-.012],[.080,.101,.091,-.012],[.125,.100,.088,-.013],[.154,.093,.079,-.014],[.167,.070,.059,-.014],[.171,.002,.002,-.014]];
+      shape(head,hairMat,capRows,52);for(let i=0;i<64;i++){let a=i*2.399,r=Math.sqrt((i+.5)/64)*.091;oval(head,hairMat,Math.cos(a)*r,.154-.014*(r/.091)**2,Math.sin(a)*r*.83-.012,.012,.014,.013)}
+    }
     else for(let k=0;k<8;k++){let lock=oval(head,hairMat,-.066+k*.019,.083,.067,.021,style.hair==='bowl'?.024:.019,.021);lock.rotation.z=style.hair==='waves'?.30:0}
 
     if(key==='max'){for(const side of [-1,1]){const seam=oval(body,trim,side*.117,1.145,.085,.011,.075,.006);seam.rotation.z=side*.15}}
@@ -237,12 +261,20 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       return;
     }
     if(id.startsWith('fuse')){
-      box(0,.074,0,.46,.144,.35,mat(0x45495a),group);
-      const fuse=cyl(0,.196,0,.059,.28,mat(0xd2c7a6),group);
-      fuse.rotation.z=Math.PI/2;
-      for(const side of [-1,1])cyl(side*.132,.196,0,.064,.052,mat(0x898e91),group).rotation.z=Math.PI/2;
+      const brass=mat(0xb5a98b,.38),steel=mat(0x9ca5a5,.32),ceramic=mat(0xe4dfcd,.82);
+      const shell=new T.MeshStandardMaterial({color:0xb5d2d7,roughness:.13,metalness:.08,transparent:true,opacity:.32,depthWrite:false});
+      const fuse=new T.Group();group.add(fuse);fuse.position.y=.105;fuse.rotation.y=id==='fuseA'?.29:-.32;
+      // The glass cartridge rests directly on a compact open parts tray.
+      box(0,.026,0,.36,.052,.20,mat(0x3c4143),group);
+      for(const side of [-1,1])box(side*.17,.052,0,.020,.054,.20,mat(0x515956),group);
+      for(const side of [-1,1])box(0,.052,side*.091,.32,.054,.018,mat(0x515956),group);
+      const tube=cyl(0,0,0,.036,.204,shell,fuse);tube.rotation.z=Math.PI/2;
+      for(const side of [-1,1]){cyl(side*.121,0,0,.041,.045,steel,fuse).rotation.z=Math.PI/2;cyl(side*.095,0,0,.032,.011,ceramic,fuse).rotation.z=Math.PI/2;cyl(side*.143,0,0,.036,.008,brass,fuse).rotation.z=Math.PI/2}
+      const filament=cyl(0,0,0,.0025,.196,brass,fuse);filament.rotation.z=Math.PI/2;
+      for(let i=0;i<5;i++)box(.079+i*.007,.040,0,.003,.001,.012,mat(0x444846),fuse);
       return;
     }
+
     if(id==='arcade'){
       cyl(0,.044,0,.09,.032,mat(0xb69b59,.56),group);
       box(0,.063,0,.017,.007,.102,mat(0x827346),group).rotation.y=.43;
@@ -319,7 +351,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       else entry.group.visible=goals[step][1].includes(id)&&!bag.has(id);
       if(entry.indicator)entry.indicator.material=emissive(Number(id.at(-1))<=relayCount?0x60ce98:0xe0944b,1.6);
     }
-    $('bagButton').textContent=tr('EKWIPUNEK','INVENTORY')+' · '+bag.size;
+    const count=$('bagCount');if(count)count.textContent=bag.size;else $('bagButton').textContent=tr('EKWIPUNEK','INVENTORY')+' · '+bag.size;
   }
   function advance(){
     step=Math.min(goals.length-1,step+1);
@@ -351,6 +383,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       distance:target?.distance??Infinity,
       nearby:nearby(active),
       title:name,
+      index:step+1,total:goals.length,kind:target?.entry.person?'talk':target?.entry.id?.startsWith('fuse')?'collect':target?.entry.id?.startsWith('relay')?'signal':'investigate',
       reason:localized(leads[step]),
       chapter:step<7?tr('1 / ZAGINIONA CZĘSTOTLIWOŚĆ','1 / THE LOST FREQUENCY'):tr('2 / DRUGA STRONA SYGNAŁU','2 / THE OTHER SIDE OF THE SIGNAL'),
       collected:optional.filter(id=>bag.has(id)).length
