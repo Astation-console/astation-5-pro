@@ -123,12 +123,18 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   };
   const actorSphere=new T.SphereGeometry(1,28,20);
   function skinRings(rows,segments=40,warp=null){
+    const refined=[];const interp=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+    for(let i=0;i<rows.length-1;i++){const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[Math.min(rows.length-1,i+2)];
+      for(let k=0;k<3;k++){let t=k/3;refined.push([b[0]+(c[0]-b[0])*t,Math.max(.0005,interp(a[1],b[1],c[1],d[1],t)),Math.max(.0005,interp(a[2],b[2],c[2],d[2],t)),interp(a[3]||0,b[3]||0,c[3]||0,d[3]||0,t),interp(a[4]||0,b[4]||0,c[4]||0,d[4]||0,t)])}}
+    refined.push(rows.at(-1));rows=refined;
     const p=[],uv=[],idx=[];
     for(let i=0;i<rows.length;i++){const [y,rx,rz,zc=0,xc=0]=rows[i];for(let k=0;k<=segments;k++){let a=k/segments*Math.PI*2,x=xc+rx*Math.sin(a),z=zc+rz*Math.cos(a);if(warp)z+=warp(x,y,a);p.push(x,y,z);uv.push(k/segments,i/(rows.length-1));if(i&&k){let b=i*(segments+1)+k;idx.push(b-segments-2,b-segments-1,b-1,b-1,b-segments-1,b)}}}
-    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();return geo
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+    const normals=geo.attributes.normal;for(let i=0;i<rows.length;i++){const a=i*(segments+1),b=a+segments,n=new T.Vector3(normals.getX(a)+normals.getX(b),normals.getY(a)+normals.getY(b),normals.getZ(a)+normals.getZ(b)).normalize();normals.setXYZ(a,n.x,n.y,n.z);normals.setXYZ(b,n.x,n.y,n.z)}normals.needsUpdate=true;return geo;
   }
+
   const styles={
-    max:{top:0x355d7d,accent:0xe9a14f,eyes:0x59716a,hair:'long',shoes:0x9b8270},
+    max:{top:0x577e95,accent:0xd9a34b,eyes:0x59716a,hair:'long',shoes:0x9b8270},
     mike:{top:0x587f93,accent:0xe5d5a5,eyes:0x63513e,hair:'waves',shoes:0x405261},
     lucas:{top:0x78824b,accent:0xd9b57e,eyes:0x3c2c20,hair:'curls',shoes:0x78694e},
     joyce:{top:0x64705c,accent:0xbeb9a3,eyes:0x5d4935,hair:'bob',shoes:0x554539},
@@ -154,7 +160,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const w=key==='hopper'?1.16:1,torsoRows=[[.82,.129*w,.089],[.86,.143*w,.094],[.99,.133*w,.092],[1.10,.145*w,.103],[1.19,.166*w,.095],[1.235,.150*w,.080],[1.26,.105,.065],[1.273,.055,.048],[1.274,.003,.003]];
     shape(body,fabric,torsoRows,40);
     // Collars and thin fabric seams instead of raised oval stripes.
-    const neck=shape(body,face,[[1.25,.056,.052],[1.30,.058,.054],[1.345,.055,.050],[1.36,.001,.001]]);
+    const neck=shape(body,face,[[1.25,.052,.049],[1.29,.048,.045],[1.33,.047,.044],[1.36,.026,.025]]);
     for(const side of [-1,1]){
       const arm=new T.Group();arm.position.set(side*.153*w,1.208,0);arm.rotation.z=side*.16;body.add(arm);arms.push(arm);
       shape(arm,fabric,[[-.218,.044,.049,.003,side*.012],[-.17,.050,.052,0,side*.011],[-.07,.057,.060,0,side*.005],[.014,.058,.058],[.052,.035,.041],[.064,.001,.001]]);
@@ -176,28 +182,36 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const head=new T.Group();head.position.set(0,1.436,0);body.add(head);
     const headRows=[[-.115,.002,.003,.012],[-.104,.038,.045,.010],[-.086,.060,.062,.005],[-.065,.073,.073,.003],[-.040,.083,.079,0],[-.013,.093,.083,0],[.020,.096,.083,-.003],[.050,.092,.084,-.007],[.080,.087,.083,-.011],[.110,.072,.071,-.014],[.133,.043,.046,-.016],[.145,.002,.003,-.017]];
     const warp=(x,y,a)=>Math.max(0,Math.cos(a))**8*(.028*Math.exp(-((x/.020)**2+((y-.005)/.026)**2))+.010*Math.exp(-((x/.015)**2+((y-.032)/.043)**2))+.005*Math.exp(-((x/.030)**2+((y+.052)/.018)**2)));
-    shape(head,face,headRows,56,warp);
+    const faceForm={max:[.91,1.02,1.04],mike:[.89,1.11,1.03],lucas:[.98,1.03,1.01],joyce:[.92,1.08,1.03],will:[.96,.98,1.02],eleven:[.90,1.01,1.03],hopper:[1.15,1.09,1.10]}[key];
+    shape(head,face,headRows,64,(x,y,a)=>warp(x,y,a)-Math.max(0,Math.cos(a))**10*.007*Math.exp(-(((Math.abs(x)-.038)/.024)**2+((y-.033)/.018)**2)));
+    head.scale.set(...faceForm);
     const eyeWhite=mat(0xe4d9ca,.72),iris=mat(style.eyes,.51),pupil=mat(0x27201f,.55);
     for(const side of [-1,1]){
       oval(head,face,side*.094,-.003,-.004,.016,.027,.014);
       const eyeX=side*.040,eyeY=.032,eyeZ=.072;
       oval(head,mat(0x6a4940,.92),eyeX,eyeY,eyeZ,.023,.009,.009);
-      oval(head,eyeWhite,eyeX,eyeY,eyeZ+.004,.020,.0068,.007);
-      oval(head,iris,eyeX,eyeY,eyeZ+.010,.008,.0065,.003);
-      oval(head,pupil,eyeX,eyeY,eyeZ+.012,.004,.0045,.002);
-      const brow=oval(head,locks,eyeX,.052,eyeZ+.002,.021,.004,.004);brow.rotation.z=side*.11;
+      oval(head,eyeWhite,eyeX,eyeY,eyeZ+.002,.018,.0058,.005);
+      oval(head,iris,eyeX,eyeY,eyeZ+.006,.0068,.0058,.0028);
+      oval(head,pupil,eyeX,eyeY,eyeZ+.008,.0034,.004,.0018);
+      const brow=oval(head,locks,eyeX,.052,eyeZ+.002,.021,.0027,.003);brow.rotation.z=side*.11;
     }
-    const mouth=oval(head,mat(0x9b6356,.92),0,-.059,.078,.023,.0025,.0035);
-    // Hair cap and overlapping directional locks form a single silhouette.
-    const hairRows=[[.046,.094,.084,-.014],[.075,.099,.087,-.015],[.106,.084,.080,-.018],[.135,.059,.059,-.019],[.153,.014,.015,-.02],[.156,.001,.001,-.02]];
-    shape(head,locks,hairRows,40);
+    const mouth=oval(head,mat(0x87594e,.92),0,-.059,.078,.023,.0025,.0035);oval(head,mat(0xb77f6c,.9),0,-.063,.078,.018,.0032,.0027);
+    const hairCanvas=document.createElement('canvas');hairCanvas.width=256;hairCanvas.height=256;const hc=hairCanvas.getContext('2d');const base=new T.Color(hair);
+    hc.fillStyle=base.getStyle();hc.fillRect(0,0,256,256);for(let i=0;i<280;i++){let x=(i*37.17)%256;hc.strokeStyle=i%3?'rgba(0,0,0,.11)':'rgba(255,230,200,.14)';hc.lineWidth=.5+(i%4)*.24;hc.beginPath();hc.moveTo(x,-15);hc.bezierCurveTo(x+8,68,x-7,145,x+5,270);hc.stroke()}
+    const hairTex=new T.CanvasTexture(hairCanvas);hairTex.colorSpace=T.SRGBColorSpace;const hairMat=new T.MeshStandardMaterial({map:hairTex,roughness:.88});
+    const hairRows=[[.037,.094,.084,-.014],[.067,.101,.092,-.014],[.103,.092,.084,-.018],[.133,.063,.062,-.019],[.153,.014,.015,-.02],[.156,.001,.001,-.02]];
+    const cap=shape(head,hairMat,hairRows,52);
     if(style.hair==='long'||style.hair==='bob'){
-      const length=style.hair==='long'?.22:.13;
-      for(const side of [-1,1]){for(let k=0;k<4;k++){const lock=oval(head,locks,side*(.078+k*.008),-.018-length*.30,-.045-k*.012,.025,length*.56,.035);lock.rotation.z=side*(.10+k*.035)}}
-      oval(head,locks,0,-length*.24,-.084,.078,length*.64,.034);
-      for(let k=0;k<5;k++){let lock=oval(head,locks,-.065+k*.024,.087,.066,.030,.023,.021);lock.rotation.z=.35}
-    }else if(style.hair==='curls'){for(let i=0;i<14;i++){let a=i*2.399;oval(head,locks,Math.cos(a)*.066,.12+(i%3)*.008,Math.sin(a)*.055-.01,.028,.026,.027)}}
-    else for(let k=0;k<6;k++){let lock=oval(head,locks,-.066+k*.025,.083,.067,.027,style.hair==='bowl'?.024:.019,.021);lock.rotation.z=style.hair==='waves'?.30:0}
+      cap.position.y=.008;const length=style.hair==='long'?.22:.13;
+      for(const side of [-1,1]){
+        for(let k=0;k<7;k++){const lock=oval(head,hairMat,side*(.071+k*.006),-.012-length*.32,-.035-k*.010,.021,length*.55,.030);lock.rotation.z=side*(.09+k*.024)}
+        const swept=oval(head,hairMat,side*.052,.091,.050,.054,.032,.032);swept.rotation.z=side*.54;
+      }
+      oval(head,hairMat,0,-length*.24,-.084,.078,length*.64,.034);
+      if(key==='max'){oval(head,hairMat,-.017,.120,.056,.067,.023,.026).rotation.z=.22;oval(head,hairMat,.055,.106,.056,.044,.018,.026).rotation.z=-.49}
+    }else if(style.hair==='curls'){for(let i=0;i<18;i++){let a=i*2.399;oval(head,hairMat,Math.cos(a)*.066,.12+(i%3)*.008,Math.sin(a)*.055-.01,.023,.023,.024)}}
+    else for(let k=0;k<8;k++){let lock=oval(head,hairMat,-.066+k*.019,.083,.067,.021,style.hair==='bowl'?.024:.019,.021);lock.rotation.z=style.hair==='waves'?.30:0}
+
     if(key==='max'){for(const side of [-1,1]){const seam=oval(body,trim,side*.117,1.145,.085,.011,.075,.006);seam.rotation.z=side*.15}}
     if(key==='hopper'){cyl(0,.15,-.005,.117,.018,fabric,head);oval(head,fabric,0,.177,-.010,.084,.035,.075);oval(body,mat(0xc9ae62,.48),-.081,1.15,.106,.019,.023,.006);oval(head,locks,0,-.041,.080,.025,.006,.005);oval(body,mat(0x3b342a),0,.817,0,.147,.020,.103)}
     return {body,arms,legs,head,mouth};
