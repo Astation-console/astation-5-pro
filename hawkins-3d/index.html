@@ -2,18 +2,51 @@
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#080a10"><title>HAWKINS 3D — Nightfall</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07090e;color:#f5f0e9;font-family:Arial,sans-serif;touch-action:none}button{font:inherit;cursor:pointer;color:inherit}#world{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}.hide{display:none!important}.overlay{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#0007 100%);box-shadow:inset 0 0 80px #0005}.grain{position:absolute;inset:0;pointer-events:none;opacity:.10;background:repeating-linear-gradient(0deg,#000 0px,transparent 1px,transparent 4px)}#menu,#pause,#ending{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#090b10f5,#080a1080 58%,#080a1020);padding:24px;z-index:10}.panel{width:min(480px,95vw);padding:20px;max-height:92vh;overflow:auto;touch-action:pan-y}.eyebrow{letter-spacing:.28em;color:#e4b580;font-size:10px;font-weight:bold}.logo{font-family:Georgia,serif;font-weight:900;font-size:clamp(43px,9vw,88px);letter-spacing:-.08em;color:#f1a0a0;line-height:.83;text-shadow:0 0 2px #fdf2d4,0 0 18px #f52a44,0 0 45px #a91a36;margin:26px 0 12px}.logo small{display:block;font-size:.40em;letter-spacing:.33em;margin-top:12px;color:#fff4d8;text-shadow:0 0 16px #f84a4a}.rule{height:1px;background:linear-gradient(90deg,#d75556,transparent);margin:18px 0}.desc{color:#bdc2c9;font-size:13px;line-height:1.55;max-width:330px}.btn{display:block;border:1px solid #a34a4e;background:linear-gradient(100deg,#6e1d29,#28171f);text-align:left;padding:13px 15px;width:100%;margin:8px 0;letter-spacing:.09em;font-size:12px;font-weight:bold;border-radius:4px;box-shadow:0 5px 25px #0004}.btn.alt{background:#121820cf;border-color:#404a57;color:#c5cbd1}.btn:active{transform:scale(.98)}.foot{font-size:10px;color:#929ca9;letter-spacing:.1em;line-height:1.6;margin-top:18px}.tag{display:inline-block;padding:5px 8px;border:1px solid #806c5d;color:#e2c69a;font-size:9px;letter-spacing:.16em;margin:8px 0}.hud{position:absolute;inset:0;pointer-events:none;z-index:3;padding: max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.mission{padding:10px 12px;background:linear-gradient(90deg,#080b12e0,#080b1270);border-left:2px solid #dcaa69;max-width:min(65vw,390px)}.mission small{font-size:9px;letter-spacing:.2em;color:#dcb17f}.mission b{display:block;font-size:14px;margin:6px 0 3px}.mission span{font-size:11px;color:#c4cbd0}.hudbtn{pointer-events:auto;background:#111720c9;border:1px solid #ffffff36;border-radius:8px;padding:10px;font-size:13px}.compass{position:absolute;top:76px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.2em;color:#f0d9b6;text-shadow:0 2px 6px black}.reticle{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#ffefd0;box-shadow:0 0 8px #fff;transform:translate(-50%,-50%)}#marker{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ffe4a8;font-size:11px;text-shadow:0 2px 5px black;white-space:nowrap}#marker i{display:block;font-style:normal;font-size:21px}#sub{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);width:min(82%,540px);text-align:center;padding:11px 15px;background:#080b13dc;border-bottom:1px solid #a86460;font-size:13px;line-height:1.4;opacity:0;transition:opacity .25s}#speaker{display:block;color:#eebd8a;font-size:10px;letter-spacing:.17em;margin-bottom:4px}.controls{position:absolute;inset:0;pointer-events:none;z-index:4}.stick{position:absolute;left:max(19px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:120px;height:120px;border:1px solid #d5d9df45;background:#0b0e1850;border-radius:50%;pointer-events:auto;display:grid;place-items:center;touch-action:none}.stick:after{content:'';position:absolute;inset:17px;border-radius:50%;border:1px solid #fff2}.knob{width:48px;height:48px;border:1px solid #e1d8c86b;background:#bbc4d328;border-radius:50%;box-shadow:0 2px 20px #0007}.actions{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;pointer-events:auto}.round{width:58px;height:58px;border:1px solid #d1d6df55;background:#111823a8;border-radius:50%;font-size:10px;letter-spacing:.06em;display:grid;place-content:center;gap:4px;text-align:center}.round strong{font-size:20px;font-weight:normal}.round.active{border-color:#ffdc91;background:#4b3b22c7}.round:disabled{opacity:.35}#interact{width:78px;height:78px;border-color:#e4b580aa;background:#533520b0}.prompt{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);background:#0b101ce0;padding:9px 14px;border:1px solid #d5a67488;border-radius:4px;font-size:12px;white-space:nowrap}#toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);background:#111821df;border:1px solid #977b57;color:#f6d5a3;padding:10px 18px;font-size:12px;opacity:0;transition:opacity .3s;white-space:nowrap}.chapter{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#07090eef;opacity:0;transition:opacity 1s;z-index:6;text-align:center}.chapter h1{font-family:Georgia;font-weight:normal;letter-spacing:.12em;font-size:clamp(21px,5vw,39px);margin:12px;color:#eee0cf}.chapter small{letter-spacing:.25em;color:#d69c81}.map{position:absolute;right:16px;top:62px;width:94px;height:94px;background:#0b111caa;border:1px solid #b2b9ba35;border-radius:50%;overflow:hidden}.map canvas{width:94px;height:94px}.desktopHint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#c3c4c6;font-size:10px;white-space:nowrap}.error{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;background:#10121b;z-index:30}@media(pointer:fine){.stick,.actions{display:none}}@media(pointer:coarse){.desktopHint{display:none}}@media(max-height:450px){.panel{padding:6px 14px}.logo{font-size:48px;margin:13px 0 7px}.desc{font-size:11px}.rule{margin:9px 0}.btn{padding:9px 12px;margin:6px 0}.foot{margin-top:7px}.tag{display:none}.stick{width:96px;height:96px}.round{width:49px;height:49px}#interact{width:62px;height:62px}.map{width:70px;height:70px}.map canvas{width:70px;height:70px}#sub{bottom:15%;width:58%}}
-#cinema{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .45s}#cinema.on{opacity:1}#cinema .bar{position:absolute;left:0;right:0;height:12%;background:#030408}#cinema .bar:first-child{top:0}#cinema .bottom{bottom:0;height:19%;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:5px 15%;text-align:center;gap:5px}#cinemaWho{font-size:10px;color:#dda984;letter-spacing:.22em}#cinemaLine{font-size:clamp(12px,2.4vw,17px);line-height:1.35;color:#f5eee4}#skip{position:absolute;right:3%;top:3%;pointer-events:auto;background:#151921;border:1px solid #67676b;padding:7px 12px;border-radius:4px;font-size:11px;letter-spacing:.08em}#sceneTitle{position:absolute;left:4%;top:4%;font-size:10px;letter-spacing:.2em;color:#d4a688}#sound{display:block} #cinema .bottom{height:23%;background:linear-gradient(180deg,#05070ad0,#030408);padding:10px 12%;}#cinemaLine{font-size:clamp(13px,2.5vw,19px);font-weight:500;max-width:780px;text-shadow:0 2px 6px #000;line-height:1.45}#sceneTitle{letter-spacing:.22em;color:#e3c697;font-weight:700}#menu .logo{color:#f2b1ad;text-shadow:0 0 2px #ffc8a7,0 0 16px #a82f42,0 0 35px #6d1428}.grain{opacity:.055}.overlay{background:radial-gradient(ellipse at 50% 46%,transparent 42%,#06090d7a 100%);box-shadow:inset 0 0 45px #0004}</style></head><body>
+#cinema{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .45s}#cinema.on{opacity:1}#cinema .bar{position:absolute;left:0;right:0;height:12%;background:#030408}#cinema .bar:first-child{top:0}#cinema .bottom{bottom:0;height:19%;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:5px 15%;text-align:center;gap:5px}#cinemaWho{font-size:10px;color:#dda984;letter-spacing:.22em}#cinemaLine{font-size:clamp(12px,2.4vw,17px);line-height:1.35;color:#f5eee4}#skip{position:absolute;right:3%;top:3%;pointer-events:auto;background:#151921;border:1px solid #67676b;padding:7px 12px;border-radius:4px;font-size:11px;letter-spacing:.08em}#sceneTitle{position:absolute;left:4%;top:4%;font-size:10px;letter-spacing:.2em;color:#d4a688}#sound{display:block} #cinema .bottom{height:23%;background:linear-gradient(180deg,#05070ad0,#030408);padding:10px 12%;}#cinemaLine{font-size:clamp(13px,2.5vw,19px);font-weight:500;max-width:780px;text-shadow:0 2px 6px #000;line-height:1.45}#sceneTitle{letter-spacing:.22em;color:#e3c697;font-weight:700}#menu .logo{color:#f2b1ad;text-shadow:0 0 2px #ffc8a7,0 0 16px #a82f42,0 0 35px #6d1428}.grain{opacity:.055}.overlay{background:radial-gradient(ellipse at 50% 46%,transparent 42%,#06090d7a 100%);box-shadow:inset 0 0 45px #0004}.hudActions{display:flex;align-items:flex-start;gap:8px;pointer-events:auto}
+#bagButton{color:#f3dfb9;font-size:10px;font-weight:bold;letter-spacing:.07em;white-space:nowrap;min-height:44px}
+#campaignPanel{position:absolute;inset:0;z-index:28;display:grid;place-items:center;background:#05070cc9;padding:16px;touch-action:pan-y}
+#campaignCard{width:min(500px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #7d7868;border-radius:10px;padding:20px;background:#141a23;color:#f2ecdf;box-shadow:0 12px 50px #000b;touch-action:pan-y}
+#campaignCard.paper{color:#322619;background:repeating-linear-gradient(#e9d8b2 0 25px,#ded0ad 26px);border-color:#b59162}
+#campaignTitle{margin:0 0 14px;font:700 clamp(20px,4vw,27px) Georgia,serif}
+#campaignBody{display:grid;gap:10px;font-size:14px;line-height:1.55}
+#campaignBody p{margin:0}
+.documentText{font:16px/1.65 Georgia,serif;white-space:pre-wrap;padding:10px 12px;border-left:2px solid #bc9a67}
+.campaignButton{width:100%;min-height:44px;padding:8px 11px;text-align:left;background:#262b35;border:1px solid #776a57;border-radius:5px;color:#f4e3c3;cursor:pointer;touch-action:manipulation}
+.campaignButton:disabled{opacity:.42}
+.campaignButton:active{background:#543e2e}
+#campaignClose{margin-top:16px}
+.campaignOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.campaignOptions .campaignButton{text-align:center;padding:8px 4px}
+.campaignOptions [data-wire="0"]{border-color:#6192d5}
+.campaignOptions [data-wire="1"]{border-color:#d6b363}
+.campaignOptions [data-wire="2"]{border-color:#bb5e5e}
+.campaignHint{font-size:12px;opacity:.82}
+.campaignProgress{letter-spacing:.27em;color:#e3ba82}
+#campaignBody progress,#campaignBody input[type=range]{width:100%;accent-color:#7bc5a2}
+#campaignBody input[type=range]{height:38px;touch-action:none}
+.actions,.actions button,.stick{touch-action:none;user-select:none;-webkit-user-select:none}
+#prompt{max-width:min(91vw,500px);white-space:normal;text-align:center}
+@media(max-width:520px){.top{gap:6px}.hudActions{gap:5px}#bagButton{padding-inline:7px}.mission{max-width:62vw}#campaignCard{padding:15px}}
+</style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div class="panel"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Jako Alex, miejscowy radioamator, odkrywasz tajemniczą częstotliwość. Samodzielna historia fanowska, osadzona po wydarzeniach z 1983 roku.</p><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>4.2 / NIGHTFALL VISUAL UPDATE</div></div></div>
-<div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><b id="objective"></b><span id="distance"></span><span id="evidenceCount" style="color:#e0bb86;font-size:10px"></span></div><button class="hudbtn" id="pauseBtn">Ⅱ</button></div><div class="compass" id="compass"></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i>◇</i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT</div></div>
+<div id="menu"><div class="panel"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Jako Alex, miejscowy radioamator, odkrywasz tajemniczą częstotliwość. Samodzielna historia fanowska, osadzona po wydarzeniach z 1983 roku.</p><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>5.0 / THE OTHER SIDE OF THE SIGNAL</div></div></div>
+<div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><b id="objective"></b><span id="distance"></span><span id="evidenceCount" style="color:#e0bb86;font-size:10px"></span></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button">EKWIPUNEK</button><button class="hudbtn" id="pauseBtn" aria-label="Pauza">Ⅱ</button></div></div><div class="compass" id="compass"></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i>◇</i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong>»</strong><span>RUN</span></button><button class="round" id="flash"><strong>◉</strong><span>LIGHT</span></button><button class="round" id="interact"><strong>✦</strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
 <div id="pause" class="hide"><div class="panel"><div class="eyebrow">HAWKINS 3D</div><h1 id="paused">PAUZA</h1><button class="btn" id="resume">WRÓĆ DO GRY</button><button class="btn alt" id="sound">DŹWIĘK: ON</button><button class="btn alt" id="back">MENU GŁÓWNE</button></div></div>
 <div id="cinema" class="hide"><div class="bar"></div><div class="bar bottom"><div id="cinemaWho"></div><div id="cinemaLine"></div></div><div id="sceneTitle"></div><button id="skip">POMIŃ / SKIP</button></div><div id="ending" class="hide"><div class="panel"><div class="eyebrow">THE STATIC / END OF EPISODE</div><div class="logo" style="font-size:55px">HAWKINS<small>TO BE CONTINUED</small></div><p class="desc" id="endtext"></p><button class="btn" id="endmenu">MENU</button></div></div>
+<div id="campaignPanel" class="hide" role="dialog" aria-modal="true" aria-labelledby="campaignTitle">
+  <article id="campaignCard">
+    <h2 id="campaignTitle"></h2>
+    <div id="campaignBody"></div>
+    <button id="campaignClose" class="campaignButton" type="button">Wróć do gry</button>
+  </article>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="campaign.js?v=50"></script>
 <script>
-(()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
-const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
+(()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
+const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
 const tr=(a,b)=>lang==='pl'?a:b;
 const locations = {
   townSign: [-10.65,32.2],
@@ -25,15 +58,6 @@ const locations = {
   relay: [-10.9,-31.25]
 };
 const spawn = [-8.65,23.05];
-const tasks=[
-{p:locations.workshop,name:['Odbierz sygnał z radia','Investigate the radio'],use:['Odbierz transmisję','Receive transmission'],who:'RADIO / UNKNOWN',line:['Słyszysz mnie? Jestem przy starej stacji. Światła zgasły. Sygnał wraca…','Can you hear me? I am near the old station. The lights went out. The signal is returning…']},
-{p:locations.power,name:['Sprawdź stację zasilania','Investigate the power station'],use:['Sprawdź panel','Inspect panel'],who:'ALEX',line:['To nie wygląda na zwykłą awarię. Ktoś zostawił tu wiadomość: szopa, północny las.','This is no ordinary blackout. Someone left a message: shed, north woods.']},
-{p:locations.shed,name:['Odszukaj szopę w lesie','Find the woodland shed'],use:['Odczytaj notatkę','Read the note'],who:'NOTATKA / NOTE',line:['„Kiedy światło mruga, nie ufaj ciszy. Sygnał pochodzi z polany.”','“When the light flickers, do not trust the silence. The signal comes from the clearing.”']},
-{p:locations.anomaly,name:['Zbadaj tajemnicze światło','Investigate the strange light'],use:['Zbadaj anomalię','Examine anomaly'],who:'ALEX',line:['To… nie jest odbicie. Coś jest po drugiej stronie. Muszę wrócić i nadać wiadomość.','That… is not a reflection. Something is on the other side. I need to return and send a message.']},
-{p:locations.recorder,name:['Odszukaj rejestrator polowy','Find the field recorder'],use:['Porównaj zapis sygnału','Compare the recorded signal'],who:'REJESTRATOR / RECORDER',line:['Zapis 23:17. Sygnał powtarza się co siedem sekund. Czerwona kontrolka wskazuje nadajnik w lesie.','Recording 23:17. The signal repeats every seven seconds. The red indicator points to the relay in the woods.']},
-{p:locations.relay,name:['Sprawdź nadajnik w lesie','Inspect the forest relay'],use:['Zabezpiecz taśmę','Recover the tape'],who:'ALEX / NOTES',line:['Ktoś nagrał to przed nami. Taśma jest dowodem: sygnał nie jest przypadkowy. Hopper musi ją zobaczyć.','Someone recorded this before us. The tape proves the signal is deliberate. Hopper needs to see it.']},
-{p:locations.workshop,name:['Nadaj raport Hopperowi','Send Hopper the report'],use:['Nadaj wiadomość','Transmit message'],who:'RADIO / UNKNOWN',line:['Odebrano. Nie jesteś sam. Jutro spotkamy się w Hawkins.','Received. You are not alone. Meet me in Hawkins tomorrow.']}
-];
 function localUI(){document.documentElement.lang=lang;$('intro').textContent=tr('Lipiec 1985. Jako Alex, miejscowy radioamator, odkrywasz tajemniczą częstotliwość. Samodzielna historia fanowska, osadzona po wydarzeniach z 1983 roku.','July 1985. Play Alex, a local radio enthusiast, as an unknown frequency pulls you into a mystery. An original fan story set after the events of 1983.');$('new').textContent=tr('NOWA GRA','NEW GAME');$('continue').textContent=tr('KONTYNUUJ','CONTINUE');$('language').textContent='LANGUAGE: '+lang.toUpperCase();$('quality').textContent=tr('GRAFIKA: ','GRAPHICS: ')+quality;$('paused').textContent=tr('PAUZA','PAUSED');$('resume').textContent=tr('WRÓĆ DO GRY','RESUME');$('back').textContent=tr('MENU GŁÓWNE','MAIN MENU');$('chaplabel').textContent=tr('ROZDZIAŁ 01 / CEL','CHAPTER 01 / OBJECTIVE');$('sound').textContent=tr('DŹWIĘK: ','SOUND: ')+(muted?'OFF':'ON');$('endtext').textContent=tr('Taśma jest bezpieczna, a Hopper otrzymał raport. Kto jednak zostawił zdjęcie na stole? Ukończono rozdział: Zaginiona częstotliwość.','The tape is safe and Hopper received the report. But who left the photograph on the desk? Chapter complete: The Lost Frequency.');}
 localUI();$('language').onclick=()=>{lang=lang==='pl'?'en':'pl';localStorage.setItem('hawk-lang',lang);localUI()};$('quality').onclick=()=>{quality=quality==='AUTO'?'HIGH':quality==='HIGH'?'LOW':'AUTO';localStorage.setItem('hawk-quality',quality);localUI();resize()};
 let scene=new T.Scene();scene.background=new T.Color(0x101a2b);scene.fog=new T.FogExp2(0x1b2b3c,.017);let camera=new T.PerspectiveCamera(67,innerWidth/innerHeight,.1,135);let renderer;try{renderer=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'});}catch(e){$('world').innerHTML='<div class="error">WebGL unavailable / Spróbuj w Safari.</div>';return}renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.23;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
@@ -592,70 +616,129 @@ async function loadVoices(){let params=new URLSearchParams(location.hash.slice(1
 loadVoices().catch(()=>{renderVoices();$('voiceStatus').textContent=tr('Nie udało się automatycznie zaimportować. Możesz wybrać pliki MP3.','Automatic import failed. Select MP3 files instead.')});
 function stopVoice(){voicePlayer.pause();voicePlayer.onended=null;voicePlayer.onerror=null;voicePlayer.onloadedmetadata=null;voicePlayer.removeAttribute('src');voicePlayer.load()}
 function playVoiceLine(c){if(!c||cinematic!==c)return;stopVoice();let l=c.lines[c.lineIndex];if(!l){finishScene();return}c.lineElapsed=0;c.lineDuration=l.duration||Math.max(4,l.text.length*.06);c.waitAudio=false;$('cinemaWho').textContent=l.who;$('cinemaLine').textContent=l.text;let url=lang==='pl'&&l.k&&!muted?voiceSource(l.k):null;if(!url)return;c.waitAudio=true;voicePlayer.src=url;voicePlayer.volume=1;voicePlayer.onloadedmetadata=()=>{if(cinematic===c&&Number.isFinite(voicePlayer.duration))c.lineDuration=Math.max(c.lineDuration,voicePlayer.duration+.5)};voicePlayer.onended=()=>{if(cinematic===c){c.waitAudio=false;c.lineElapsed=c.lineDuration}};voicePlayer.onerror=()=>{if(cinematic===c)c.waitAudio=false};voicePlayer.play().catch(()=>{if(cinematic===c)c.waitAudio=false})}
-function sceneLines(index){
+function introLines(){
 const voiced=(who,k,pl,en,duration=7,shot)=>({who,k,text:tr(pl,en),duration,shot});
 const workshop={p:locations.workshop,offset:[1.95,1.79,4.3],focus:[0,1.52,.1]};
-if(index<0)return [
+return [
 voiced('NARRATOR','n','Hawkins, Indiana. Lato tysiąc dziewięćset osiemdziesiątego piątego roku. Od kilku dni w mieście dzieją się dziwne rzeczy. Tej nocy wszystko się zmieni.','Hawkins, Indiana. Summer 1985. Strange things have been happening in town for days. Tonight, everything will change.',11,{p:locations.townSign,offset:[1.5,2.33,6.35],wide:true,focus:[0,2.12,.1]}),
 voiced(tr('HAWKINS · 22:41','HAWKINS · 10:41 PM'),'introContext','Dwa lata po zaginięciu Willa Byersa. Mieszkańcy próbują wrócić do zwyczajnego życia.','Two years after Will Byers went missing. The town is trying to return to normal.',6,{p:[0,11],offset:[2.6,3.5,18],focus:[0,1.1,-13]}),
 voiced('ALEX','alexIntro','Nazywam się Alex. Naprawiam radia w małym warsztacie przy drodze. Od kilku wieczorów odbieram ten sam sygnał. Dziś spróbuję ustalić, kto go nadaje.','My name is Alex. I repair radios at a small roadside workshop. For several evenings I have heard the same signal. Tonight I will find out who is sending it.',10,workshop)];
-let t=tasks[index],taskVoices=['radioFirst','alexStation',null,'alexClearing','recorderLog','alexTape','radioFinal'];
-let original={who:t.who,k:taskVoices[index],text:t.line[lang==='pl'?0:1],duration:7.5};
-if(index===0)return [voiced('ALEX','alexRadioStart','Jest 22:47. Zwykle o tej porze odbieram tylko muzykę. Tym razem ktoś próbuje się ze mną skontaktować.','It is 10:47 PM. Usually I only hear music at this hour. This time someone is trying to reach me.',7),original,voiced('ALEX','alexRadioStation','Stara stacja zasilania? Jest po drugiej stronie ulicy. Sprawdzę, czy ktoś tam jest.','The old power station? It is across town. I will check whether anyone is there.',6)];
-if(index===1)return [original,voiced('ALEX','alexSerial','Na obudowie jest numer 071. Ten sam numer widziałem na skrzynce przy radiu. Zapiszę go.','The cabinet is marked 071. I saw the same number on the box by the radio. I will write it down.'),voiced('ALEX','alexEmergency','Nie znalazłem nikogo. Zostawię wiadomość na lokalnym kanale ratunkowym, żeby szeryf wiedział, dokąd idę.','There is no one here. I will leave a message on the local emergency channel so the sheriff knows where I am going.')];
-if(index===2)return [original,voiced('ALEX','alexMap','Mapa prowadzi na polanę. Ktoś zaznaczył też dwa urządzenia: rejestrator i nadajnik.','The map leads to the clearing. Someone also marked two devices: a recorder and a relay.')];
-if(index===3)return [original,voiced('ALEX','alexEvidence','Zanim wrócę, potrzebuję dowodu. Na wschód od polany powinien być rejestrator.','Before I return, I need proof. The recorder should be east of the clearing.')];
-if(index===4)return [original,voiced('ALEX','alexSignalPeriod','Siedem sekund. To nie jest przypadkowe zakłócenie. Muszę porównać nagranie z nadajnikiem.','Seven seconds. This is not random interference. I need to compare it with the relay.')];
-if(index===5)return [original,voiced('ALEX','alexReturn','Wracam do warsztatu. Tam mogę przesłać kopię nagrania i poczekać na odpowiedź szeryfa.','I am going back to the workshop. I can transmit a copy and wait for the sheriff to answer.')];
-return [
-voiced('ALEX','alexReport','Szeryfie Hopper? Tu Alex, radioamator. Mam zapis sygnału i numer urządzenia: 071. Czy ktoś już to bada?','Chief Hopper? This is Alex, a radio enthusiast. I have a recording and the equipment number: 071. Is anyone investigating this?'),
-voiced('HOPPER','h','Tu Hopper. Zachowajcie spokój. Spotkajmy się w warsztacie Alexa. Musimy ustalić, skąd pochodzi sygnał.','This is Hopper. Stay calm. Meet me at Alex’s workshop. We need to find where the signal is coming from.',9),
-voiced('HOPPER','hopperChannel','Mike Wheeler i jego przyjaciółka Nastka znają się od 1983 roku. Słuchają tego samego kanału. Alex, posłuchaj ich rozmowy.','Mike Wheeler and his friend Eleven have known each other since 1983. They are listening to this channel. Alex, listen to them.',8),
-voiced('MIKE','m','Nastka, słyszysz mnie? Jestem przy radiu. Światła znowu zgasły. Nie wiem, co się dzieje.','Eleven, can you hear me? I am by the radio. The lights went out again. I do not know what is happening.',7),
-voiced(tr('NASTKA','ELEVEN'),'e','Mike? Czujesz to? Coś się zmieniło. Musimy powiedzieć o tym Hopperowi.','Mike? Can you feel it? Something has changed. We need to tell Hopper.',6),
-voiced('ALEX','alexCopy','Przesyłam kopię taśmy na waszym kanale. Ktoś lub coś powtarza ten sam sygnał.','I am sending a copy of the tape on your channel. Someone or something is repeating that signal.'),
-original,voiced(tr('NASTĘPNEGO DNIA · 07:04','NEXT DAY · 7:04 AM'),'narratorPhoto','Na stole Alexa leży koperta bez nadawcy. W środku: zdjęcie polany, zrobione tej nocy.','An envelope appears on Alex’s desk. Inside is a photograph of the clearing taken that night.',8,workshop)];
 }
 function subtitle(who,line,duration=5300){clearTimeout(subTimer);$('speaker').textContent=who;$('line').textContent=line;$('sub').style.opacity=1;subTimer=setTimeout(()=>$('sub').style.opacity=0,duration)}
 function toast(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').style.opacity=1;toastTimer=setTimeout(()=>$('toast').style.opacity=0,1800)}
 function chapter(n,t){clearTimeout(chapterTimer);$('chapterNum').textContent=n;$('chapterTitle').textContent=t;$('chapter').style.opacity=1;chapterTimer=setTimeout(()=>$('chapter').style.opacity=0,1800)}
-function save(){try{localStorage.setItem('hawk-save-v1',JSON.stringify({stage,x:camera.position.x,z:camera.position.z,yaw,lightOn}));}catch(e){}}
+function save(){
+  try{
+    localStorage.setItem('hawk-save-v1',JSON.stringify({
+      stage:campaign.legacyStage(),x:camera.position.x,z:camera.position.z,yaw,lightOn,campaign:campaign.snapshot()
+    }));
+  }catch(e){}
+}
 function getSave(){try{return JSON.parse(localStorage.getItem('hawk-save-v1'))}catch(e){return null}}
-function showMenu(){state='menu';$('menu').classList.remove('hide');$('hud').classList.add('hide');$('controls').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('chapter').style.opacity=0;$('continue').disabled=!getSave();$('continue').style.opacity=getSave()?1:.35;camera.position.set(8,3.2,26);camera.lookAt(-4,1.8,-10);flashlight.visible=false;torch.visible=false}
-function start(load){if(voiceImporting)return;initAudio();let s=load?getSave():null;stage=s?Math.min(tasks.length-1,Math.max(0,s.stage||0)):0;yaw=s?s.yaw||0:0;pitch=0;lightOn=s?s.lightOn!==false:true;const safeSave=s&&pass(s.x,s.z);
-camera.position.set(safeSave?s.x:spawn[0],1.68,safeSave?s.z:spawn[1]);state='play';$('menu').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('hud').classList.remove('hide');$('controls').classList.remove('hide');$('sub').style.opacity=0;flashlight.visible=lightOn;torch.visible=true;sync();save();chapter(tr('ROZDZIAŁ PIERWSZY','CHAPTER ONE'),tr('Zaginiona częstotliwość','The Lost Frequency'));if(!s)playScene(-1);else subtitle('ALEX',tr('Aktualny trop: ','Current lead: ')+tasks[stage].name[lang==='pl'?0:1],3500);}
+function showMenu(){stopVoice();state='menu';$('menu').classList.remove('hide');$('hud').classList.add('hide');$('controls').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('chapter').style.opacity=0;$('continue').disabled=!getSave();$('continue').style.opacity=getSave()?1:.35;camera.position.set(8,3.2,26);camera.lookAt(-4,1.8,-10);flashlight.visible=false;torch.visible=false}
+function start(load){if(voiceImporting)return;initAudio();let s=load?getSave():null;campaign.load(s);stage=campaign.legacyStage();yaw=s?s.yaw||0:0;pitch=0;lightOn=s?s.lightOn!==false:true;const safeSave=s&&pass(s.x,s.z);
+camera.position.set(safeSave?s.x:spawn[0],1.68,safeSave?s.z:spawn[1]);state='play';$('menu').classList.add('hide');$('pause').classList.add('hide');$('ending').classList.add('hide');$('hud').classList.remove('hide');$('controls').classList.remove('hide');$('sub').style.opacity=0;flashlight.visible=lightOn;torch.visible=true;sync();save();chapter(tr('ROZDZIAŁ PIERWSZY','CHAPTER ONE'),tr('Zaginiona częstotliwość','The Lost Frequency'));if(!s)playIntro();else subtitle('ALEX',tr('Aktualny trop: ','Current lead: ')+campaign.nav().title,3500);}
 $('new').onclick=()=>start(false);$('continue').onclick=()=>start(true);$('endmenu').onclick=showMenu;$('back').onclick=()=>{save();showMenu()};$('pauseBtn').onclick=pause;function pause(){if(state!=='play')return;save();state='pause';$('pause').classList.remove('hide');$('controls').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();resetJoy()}$('resume').onclick=()=>{state='play';$('pause').classList.add('hide');$('controls').classList.remove('hide');initAudio()};$('sound').onclick=()=>{muted=!muted;voicePlayer.muted=muted;localUI()};
-function sync(){let t=tasks[stage];$('objective').textContent=t.name[lang==='pl'?0:1];$('chaplabel').textContent=tr('ROZDZIAŁ 01 · ','CHAPTER 01 · ')+(stage+1)+'/'+tasks.length;targetMarker.position.set(t.p[0],2.25,t.p[1]);$('flash').classList.toggle('active',lightOn);power.material=stage>=2?emissive(0x77d391,1.4):emissive(0xdd4d4a,2);glow.intensity=stage>=3?42:0;gate.visible=stage>=3;document.getElementById('evidenceCount').textContent=tr('DOWODY ','EVIDENCE ')+Math.min(5,Math.max(0,stage-1))+'/5';}
+function sync(){
+  stage=campaign.legacyStage();
+  const nav=campaign.nav();
+  $('objective').textContent=nav.title;
+  $('chaplabel').textContent=nav.chapter;
+  $('evidenceCount').textContent=tr('ZNAJDŹKI ','COLLECTIBLES ')+nav.collected+'/8';
+  $('bagButton').setAttribute('aria-label',tr('Ekwipunek','Inventory'));
+  $('flash').classList.toggle('active',lightOn);
+  power.material=campaign.repaired()?emissive(0x77d391,1.4):emissive(0xdd4d4a,2);
+  glow.intensity=campaign.anomalyOpen()?42:0;
+  gate.visible=campaign.anomalyOpen();
+}
+function speakDuringPlay(who,line,key){
+  stopVoice();
+  subtitle(who.toUpperCase(),line,Math.max(6200,line.length*72));
+  if(lang!=='pl'||muted)return;
+  voicePlayer.src='audio/story-'+key+'.mp3';
+  voicePlayer.volume=1;
+  voicePlayer.play().catch(()=>{});
+}
+function freezeGameplay(freeze){
+  if(freeze){
+    state='journal';resetJoy();vel.set(0,0,0);
+    if(document.pointerLockElement)document.exitPointerLock();
+    $('controls').classList.add('hide');
+  }else{
+    state='play';$('controls').classList.remove('hide');
+  }
+}
+function actionButton(id, callback){
+  const button=$(id);
+  let preventClickUntil=0;
+  button.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch'&&event.pointerType!=='pen')return;
+    if(button.disabled)return;
+    event.preventDefault();
+    preventClickUntil=performance.now()+1000;
+    callback();
+  });
+  button.addEventListener('pointerup',event=>{
+    if(event.pointerType==='touch'||event.pointerType==='pen')preventClickUntil=performance.now()+1000;
+  });
+  button.addEventListener('click',event=>{
+    if(event.detail!==0&&performance.now()<preventClickUntil)return;
+    callback();
+  });
+}
 function toggle(){if(state!=='play')return;lightOn=!lightOn;flashlight.visible=lightOn;lens.material.emissiveIntensity=lightOn?.7:0;$('flash').classList.toggle('active',lightOn);tone(250,.06,.25,'square')}
-$('flash').onclick=toggle;$('run').onclick=()=>{sprinting=!sprinting;$('run').classList.toggle('active',sprinting)};$('interact').onclick=interact;
-function distance(){let t=tasks[stage];return Math.hypot(camera.position.x-t.p[0],camera.position.z-t.p[1])}
+actionButton('flash',toggle);
+actionButton('run',()=>{
+  if(state!=='play')return;
+  sprinting=!sprinting;
+  $('run').classList.toggle('active',sprinting);
+});
+actionButton('interact',interact);
+actionButton('bagButton',()=>{if(state==='play')campaign.inventory();});
 let cinematic=null;
-const sceneShots=[
-{p:locations.workshop,offset:[1.75,1.71,3.9],focus:[-.10,1.32,.06],title:['Nieznany sygnał','Unknown signal']},
-{p:locations.power,offset:[1.32,1.75,2.53],focus:[0,1.31,-.42],title:['Awaria','The blackout']},
-{p:locations.shed,offset:[2.48,1.73,3.55],focus:[-.55,1.05,.08],title:['Wiadomość','The message']},
-{p:locations.anomaly,offset:[2.55,2.21,5.35],focus:[0,1.76,-1.14],title:['Po drugiej stronie','The other side']},
-{p:locations.recorder,offset:[1.45,1.67,2.49],focus:[0,1.10,0],title:['Zapis 23:17','Recording 23:17']},
-{p:locations.relay,offset:[2.82,2.63,4.76],focus:[0,2.19,-.24],title:['Dowód','The evidence']},
-{p:locations.workshop,offset:[1.9,1.68,3.92],focus:[0,1.30,0],title:['Odpowiedź','The response']}
-];
-function playScene(index){if(state!=='play')return;let intro=index<0,shot=intro?{p:locations.workshop,offset:[2.12,2.18,5.1],focus:[0,1.42,0],title:['Hawkins • lato 1985','Hawkins • summer 1985']}:sceneShots[index];let player=camera.position.clone();cinematic={index,shot,player,yaw,pitch,t:0,lines:sceneLines(index),lineIndex:0,lineElapsed:0,lineDuration:7,waitAudio:false};state='cinema';resetJoy();vel.set(0,0,0);if(document.pointerLockElement)document.exitPointerLock();$('hud').classList.add('hide');$('controls').classList.add('hide');$('chapter').style.opacity=0;torch.visible=false;flashlight.visible=false;let box=$('cinema');box.classList.remove('hide');box.classList.add('on');$('sceneTitle').textContent=shot.title[lang==='pl'?0:1].toUpperCase();playVoiceLine(cinematic);}
-function finishScene(){if(!cinematic)return;let c=cinematic;cinematic=null;stopVoice();$('cinema').classList.remove('on');$('cinema').classList.add('hide');camera.position.copy(c.player);yaw=c.yaw;pitch=c.pitch;if(c.index===tasks.length-1){state='end';try{localStorage.removeItem('hawk-save-v1');localStorage.setItem('hawk-complete','1')}catch(e){};$('ending').classList.remove('hide');return}if(c.index>=0){stage=c.index+1;sync()}state='play';torch.visible=true;flashlight.visible=lightOn;$('hud').classList.remove('hide');$('controls').classList.remove('hide');save();if(c.index>=0)toast(tr('NOWY CEL · ZAPISANO','NEW OBJECTIVE · SAVED'))}
+function playIntro(){
+  const shot={p:locations.workshop,offset:[2.12,2.18,5.1],focus:[0,1.42,0]};
+  cinematic={shot,player:camera.position.clone(),yaw,pitch,t:0,lines:introLines(),lineIndex:0,lineElapsed:0,lineDuration:7,waitAudio:false};
+  state='cinema';resetJoy();vel.set(0,0,0);
+  $('hud').classList.add('hide');$('controls').classList.add('hide');
+  $('chapter').style.opacity=0;torch.visible=false;flashlight.visible=false;
+  $('cinema').classList.remove('hide');$('cinema').classList.add('on');
+  $('sceneTitle').textContent=tr('HAWKINS · LATO 1985','HAWKINS · SUMMER 1985');
+  playVoiceLine(cinematic);
+}
+function finishScene(){
+  if(!cinematic)return;
+  const c=cinematic;cinematic=null;stopVoice();
+  $('cinema').classList.remove('on');$('cinema').classList.add('hide');
+  camera.position.copy(c.player);yaw=c.yaw;pitch=c.pitch;
+  state='play';torch.visible=true;flashlight.visible=lightOn;
+  $('hud').classList.remove('hide');$('controls').classList.remove('hide');save();
+}
 $('skip').onclick=finishScene;
 function cinematicFrame(dt){if(!cinematic)return;let c=cinematic,sh=c.lines[c.lineIndex]?.shot||c.shot;c.t+=dt;c.lineElapsed+=dt;let f=Math.min(1,c.lineElapsed/Math.max(4,c.lineDuration)),ease=f*f*(3-2*f),[x,z]=sh.p,[ox,oy,oz]=sh.offset,[fx,fy,fz]=sh.focus;
 let shotIndex=c.lines[c.lineIndex]?.shot?0:c.lineIndex%3, angle=[0,.18,-.21][shotIndex],sx=ox*Math.cos(angle)-oz*Math.sin(angle),sz=oz*Math.cos(angle)+ox*Math.sin(angle);const widthFit=sh.wide?Math.max(1,.77/camera.aspect):1;camera.position.set(x+sx*(1-ease*.19),oy+(shotIndex===1?.35:0)+Math.sin(f*Math.PI)*.13,z+sz*(1-ease*.17)*widthFit);camera.lookAt(x+fx,fy+(shotIndex===2?.18:0),z+fz);if((!c.waitAudio&&c.lineElapsed>=c.lineDuration)||c.lineElapsed>Math.max(25,c.lineDuration+5)){c.lineIndex++;playVoiceLine(c)}}
-function interact(){if(state!=='play'||distance()>2.65)return;playScene(stage)}
+function interact(){if(state==='play')campaign.interact();}
 
-let keys={},joyX=0,joyY=0,jid=null,lookId=null,lastX=0,lastY=0;function resetJoy(){joyX=joyY=0;jid=null;lookId=null;keys={};$('knob').style.transform='none'}function moveStick(e){let r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),max=r.width*.31;let f=d>max?max/d:1;joyX=x*f/max;joyY=y*f/max;$('knob').style.transform='translate('+x*f+'px,'+y*f+'px)'}$('stick').addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;$('stick').setPointerCapture(jid);moveStick(e)});$('stick').addEventListener('pointermove',e=>{if(e.pointerId===jid)moveStick(e)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,e=>{if(e.pointerId===jid){jid=null;joyX=joyY=0;$('knob').style.transform='none'}});
-renderer.domElement.addEventListener('pointerdown',e=>{if(state!=='play')return;if(!touch&&e.pointerType==='mouse'){if(renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();return}lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId)});renderer.domElement.addEventListener('pointermove',e=>{if(state!=='play')return;if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0023;pitch-=e.movementY*.0023}else if(e.pointerId===lookId){yaw-=(e.clientX-lastX)*.0046;pitch-=(e.clientY-lastY)*.0046;lastX=e.clientX;lastY=e.clientY}pitch=Math.max(-1.12,Math.min(1.12,pitch))});for(let e of ['pointerup','pointercancel'])renderer.domElement.addEventListener(e,v=>{if(v.pointerId===lookId)lookId=null});
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyE')interact();if(e.code==='KeyF')toggle();if(e.code==='Escape'){if(state==='cinema')finishScene();else pause()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',resetJoy);document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
+let keys={},joyX=0,joyY=0,jid=null,lookId=null,lastX=0,lastY=0;function resetJoy(){joyX=joyY=0;jid=null;lookId=null;keys={};$('knob').style.transform='none'}function moveStick(e){let r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),max=r.width*.31;let f=d>max?max/d:1;joyX=x*f/max;joyY=y*f/max;$('knob').style.transform='translate('+x*f+'px,'+y*f+'px)'}$('stick').addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;$('stick').setPointerCapture(jid);moveStick(e)});$('stick').addEventListener('pointermove',e=>{if(e.pointerId===jid)moveStick(e)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,e=>{if(e.pointerId===jid){jid=null;joyX=joyY=0;$('knob').style.transform='none'}});
+renderer.domElement.addEventListener('pointerdown',e=>{if(state!=='play'||lookId!==null)return;if(!touch&&e.pointerType==='mouse'){if(renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();return}lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId)});renderer.domElement.addEventListener('pointermove',e=>{if(state!=='play')return;if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0023;pitch-=e.movementY*.0023}else if(e.pointerId===lookId){yaw-=(e.clientX-lastX)*.0046;pitch-=(e.clientY-lastY)*.0046;lastX=e.clientX;lastY=e.clientY}pitch=Math.max(-1.12,Math.min(1.12,pitch))});for(let e of ['pointerup','pointercancel'])renderer.domElement.addEventListener(e,v=>{if(v.pointerId===lookId)lookId=null});
+addEventListener('keydown',e=>{if(state==='journal'){
+  if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();campaign.close();}
+  return;
+}
+if(state==='play'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='KeyE')interact();if(e.code==='KeyI'&&state==='play')campaign.inventory();if(e.code==='KeyF')toggle();if(e.code==='Escape'){if(state==='cinema')finishScene();else pause()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',resetJoy);document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
 const map=$('map').getContext('2d');function drawMap(){let w=188;map.clearRect(0,0,w,w);map.save();map.translate(94,94);map.scale(2.6,2.6);map.translate(-camera.position.x,-camera.position.z);map.fillStyle='#53616a';map.fillRect(-5,-30,10,70);map.fillRect(-36,-21.5,72,7);map.strokeStyle='#99826c';map.lineWidth=1.25;map.lineCap='round';map.lineJoin='round';
 for(const route of forestRoutes){
   map.beginPath();map.moveTo(...route[0]);
   for(const point of route.slice(1))map.lineTo(...point);
   map.stroke();
 }
-map.fillStyle='#345344';for(let o of obstacles)map.fillRect(o.x-o.w,o.z-o.d,o.w*2,o.d*2);let t=tasks[stage];map.fillStyle='#f0bd73';map.beginPath();map.arc(t.p[0],t.p[1],1.6,0,Math.PI*2);map.fill();map.restore();map.save();map.translate(94,94);map.rotate(-yaw);map.fillStyle='#fff5df';map.beginPath();map.moveTo(0,-10);map.lineTo(-6,7);map.lineTo(0,4);map.lineTo(6,7);map.closePath();map.fill();map.restore()}
+map.fillStyle='#345344';for(let o of obstacles)map.fillRect(o.x-o.w,o.z-o.d,o.w*2,o.d*2);for(const [x,z] of campaign.optionalPoints()){
+  if(Math.hypot(x-camera.position.x,z-camera.position.z)>11)continue;
+  map.fillStyle='#a1c9bd';map.fillRect(x-.54,z-.54,1.08,1.08);
+}
+for(const [x,z] of campaign.markers()){
+  map.fillStyle='#f0bd73';map.beginPath();map.arc(x,z,1.27,0,Math.PI*2);map.fill();
+}map.restore();map.save();map.translate(94,94);map.rotate(-yaw);map.fillStyle='#fff5df';map.beginPath();map.moveTo(0,-10);map.lineTo(-6,7);map.lineTo(0,4);map.lineTo(6,7);map.closePath();map.fill();map.restore()}
 function pass(x,z){return Math.abs(x)<49&&z>-57&&z<39&&obstacles.every(o=>Math.abs(x-o.x)>o.w||Math.abs(z-o.z)>o.d)}
 // Merge opaque scenery in local cells. Moving and transparent models retain their own meshes.
 function batchScenery() {
@@ -704,8 +787,37 @@ function batchScenery() {
   }
 }
 batchScenery();
-
-let last=performance.now(),time=0,stepTime=0,saveTime=0;const vec=new T.Vector3();showMenu();sync();function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;core.scale.x=.75+Math.sin(time*2)*.07;ringMat.opacity=.65+Math.sin(time*3)*.14;membrane.uniforms.clock.value=time;lamps[1].intensity=66*(Math.sin(time*3.1)> .97&&stage<2?.23:1);lampHalos[1].material.opacity=lamps[1].intensity/82;targetMarker.visible=state==='play';targetMarker.position.y=2.2+Math.sin(time*2.7)*.15;diamond.rotation.y=time*1.3;
-if(state==='cinema')cinematicFrame(dt);if(state==='menu'){camera.position.x=8+Math.sin(time*.19)*1.3;camera.lookAt(-4,1.8,-10)}if(state==='play'){yaw+=(keys.ArrowLeft?1:0)*dt*1.8-(keys.ArrowRight?1:0)*dt*1.8;pitch=Math.max(-1.12,Math.min(1.12,pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.5));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);let dx=joyX+(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=joyY+(keys.KeyS?1:0)-(keys.KeyW?1:0);let mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag}let speed=(sprinting||keys.ShiftLeft?6.1:3.75),vx=(dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed,vz=(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*speed;vel.x+=(vx-vel.x)*Math.min(1,dt*11);vel.z+=(vz-vel.z)*Math.min(1,dt*11);let x=camera.position.x+vel.x*dt,z=camera.position.z+vel.z*dt;if(pass(x,camera.position.z))camera.position.x=x;if(pass(camera.position.x,z))camera.position.z=z;let moving=Math.hypot(vel.x,vel.z);camera.position.y=1.68+Math.sin(time*(speed>4?13:9))*Math.min(.045,moving*.012);torch.position.y=-.37+Math.sin(time*9)*Math.min(.018,moving*.006);torch.position.x=.39+Math.cos(time*4.5)*Math.min(.014,moving*.004);torch.rotation.z=.07+Math.sin(time*5)*Math.min(.025,moving*.007);if(moving>.5){stepTime+=dt;if(stepTime>(speed>4?.27:.42)){stepTime=0;tone(65+Math.random()*25,.07,.07,'triangle')}}let d=distance();$('distance').textContent=Math.round(d)+' m · '+tr('podążaj za znacznikiem','follow the marker');$('interact').disabled=d>2.65;$('prompt').classList.toggle('hide',d>2.65);$('prompt').textContent=(touch?'':'[E] ')+tasks[stage].use[lang==='pl'?0:1];let t=tasks[stage],bearing=Math.atan2(-(t.p[0]-camera.position.x),-(t.p[1]-camera.position.z)),diff=Math.atan2(Math.sin(bearing-yaw),Math.cos(bearing-yaw));$('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][((Math.round(-yaw/(Math.PI/4))%8)+8)%8]+'  ·  '+(Math.abs(diff)<.24?'◇':diff>0?'‹ ◇':'◇ ›');vec.set(t.p[0],2.6,t.p[1]).project(camera);let visible=Math.abs(diff)<1.17&&vec.z<1&&vec.y>-1&&vec.y<1;$('marker').style.display=visible?'block':'none';if(visible){$('marker').style.left=((vec.x*.5+.5)*100)+'%';$('marker').style.top=((-vec.y*.5+.5)*100)+'%';$('marker').querySelector('span').textContent=Math.round(d)+' m'}drawMap();saveTime+=dt;if(saveTime>12){saveTime=0;save()}}
+campaign=window.createHawkinsCampaign({
+  T,$,tr,scene,camera,locations,propGroup,box,cyl,mesh,mat,emissive,geos,pass,
+  freeze:freezeGameplay,speak:speakDuringPlay,sync,save,toast
+});
+campaign.load(null);
+let last=performance.now(),time=0,stepTime=0,saveTime=0;const vec=new T.Vector3();showMenu();sync();function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;core.scale.x=.75+Math.sin(time*2)*.07;ringMat.opacity=.65+Math.sin(time*3)*.14;membrane.uniforms.clock.value=time;lamps[1].intensity=66*(Math.sin(time*3.1)> .97&&stage<2?.23:1);lampHalos[1].material.opacity=lamps[1].intensity/82;targetMarker.visible=false;campaign.animate(time);diamond.rotation.y=time*1.3;
+if(state==='cinema')cinematicFrame(dt);if(state==='menu'){camera.position.x=8+Math.sin(time*.19)*1.3;camera.lookAt(-4,1.8,-10)}if(state==='play'){yaw+=(keys.ArrowLeft?1:0)*dt*1.8-(keys.ArrowRight?1:0)*dt*1.8;pitch=Math.max(-1.12,Math.min(1.12,pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.5));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);let dx=joyX+(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=joyY+(keys.KeyS?1:0)-(keys.KeyW?1:0);let mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag}let speed=(sprinting||keys.ShiftLeft?6.1:3.75),vx=(dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed,vz=(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*speed;vel.x+=(vx-vel.x)*Math.min(1,dt*11);vel.z+=(vz-vel.z)*Math.min(1,dt*11);let x=camera.position.x+vel.x*dt,z=camera.position.z+vel.z*dt;if(pass(x,camera.position.z))camera.position.x=x;if(pass(camera.position.x,z))camera.position.z=z;let moving=Math.hypot(vel.x,vel.z);camera.position.y=1.68+Math.sin(time*(speed>4?13:9))*Math.min(.045,moving*.012);torch.position.y=-.37+Math.sin(time*9)*Math.min(.018,moving*.006);torch.position.x=.39+Math.cos(time*4.5)*Math.min(.014,moving*.004);torch.rotation.z=.07+Math.sin(time*5)*Math.min(.025,moving*.007);if(moving>.5){stepTime+=dt;if(stepTime>(speed>4?.27:.42)){stepTime=0;tone(65+Math.random()*25,.07,.07,'triangle')}}const nav=campaign.nav();
+const d=nav.distance;
+$('objective').textContent=nav.title;
+$('distance').textContent=Number.isFinite(d)?Math.round(d)+' m':'';
+$('interact').disabled=!nav.nearby;
+$('prompt').classList.toggle('hide',!nav.nearby);
+$('prompt').textContent=nav.nearby?(touch?'':'[E] ')+campaign.actionLabel(nav.nearby):'';
+$('marker').style.display='none';
+const facing=['N','NE','E','SE','S','SW','W','NW'][((Math.round(-yaw/(Math.PI/4))%8)+8)%8];
+$('compass').textContent=facing;
+if(nav.point){
+  const [x,z]=nav.point;
+  const bearing=Math.atan2(-(x-camera.position.x),-(z-camera.position.z));
+  const diff=Math.atan2(Math.sin(bearing-yaw),Math.cos(bearing-yaw));
+  $('compass').textContent=facing+'  ·  '+(Math.abs(diff)<.24?'◇':diff>0?'‹ ◇':'◇ ›');
+  targetMarker.visible=true;
+  targetMarker.position.set(x,2.12+Math.sin(time*2.7)*.13,z);
+  vec.set(x,2.62,z).project(camera);
+  if(Math.abs(diff)<1.17&&vec.z<1&&vec.y>-1&&vec.y<1){
+    $('marker').style.display='block';
+    $('marker').style.left=((vec.x*.5+.5)*100)+'%';
+    $('marker').style.top=((-vec.y*.5+.5)*100)+'%';
+    $('marker').querySelector('span').textContent=Math.round(d)+' m';
+  }
+}
+drawMap();saveTime+=dt;if(saveTime>12){saveTime=0;save()}}
 updateShadows();renderer.render(scene,camera)}requestAnimationFrame(frame);
 })();</script></body></html>
