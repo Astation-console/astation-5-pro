@@ -225,7 +225,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 @media(prefers-reduced-motion:reduce){#loadingEmblem .orbit,#loadingEmblem .orbit2,#loadingEmblem svg,#loadingLogo{animation:none}#gameLoading,#loadingInner,#loadingFill{transition-duration:.12s}}
 </style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.3 / CINEMATIC ENTRY</div></div></div></div>
+<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.4 / NATURE OVERHAUL</div></div></div></div>
 <div id="gameLoading" role="dialog" aria-modal="true" aria-label="Ładowanie gry" aria-hidden="true"><div id="loadingInner"><div id="loadingBrand">NOUBEK STUDIO</div><div id="loadingEmblem" aria-hidden="true"><i class="orbit"></i><i class="orbit2"></i><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 3 37 20 20 37 3 20Z"/><path d="M20 12v16M12 20h16"/><circle cx="20" cy="20" r="4"/></svg></div><div id="loadingLogo">HAWKINS<b>3D</b><small>THE LOST FREQUENCY</small></div><div id="loadingRail" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadingFill"></i></div><div id="loadingStatus" role="status" aria-live="polite"></div><button id="loadingReturn" class="hide" type="button">WRÓĆ DO MENU</button></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><div class="missionTop"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h10l3 3h13v15H3zM3 9V5h10l3 4h11v3"/><path d="M9 19h13m-13 4h8"/></svg><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><span id="missionIndex">01</span></div><b id="objective"></b><span id="lead"></span><div class="missionBottom"><span id="distance"></span><span id="evidenceCount"></span></div><div class="missionRail"><i id="missionFill"></i></div></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button" aria-label="Ekwipunek"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 8V5h10v3M7 10h18l3 5v13H4V15zM4 17h24M11 19v4m10-4v4"/><path d="M8 11v5m16-5v5"/></svg><span id="bagCount">0</span></button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"><span id="headingLabel">N</span><i id="directionNeedle"></i><span id="directionRange"></span></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z"/><circle cx="14" cy="14" r="3"/><path d="M14 5v4m0 10v4M5 14h4m10 0h4"/></svg></i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM13 11l-5 6-5 1m10-7 6 3 5-2m-10 0-2 9-7 7m7-7 9 2 3 5"/></svg></strong><span>RUN</span></button><button class="round" id="flash"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4h10l4 7-5 5v12h-8V16l-5-5zM7 11h18M12 19h8m-8 4h8"/><path d="M3 5l2 2m24-2-2 2M16 0v2"/></svg></strong><span>LIGHT</span></button><button class="round" id="interact"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19V9a2 2 0 0 1 4 0v6-9a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v6l1-2a2 2 0 0 1 4 1v6c0 5-4 8-8 8h-3c-3 0-5-2-7-5l-4-7a2 2 0 0 1 3-2z"/></svg></strong><span>USE</span></button></div></div>
@@ -386,6 +386,41 @@ for(let i=0;i<foliageVertices.count;i++){
 }
 foliageGeo.computeVertexNormals();
 const barkGeo=new T.CylinderGeometry(.60,1,1,12);
+function botanicalGeometry(kind){
+ const p=[],c=[],idx=[];let seed=1968;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ function leaf(center,axis,side,L,W,tint){
+  const n=p.length/3,normal=new T.Vector3().crossVectors(axis,side).normalize();
+  for(let j=0;j<=4;j++){const t=j/4,w=W*Math.pow(Math.sin(Math.PI*t),.78)*.5+.0001;
+   const mid=center.clone().addScaledVector(axis,L*t).addScaledVector(normal,L*.10*Math.sin(Math.PI*t));
+   for(const k of [-1,0,1]){const v=mid.clone().addScaledVector(side,k*w).addScaledVector(normal,-Math.abs(k)*W*.10*Math.sin(Math.PI*t));p.push(v.x,v.y,v.z);const shade=tint*(k===0?1:.87)*(.78+.22*t);c.push(shade,shade*1.04,shade*.86);}
+   if(j){const a=n+j*3;idx.push(a-3,a-2,a,a-2,a+1,a,a-2,a-1,a+1,a-1,a+2,a+1)}
+  }
+ }
+ if(kind==='shrub'){
+  for(let i=0;i<115;i++){
+   const a=i*2.399963,up=.12+rand()*.83,rr=Math.sqrt(1-up*up)*(.48+rand()*.46);
+   const center=new T.Vector3(Math.cos(a)*rr,up*.86,Math.sin(a)*rr);
+   const angle=a+(rand()-.5)*1.8,axis=new T.Vector3(Math.cos(angle),.25+rand()*.75,Math.sin(angle)).normalize(),side=new T.Vector3(-Math.sin(angle),0,Math.cos(angle));
+   leaf(center,axis,side,.18+rand()*.24,.085+rand()*.085,.61+rand()*.34);
+  }
+ }else{
+  for(let f=0;f<6;f++){const a=f*Math.PI/3+.15,dir=new T.Vector3(Math.cos(a),0,Math.sin(a)),side=new T.Vector3(-Math.sin(a),0,Math.cos(a));
+   for(let j=1;j<=9;j++){const t=j/10,center=dir.clone().multiplyScalar(.55*t);center.y=.13+.33*Math.sin(t*Math.PI*.85);const length=.24*Math.sin(Math.PI*t)*(.95-.3*t);
+    for(const sign of [-1,1]){const axis=dir.clone().multiplyScalar(.38).addScaledVector(side,sign*.91);axis.y=.12;axis.normalize();const width=new T.Vector3(-axis.z,0,axis.x).normalize();leaf(center,axis,width,length,.047*(1-.45*t),.68+rand()*.27);}
+   }
+   leaf(dir.clone().multiplyScalar(.54).add(new T.Vector3(0,.27,0)),dir,side,.13,.035,.87);
+  }
+ }
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(c,3));geo.setIndex(idx);geo.computeVertexNormals();return geo;
+}
+const shrubGeo=botanicalGeometry('shrub'),shrubLeafMats=new Map();
+function shrub(x,y,z,sx,sy,sz,color,parent=scene){
+ if(!shrubLeafMats.has(color))shrubLeafMats.set(color,new T.MeshStandardMaterial({color,vertexColors:true,side:T.DoubleSide,roughness:.89}));
+ const g=new T.Group();parent.add(g);g.position.set(x,y-sy*.44,z);g.scale.set(sx,sy*1.55,sz);
+ const leaves=mesh(shrubGeo,shrubLeafMats.get(color),0,0,0,1,1,1,g);leaves.rotation.y=(x*2.7+z*1.8)%6.28;leaves.castShadow=false;leaves.receiveShadow=true;
+ const twigMat=mat(0x514536,.97);for(let i=0;i<4;i++){const a=i*1.57;beamBetween([0,0,0],[Math.cos(a)*.43,.57,Math.sin(a)*.43],.017,twigMat,g);}
+ return g;
+}
 function beamBetween(a,b,r,material,parent=scene,geom=geos.cyl){let start=new T.Vector3(...a),end=new T.Vector3(...b),dir=end.clone().sub(start);let o=mesh(geom,material,...start.clone().add(end).multiplyScalar(.5).toArray(),r,dir.length(),r,parent);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());return o}
 function roundedBox(x,y,z,w,h,d,r,m,p=scene){let sh=new T.Shape(),a=w/2,b=h/2;sh.moveTo(-a+r,-b);sh.lineTo(a-r,-b);sh.quadraticCurveTo(a,-b,a,-b+r);sh.lineTo(a,b-r);sh.quadraticCurveTo(a,b,a-r,b);sh.lineTo(-a+r,b);sh.quadraticCurveTo(-a,b,-a,b-r);sh.lineTo(-a,-b+r);sh.quadraticCurveTo(-a,-b,-a+r,-b);let geo=new T.ExtrudeGeometry(sh,{depth:Math.max(.01,d-2*r),bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:r*.45,bevelThickness:r*.45,curveSegments:4});geo.translate(0,0,-(d-2*r)/2);return mesh(geo,m,x,y,z,1,1,1,p)}
 // Closed gables, correctly oriented roof surfaces, continuous ridge and architectural detail.
@@ -474,16 +509,16 @@ if(x===-13||x===23){
   for(const side of [-1,1]){const r=box(side*.48,.86,0,1.05,.12,1.45,sharedRoofMat,dormer);r.rotation.z=-side*.43}
   box(0,1.08,0,.12,.12,1.5,roof,dormer);
 }
-if(x===-15||x===14){box(2.34,.76,3.32,1.83,.22,.52,redBrick,g);for(let i=0;i<4;i++){mesh(foliageGeo,mat(i%2?0x5d7046:0x344c39),1.7+i*.42,.97,3.35,.27,.25,.23,g)}}
+if(x===-15||x===14){box(2.34,.76,3.32,1.83,.22,.52,redBrick,g);for(let i=0;i<4;i++){shrub(1.7+i*.42,.97,3.35,.27,.25,.23,i%2?0x76935a:0x59744b,g)}}
 
 
-for(let wx of [-2.4,2.4]){box(wx,.72,3.23,1.58,.27,.39,mat(0x615044),g);for(let i=0;i<4;i++)mesh(foliageGeo,mat(i%2?0x536d42:0x394f36),wx-.54+i*.36,.93,3.3,.28,.21,.23,g)}
+for(let wx of [-2.4,2.4]){box(wx,.72,3.23,1.58,.27,.39,mat(0x615044),g);for(let i=0;i<4;i++)shrub(wx-.54+i*.36,.93,3.3,.28,.21,.23,i%2?0x739050:0x526d42,g)}
 for(const s of [-1,1]){
   box(s*3.58,.22,3.22,.72,.10,.39,stone,g);
   box(s*2.71,2.08,3.24,.65,.065,.09,fascia,g);
 }
 box(.215,1.22,3.29,.115,.025,.048,mat(0xb59e72,.53),g);
-box(0,.650,3.445,.75,.012,.33,mat(0x4c4940),g);for(let side of [-1,1]){box(side*2.7,.12,4.45,1.7,.20,.8,mat(0x62584d),g);mesh(foliageGeo,mat(0x344c39),side*2.7,.47,4.45,.8,.52,.45,g)}localBlock(x,z,rot,0,0,8.18,6.18);
+box(0,.650,3.445,.75,.012,.33,mat(0x4c4940),g);for(let side of [-1,1]){box(side*2.7,.12,4.45,1.7,.20,.8,mat(0x62584d),g);shrub(side*2.7,.47,4.45,.8,.52,.45,0x597749,g)}localBlock(x,z,rot,0,0,8.18,6.18);
 for(const side of [-1,1]){localBlock(x,z,rot,side*1.24,3.83,.14,1.30);localBlock(x,z,rot,side*2.7,4.45,1.7,.8);localBlock(x,z,rot,side*2.4,3.23,1.58,.40)}
 houseSurface(x,z,rot,0,4.64,1.93,.27,.15);houseSurface(x,z,rot,0,4.43,1.93,.27,.29);houseSurface(x,z,rot,0,4.23,1.93,.27,.43);houseSurface(x,z,rot,0,3.84,2.92,1.54,.645,'concrete');
 houseSurface(x,z,rot,0,5.31,1.68,1.37,.026);
@@ -546,12 +581,37 @@ for(const z of [28,10.45,-4,-25])lamp(7.23,z);
 lamp(-7.28,16.75);
 lamp(-7.28,-12);
 
-const leafPalette=[mat(0x253d35),mat(0x344c3b),mat(0x405442),mat(0x2d443a)], barkMat=new T.MeshStandardMaterial({color:0x58473b,map:houseSiding,roughness:1});
-// Branching trunks, open leaf silhouettes and real cutout foliage, not stacked cones.
-const leafCardCanvas=document.createElement('canvas');leafCardCanvas.width=leafCardCanvas.height=256;const lc=leafCardCanvas.getContext('2d');
-for(let i=0;i<380;i++){let a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*.46,px=128+Math.cos(a)*r*256,py=128+Math.sin(a)*r*256;lc.save();lc.translate(px,py);lc.rotate(rnd()*6.28);lc.fillStyle=['#354b29','#4c6337','#68804a','#405934','#82905b'][i%5];lc.beginPath();lc.ellipse(0,0,range(3,8),range(7,15),0,0,6.28);lc.fill();lc.restore()}
-const leafMap=new T.CanvasTexture(leafCardCanvas);leafMap.colorSpace=T.SRGBColorSpace;const foliageMaterial=new T.MeshStandardMaterial({map:leafMap,alphaTest:.47,side:T.DoubleSide,roughness:1});const foliageCards=[];
-const trunkGeometry=new T.CylinderGeometry(.56,1,1,12);
+const leafPalette=[0x527148,0x68804c,0x748454,0x4a6945];
+function treeBarkTexture(){
+ const c=document.createElement('canvas');c.width=256;c.height=512;const ctx=c.getContext('2d');let seed=3712;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ ctx.fillStyle='#726454';ctx.fillRect(0,0,256,512);
+ for(let i=0;i<95;i++){let x=rand()*256,y=-20+rand()*200;ctx.strokeStyle=['#473f35','#55493c','#857361','#92816a','#625447'][i%5];ctx.lineWidth=1+rand()*6;ctx.beginPath();ctx.moveTo(x,y);for(let n=0;n<11;n++){x+=(rand()-.5)*14;y+=36+rand()*14;ctx.lineTo(x,y)}ctx.stroke();}
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(2,2);return tex;
+}
+const barkTexture=treeBarkTexture(),barkMat=new T.MeshStandardMaterial({color:0xb8aa98,map:barkTexture,bumpMap:barkTexture,bumpScale:.035,roughness:.99});
+function crownTexture(pine){
+ const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');let seed=pine?8812:17582;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const palette=pine?['#263f2e','#38543a','#466345','#617957','#304d38']:['#354c31','#4d653b','#617a45','#768e53','#415c37','#8b955a'];
+ function leaf(x,y,angle,l,w){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-w*.8,-l*.26,-w*.58,-l*.72,0,-l);ctx.bezierCurveTo(w*.66,-l*.68,w*.72,-l*.24,0,0);const gr=ctx.createLinearGradient(-w*.6,0,w*.6,0);gr.addColorStop(0,palette[Math.floor(r()*palette.length)]);gr.addColorStop(1,palette[Math.floor(r()*palette.length)]);ctx.fillStyle=gr;ctx.fill();ctx.strokeStyle='#c2b98b35';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-l*.92);ctx.stroke();ctx.restore();}
+ for(let i=0;i<18;i++){
+  const a=i*2.39996,rad=(pine?.36:.40)*( .65+r()*.35),end=[256+Math.cos(a)*rad*512,256+Math.sin(a)*rad*512],sx=256+Math.cos(a)*32,sy=256+Math.sin(a)*32;
+  ctx.strokeStyle='#534d3d';ctx.lineWidth=1.5+r()*2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(...end);ctx.stroke();
+  for(let j=0;j<12;j++){const t=(j+.5)/12,xx=sx+(end[0]-sx)*t,yy=sy+(end[1]-sy)*t;
+   for(const sign of [-1,1]){const ang=a+Math.PI/2+sign*(.57+r()*.66);
+    if(pine){for(let k=0;k<6;k++)leaf(xx+Math.cos(a)*k*2,yy+Math.sin(a)*k*2,ang+sign*k*.075,16+r()*29,2.1+r()*1.5);}
+    else{leaf(xx,yy,ang,20+r()*23,8+r()*7);leaf(xx+Math.cos(ang)*9,yy+Math.sin(ang)*9,ang+.55,16+r()*19,6+r()*6);}
+   }
+  }
+ }
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+}
+const leafMap=crownTexture(false),pineMap=crownTexture(true),foliageCards=[];
+const canopyClock={value:0};
+function canopyMaterial(map){const m=new T.MeshStandardMaterial({map,alphaTest:.39,side:T.DoubleSide,roughness:.94});
+ m.onBeforeCompile=shader=>{shader.uniforms.canopyTime=canopyClock;shader.vertexShader='uniform float canopyTime;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat wx=instanceMatrix[3].x; float wz=instanceMatrix[3].z; float gust=sin(canopyTime*.85+wx*.24+wz*.17); transformed.x+=gust*position.y*.034; transformed.z+=sin(canopyTime*1.1+wz*.31)*position.x*.026;\n#endif');};return m;}
+const foliageMaterial=canopyMaterial(leafMap),pineMaterial=canopyMaterial(pineMap);
+const trunkGeometry=new T.CylinderGeometry(.56,1,1,14);
+
 function tree(x,z,h){let g=new T.Group();scene.add(g);g.position.set(x,outerTerrain(x,z)+.035,z);
   const broad=rnd()>.28,lean=range(-.34,.34),radius=h*.037;
   beamBetween([0,0,0],[lean,h*.52,0],radius*1.35,barkMat,g,trunkGeometry);
@@ -564,9 +624,11 @@ function tree(x,z,h){let g=new T.Group();scene.add(g);g.position.set(x,outerTerr
       let q=a+(k===0?-.64:.64),cx=xx+Math.cos(q)*length*.43,cz=zz+Math.sin(q)*length*.43,cy=y+h*.17;
       beamBetween([xx,y+h*.13,zz],[cx,cy,cz],radius*.105,barkMat,g,trunkGeometry);
       let sz=h*(broad?range(.25,.36):range(.20,.29));
-      for(let f=0;f<3;f++)foliageCards.push({x:x+cx,y:g.position.y+cy,z:z+cz,scale:sz,rx:f===0?.12:f===1?Math.PI/2-.23:.61,ry:q+f*1.05,rz:range(-.24,.24)});
+      for(let f=0;f<3;f++)foliageCards.push({pine:!broad,x:x+cx,y:g.position.y+cy,z:z+cz,scale:sz*(broad?1.19:1.04),rx:f===0?.12:f===1?Math.PI/2-.23:.61,ry:q+f*1.05,rz:range(-.24,.24)});
     }
   }
+  // Additional upper crown and tapered central leader; original trunk collision stays intact.
+  for(let i=0;i<5;i++){const a=i*2.399,rr=h*(broad?.12:.075)*(1-i*.11),yy=h*(.84+i*.025);foliageCards.push({pine:!broad,x:x+lean+Math.cos(a)*rr,y:g.position.y+yy,z:z+Math.sin(a)*rr,scale:h*(broad?.23:.17)*(1-i*.075),rx:.28+i*.19,ry:a,rz:.1*Math.sin(a)});}
   block(x,z,Math.max(.34,radius*2),Math.max(.34,radius*2));
 }
 function car(x,z,c,rot=0){let g=new T.Group();g.position.set(x,.07,z);g.rotation.y=rot;scene.add(g);roundedBox(0,.58,0,1.92,.63,4.18,.13,mat(c,.32),g);roundedBox(0,.81,1.45,1.82,.14,1.18,.06,mat(c,.32),g);roundedBox(0,.80,-1.47,1.82,.12,1.13,.055,mat(c,.32),g);let profile=new T.Shape();profile.moveTo(-1.18,0);profile.lineTo(1.13,0);profile.lineTo(.64,.62);profile.lineTo(-.65,.62);profile.closePath();let cab=new T.ExtrudeGeometry(profile,{depth:1.6,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:2});cab.translate(0,0,-.8);let cabin=new T.Mesh(cab,new T.MeshStandardMaterial({color:0x263e48,roughness:.19,metalness:.18}));cabin.castShadow=true;cabin.receiveShadow=true;cabin.rotation.y=Math.PI/2;cabin.position.set(0,.81,-.12);g.add(cabin);box(0,1.45,-.12,1.65,.10,1.36,mat(c,.35),g);for(let side of [-1,1]){box(side*.83,1.10,-.12,.07,.63,.08,mat(c,.35),g);box(side*.965,.7,-.15,.025,.025,3.50,mat(0xb3b4b1,.38),g);box(side*.98,.83,.03,.075,.045,.20,mat(0x969da4,.38),g);box(side*1.01,.99,.73,.19,.14,.20,mat(c,.35),g)}for(let end of [-1,1])box(0,.43,end*2.08,1.85,.18,.13,mat(0x92999f,.4),g);for(let s of [-1,1])for(let f of [-1,1]){let w=mesh(new T.CylinderGeometry(.38,.38,.27,24),mat(0x191c20),s*.98,.4,f*1.3,1,1,1,g);w.rotation.z=Math.PI/2;let hub=cyl(s*1.14,.4,f*1.3,.17,.04,mat(0x8c939a),g);hub.rotation.z=Math.PI/2}for(let s of [-1,1]){box(s*.65,.61,2.06,.43,.22,.07,emissive(0xf6d9a8,.4),g);box(s*.65,.61,-2.06,.43,.22,.07,emissive(0xc33042,.6),g)}for(let end of [-1,1]){box(0,.59,end*2.11,.58,.23,.05,mat(0xbab9a8),g);box(0,.58,end*2.145,.43,.13,.015,mat(0x343b40),g)}for(let i=0;i<7;i++)box(-.48+i*.16,.67,2.125,.065,.17,.025,mat(0x252c30),g);
@@ -1217,7 +1279,7 @@ grassBlades.frustumCulled=false;
 const contactCanvas=document.createElement('canvas');contactCanvas.width=contactCanvas.height=64;let cctx=contactCanvas.getContext('2d'),cg=cctx.createRadialGradient(32,32,0,32,32,32);cg.addColorStop(0,'rgba(0,0,0,.64)');cg.addColorStop(.55,'rgba(0,0,0,.24)');cg.addColorStop(1,'rgba(0,0,0,0)');cctx.fillStyle=cg;cctx.fillRect(0,0,64,64);let contactMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(contactCanvas),transparent:true,depthWrite:false,opacity:.75});for(let o of obstacles){let w=o.w*2,d=o.d*2;if(w>14||d>14)continue;let sh=mesh(new T.PlaneGeometry(w+1.5,d+1.5),contactMat,o.x,.066,o.z);sh.rotation.x=-Math.PI/2}
 for(let z=-28;z<39;z+=2.6){if(Math.abs(z+18)<4.4||Math.abs(z-19.2)<1.02)continue;for(let side of [-1,1]){box(side*6,.161,z,1.55,.006,.025,mat(0x505456));if(z%5<2.6)box(side*4.74,.043,z,.07,.008,.88,mat(0x9e9d8b))}}
 for(let i=0;i<35;i++){let z=range(-29,38),x=range(-4.6,4.6);if(Math.abs(z+18)<4)continue;let crack=box(x,.041,z,range(.13,.5),.004,.016,mat(0x282e33));crack.rotation.y=range(-1.3,1.3)}
-for(let i=0;i<16;i++){let x=range(-22,22),z=range(-52,-33);if(!canPlant(x,z,.75))continue;mesh(foliageGeo,mat(0x3b4e39),x,.29,z,.5,.38,.48)}
+for(let i=0;i<16;i++){let x=range(-22,22),z=range(-52,-33);if(!canPlant(x,z,.75))continue;shrub(x,.29,z,.5,.38,.48,0x547449)}
 const sky=new T.Mesh(new T.SphereGeometry(114,25,14),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,depthTest:false,
   vertexShader:`
@@ -1703,7 +1765,7 @@ for(const side of [-1,1]){
  for(const z of [-8,1,13,28]){
    const x=side*7.0; if(!canPlant(x,z))continue;
    box(x,.025,z,.68,.035,3.8,vergeMat);
-   for(let i=0;i<5;i++){let p=mesh(foliageGeo,leafPalette[i%4],x,.17,z-1.5+i*.72,.23,.22,.33);p.rotation.y=rnd()*6.28}
+   for(let i=0;i<5;i++){let p=shrub(x,.17,z-1.5+i*.72,.23,.22,.33,leafPalette[i%4]);p.rotation.y=rnd()*6.28}
  }
  for(const z of [-24,-8,3,14,30]){
    let x=side*4.74;if(Math.abs(z+18)<4)continue;box(x,.047,z,.27,.018,.56,mat(0x31383a,.9));for(let i=0;i<6;i++)box(x,.058,z-.23+i*.082,.22,.009,.021,mat(0x727674,.73));
@@ -1720,8 +1782,8 @@ yardFence([[-17.0,6.1],[-18.6,6.1],[-18.6,15.2],[-16.9,15.2]]);
 yardFence([[-31,-11.2],[-31,-3.65],[-21.9,-3.65],[-21.9,-8.5]]);
 yardFence([[16.9,9.0],[18.6,9.0],[18.6,19.1],[16.9,19.1]]);
 
-const shrubMat=mat(0x405636,.97),shrubLight=mat(0x63714a,.97);
-for(const [x,z] of [[-16,24],[16,23],[-22,13],[20,-5],[-19,-10],[17,-26],[-16,-39],[20,-40]]){if(!canPlant(x,z,1.05))continue;for(let i=0;i<5;i++){let a=i*2.399;mesh(foliageGeo,i%2?shrubMat:shrubLight,x+Math.cos(a)*.37,.37,z+Math.sin(a)*.37,.43,.38,.45)}}
+for(const [x,z] of [[-16,24],[16,23],[-22,13],[20,-5],[-19,-10],[17,-26],[-16,-39],[20,-40]]){if(!canPlant(x,z,1.05))continue;for(let i=0;i<5;i++){const a=i*2.399;shrub(x+Math.cos(a)*.37,.37,z+Math.sin(a)*.37,.43,.38,.45,i%2?0x6a854d:0x45653d);}}
+
 const plantGeo=foliageBladeGeometry('grass'),groundPlants=new T.InstancedMesh(plantGeo,grassMat,600);let plantCount=0;const pDummy=new T.Object3D();
 for(let i=0;i<3800&&plantCount<600;i++){let x=range(-38,38),z=range(-53,38);if(!canPlant(x,z,.45)||!['grass','leaves'].includes(surfaceAt(x,z)))continue;pDummy.position.set(x,.002,z);pDummy.rotation.set(0,rnd()*6.28,0);pDummy.scale.set(range(.85,1.5),range(1.05,1.65),range(.85,1.5));pDummy.updateMatrix();groundPlants.setMatrixAt(plantCount,pDummy.matrix);shadeColor.setHSL(range(.19,.27),.32,range(.30,.46));groundPlants.setColorAt(plantCount++,shadeColor)}groundPlants.count=plantCount;groundPlants.instanceMatrix.needsUpdate=true;scene.add(groundPlants);
 
@@ -1734,16 +1796,19 @@ box(0,0,.086,.328,.295,.018,kitWhite,kit);
 box(0,.015,.099,.042,.136,.004,mat(0x9a3e39),kit);box(0,.015,.100,.136,.042,.004,mat(0x9a3e39),kit);
 for(const y of [-.115,.115])box(-.17,y,.077,.024,.044,.031,kitDark,kit);box(.142,0,.105,.026,.057,.024,kitDark,kit);
 
-const cardMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),foliageMaterial,foliageCards.length);const cardDummy=new T.Object3D();
-for(let i=0;i<foliageCards.length;i++){const f=foliageCards[i];cardDummy.position.set(f.x,f.y,f.z);cardDummy.rotation.set(f.rx,f.ry,f.rz);cardDummy.scale.set(f.scale,f.scale,1);cardDummy.updateMatrix();cardMesh.setMatrixAt(i,cardDummy.matrix)}
-cardMesh.instanceMatrix.needsUpdate=true;cardMesh.receiveShadow=true;scene.add(cardMesh);
+for(const [isPine,material] of [[false,foliageMaterial],[true,pineMaterial]]){
+ const cards=foliageCards.filter(f=>f.pine===isPine),cardMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),material,cards.length),cardDummy=new T.Object3D();
+ for(let i=0;i<cards.length;i++){const f=cards[i];cardDummy.position.set(f.x,f.y,f.z);cardDummy.rotation.set(f.rx,f.ry,f.rz);cardDummy.scale.set(f.scale,f.scale*(isPine?1.22:.91),1);cardDummy.updateMatrix();cardMesh.setMatrixAt(i,cardDummy.matrix);}
+ cardMesh.instanceMatrix.needsUpdate=true;cardMesh.receiveShadow=true;scene.add(cardMesh);
+}
+
 // Realistic asphalt wear and a light-reflecting road shoulder, not a featureless slab.
 const wearCanvas=document.createElement('canvas');wearCanvas.width=256;wearCanvas.height=512;const wc=wearCanvas.getContext('2d');const wg=wc.createLinearGradient(0,0,256,0);wg.addColorStop(0,'rgba(14,17,18,0)');wg.addColorStop(.24,'rgba(14,17,18,.24)');wg.addColorStop(.68,'rgba(14,17,18,.16)');wg.addColorStop(1,'rgba(14,17,18,0)');wc.fillStyle=wg;wc.fillRect(0,0,256,512);
 const wearMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(wearCanvas),transparent:true,opacity:.65,depthWrite:false});for(const x of [-2.7,-1.15,1.15,2.7]){let m=mesh(new T.PlaneGeometry(.61,70),wearMat,x,.039,5);m.rotation.x=-Math.PI/2}
-const rockDetail=new T.InstancedMesh(foliageGeo,mat(0x6d7065),130),fernDetail=new T.InstancedMesh(foliageBladeGeometry('fern'),grassMat,180);
+const rockDetail=new T.InstancedMesh(foliageGeo,mat(0x6d7065),130),fernDetail=new T.InstancedMesh(botanicalGeometry('fern'),grassMat,180);
 const detailDummy=new T.Object3D();let rockCount=0,fernCount=0;
 for(let i=0;i<900&&rockCount<130;i++){let x=range(-44,44),z=range(-54,38);if(!canPlant(x,z)||surfaceAt(x,z)!=='grass'&&surfaceAt(x,z)!=='leaves')continue;let r=range(.055,.20);detailDummy.position.set(x,r*.19,z);detailDummy.scale.set(r,r*.43,r*.74);detailDummy.rotation.set(0,rnd()*6.28,0);detailDummy.updateMatrix();rockDetail.setMatrixAt(rockCount++,detailDummy.matrix)}
-for(let i=0;i<900&&fernCount<180;i++){let x=range(-42,42),z=range(-55,-26);if(!canPlant(x,z)||surfaceAt(x,z)!=='leaves')continue;let r=range(.12,.28);detailDummy.position.set(x,.004,z);detailDummy.scale.setScalar(r*4.5);detailDummy.rotation.set(0,rnd()*6.28,0);detailDummy.updateMatrix();fernDetail.setMatrixAt(fernCount,detailDummy.matrix);shadeColor.setHSL(.24,.36,range(.31,.43));fernDetail.setColorAt(fernCount++,shadeColor)}
+for(let i=0;i<900&&fernCount<180;i++){let x=range(-42,42),z=range(-55,-26);if(!canPlant(x,z)||surfaceAt(x,z)!=='leaves')continue;let r=range(.12,.28);detailDummy.position.set(x,.004,z);detailDummy.scale.setScalar(r*2.5);detailDummy.rotation.set(0,rnd()*6.28,0);detailDummy.updateMatrix();fernDetail.setMatrixAt(fernCount,detailDummy.matrix);shadeColor.setHSL(.24,.36,range(.31,.43));fernDetail.setColorAt(fernCount++,shadeColor)}
 rockDetail.count=rockCount;fernDetail.count=fernCount;rockDetail.instanceMatrix.needsUpdate=true;fernDetail.instanceMatrix.needsUpdate=true;scene.add(rockDetail,fernDetail);
 // Dense close-up grass, deterministic 6m tiles. The original ground mask excludes roads, floors and furniture.
 const lawnCache=new Map();let lawnKey='',lawnFrame=0;
@@ -1784,7 +1849,7 @@ function storyBeat(id){
  const lines={signalTrace:['Prąd wrócił. Dlaczego radio nadal odpowiada?','The power is back. Why is the radio still answering?'],stoppedClock:['22:41. Dokładnie ta sama godzina.','10:41 PM. Exactly the same time.'],relayLog:['Odpowiedź przyszła przed pytaniem. To niemożliwe.','The answer came before the question. That is impossible.'],silentReceiver:['Szczelina jest zamknięta. Ale coś w mieście nadal nadaje.','The opening is sealed. But something in town is still transmitting.']};
  const line=lines[id];if(line)subtitle('ALEX',tr(...line),5500);
 }
-let last=performance.now(),time=0,footDistance=0,saveTime=0,mapRefresh=0;const vec=new T.Vector3();showMenu();sync();refreshLawn(true);function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;if((++lawnFrame%12)===0)refreshLawn();groundPlants.count=Math.min(plantCount,quality==='HIGH'?600:320);groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
+let last=performance.now(),time=0,footDistance=0,saveTime=0,mapRefresh=0;const vec=new T.Vector3();showMenu();sync();refreshLawn(true);function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;canopyClock.value=time;if((++lawnFrame%12)===0)refreshLawn();groundPlants.count=Math.min(plantCount,quality==='HIGH'?600:320);groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
 if(gateClosingAt){
   const remaining=Math.max(0,1-(now-gateClosingAt)/1250);
   gate.scale.set(Math.max(.02,remaining),1,Math.max(.02,remaining));
