@@ -204,7 +204,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   const people = {max:'max',lucas:'lucas',joyceShed:'joyce',will:'will',mike:'mike',hopperRelay:'hopper',eleven:'eleven',willSafe:'will',joyceEnd:'joyce',hopperEnd:'hopper'};
   const worldWindows = {max:[1,4],lucas:[3,4],joyceShed:[5,7],will:[7,8],mike:[9,10],hopperRelay:[11,11],eleven:[12,15],willSafe:[15,15],joyceEnd:[16,19],hopperEnd:[16,19]};
   for(const [id,p] of Object.entries(coordinates)){
-    const position=safePoint(p);
+    const position=safePoint(id==='finalLetter'?[-10.60,21.82]:p);
     const group=propGroup(id==='willNote'||id==='finalLetter'?p:position);
     const person=people[id];
     const model=person?avatar(person,group):null;
@@ -296,8 +296,8 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   }
   function nearby(active=activeEntries()){
     const candidates=[...active,...optional.filter(id=>!bag.has(id)).map(id=>entries[id])];
-    const found=nearest(candidates);
-    return found&&found.distance<2.1?found.entry:null;
+    const reachable=candidates.filter(entry=>{const [x,z]=entry.position;return Math.hypot(camera.position.x-x,camera.position.z-z)<2.1&&(!api.clearInteraction||api.clearInteraction(camera.position.x,camera.position.z,x,z));});
+    const found=nearest(reachable);return found?found.entry:null;
   }
   function actionLabel(entry){
     const id=entry.id;
