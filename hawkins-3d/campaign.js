@@ -94,13 +94,13 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     [I('Rozdziały ukończone','Chapters complete'),[]]
   ];
   const coordinates = {
-    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[14.65,-2.05],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
+    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[13.6,-.10],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
     joyceShed:[-21.1,-24.4],willNote:[-20.10,-25.32],will:[-15.35,-29.3],
     markerA:[-16.7,-32.8],markerB:[-9.4,-36.75],markerC:[-3.85,-40.6],mike:[12.1,-35.6],recorder:[10.4,-35.65],
     hopperRelay:[-11.17,-29.55],eleven:[1.22,-42.35],relay1:[4.6,-40.65],relay2:[-4.9,-41.0],relay3:[.15,-47.1],
     willSafe:[-1.6,-40.1],joyceEnd:api.shopPoint?api.shopPoint(-1.2,1.85):[-12.6,22.65],finalLetter:api.shopPoint?api.shopPoint(.80,.18):[-10.60,20.98],hopperEnd:api.shopPoint?api.shopPoint(2.17,2.82):[-9.23,23.62],
-    frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.65,33.05],arcade:[-16.65,4.65],map:[-11,-21.5],photo:[-13.25,-31.2],
-    key:[-15.65,-9.75],mixtape:[7.6,-38.9],dispatch:[15.7,-4.7],signalTrace:[12.2,-5.15],stoppedClock:[7.55,-12.1],relayLog:[-8.5,-30.2],silentReceiver:[-5.5,-38.5]
+    frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.65,33.05],arcade:[-14.1,4.72],map:[-11,-21.5],photo:[-13.25,-31.2],
+    key:[-16.2,-9.12],mixtape:[7.6,-38.9],dispatch:[15.7,-4.7],signalTrace:[12.2,-5.15],stoppedClock:[7.55,-12.1],relayLog:[-8.5,-30.2],silentReceiver:[-5.5,-38.5]
   };
   const entries = {}, actors = new Map();
   const bag = new Set();
@@ -338,8 +338,8 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const model=person?(actor?actor.model:avatar(person,group)):null;
     if(!actor&&api.floorAt&&id!=='willNote'&&id!=='finalLetter')group.position.y=api.floorAt(position[0],position[1]);
     const indicator=!person&&id!=='radio'&&id!=='power'&&id!=='recorder'?pickupModel(id,group):null;
-    if(id==='arcade'||id==='key')group.position.y+=.47;
-    const entry=entries[id]={id,position,group,person,model,indicator,homeY:group.position.y};
+    if(id==='arcade'||id==='key')group.position.y+=.40;
+    const entry=entries[id]={id,position,group,person,model,indicator,homeX:group.position.x,homeZ:group.position.z,homeY:group.position.y};
     if(person){if(!actor){actor={group,model,person,entries:[],route:[],phase:0,blend:0,destination:null,wait:0};actors.set(person,actor)}actor.entries.push(entry);}
   }
   function desiredHome(actor){
@@ -350,7 +350,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
 
   function load(saved) {
     pendingConversation=null;lastAnimTime=null;speakingUntil=0;
-    for(const entry of Object.values(entries))if(!entry.person)entry.group.position.set(entry.position[0],entry.homeY,entry.position[1]);
+    for(const entry of Object.values(entries))if(!entry.person)entry.group.position.set(entry.homeX,entry.homeY,entry.homeZ);
     bag.clear();
     heard.clear();
     step=0;
@@ -534,6 +534,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   closeButton.onclick=close;
 
   function investigate(id){
+    if(id==='signalTrace'){scanInterference();return;}
     const questions={
       signalTrace:[I('Co pokazuje pomiar?','What does the reading show?'),I('Echo trwa mimo powrotu prądu.','The echo persists after power returns.'),I('Awaria była jedyną przyczyną.','The outage was the only cause.')],
       stoppedClock:[I('Co łączy zegar i awarię?','What connects the clock and the outage?'),I('Wskazówki zatrzymały się o 22:41.','The hands stopped at 10:41 PM.'),I('Zegar pokazuje bieżącą godzinę.','The clock shows the current time.')],
@@ -545,6 +546,18 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const feedback=text('','campaignHint');const choices=[{v:q[1],ok:true},{v:q[2],ok:false}];if(id==='stoppedClock'||id==='silentReceiver')choices.reverse();
     for(const c of choices)panelBody.append(button(localized(c.v),()=>{if(!c.ok){feedback.textContent=tr('Przyjrzyj się odczytowi jeszcze raz.','Examine the reading again.');api.fx('fault');return;}close();add(id,true);api.sync();api.fx('success');api.storyBeat?.(id);api.toast(tr('Trop zapisany w sprawie 071','Clue added to Case 071'));}));
     panelBody.append(feedback);
+  }
+  function scanInterference(){
+    open('scan',tr('Analiza zakłóceń · 071','Interference analysis · 071'));
+    panelBody.append(text(tr('Przeszukaj pasmo odbiornika. Utrzymaj stabilny odczyt, aż zapiszesz próbkę.','Sweep the receiver band. Hold a stable reading to capture the sample.')));
+    const meter=document.createElement('progress');meter.max=100;meter.value=0;
+    const label=text(tr('Sygnał: niestabilny','Signal: unstable'),'campaignHint');
+    const dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=100;dial.value=18;dial.setAttribute('aria-label',tr('Częstotliwość odbiornika','Receiver frequency'));
+    const record=button(tr('Zapisz próbkę','Capture sample'),()=>{close();add('signalTrace',true);api.sync();api.fx('success');api.storyBeat?.('signalTrace');api.toast(tr('Echo nadal trwa — sprawdź zegar','The echo persists — examine the clock'))});
+    record.disabled=true;let frame=0,last=performance.now(),charge=0;
+    const tick=(now)=>{const dt=Math.min(.1,(now-last)/1000);last=now;const v=Number(dial.value),center=68+Math.sin(now*.0015)*3,quality=Math.max(0,1-Math.abs(center-v)/19);charge=Math.max(0,Math.min(100,charge+dt*(quality>.78?36:-25)));meter.value=charge;record.disabled=charge<99.5;label.textContent=charge>=99.5?tr('Próbka gotowa','Sample ready'):quality>.78?tr('Sygnał stabilny · trwa zapis','Signal locked · recording'):tr('Sygnał niestabilny · dostrój odbiornik','Signal unstable · tune receiver');frame=requestAnimationFrame(tick)};
+    frame=requestAnimationFrame(tick);panelCleanup=()=>cancelAnimationFrame(frame);
+    panelBody.append(label,dial,meter,record);
   }
   function tune(){
     open('tune',tr('Radio w warsztacie','Workshop radio'));
