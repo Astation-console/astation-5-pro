@@ -94,13 +94,13 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     [I('Rozdziały ukończone','Chapters complete'),[]]
   ];
   const coordinates = {
-    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[13.6,-.10],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
+    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[14.65,-1.98],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
     joyceShed:[-21.1,-24.4],willNote:[-20.10,-25.32],will:[-15.35,-29.3],
     markerA:[-16.7,-32.8],markerB:[-9.4,-36.75],markerC:[-3.85,-40.6],mike:[12.1,-35.6],recorder:[10.4,-35.65],
     hopperRelay:[-11.17,-29.55],eleven:[1.22,-42.35],relay1:[4.6,-40.65],relay2:[-4.9,-41.0],relay3:[.15,-47.1],
     willSafe:[-1.6,-40.1],joyceEnd:api.shopPoint?api.shopPoint(-1.2,1.85):[-12.6,22.65],finalLetter:api.shopPoint?api.shopPoint(.80,.18):[-10.60,20.98],hopperEnd:api.shopPoint?api.shopPoint(2.17,2.82):[-9.23,23.62],
-    frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.65,33.05],arcade:[-14.1,4.72],map:[-11,-21.5],photo:[-13.25,-31.2],
-    key:[-16.2,-9.12],mixtape:[7.6,-38.9],dispatch:[15.7,-4.7],signalTrace:[12.2,-5.15],stoppedClock:[7.55,-12.1],relayLog:[-8.5,-30.2],silentReceiver:[-5.5,-38.5]
+    frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.65,33.05],arcade:[-16.65,4.72],map:[-11,-21.5],photo:[-13.25,-31.2],
+    key:[-15.65,-9.68],mixtape:[7.6,-38.9],dispatch:[15.7,-4.7],signalTrace:[12.2,-5.15],stoppedClock:[7.55,-12.1],relayLog:[-8.5,-30.2],silentReceiver:[-5.5,-38.5]
   };
   const entries = {}, actors = new Map();
   const bag = new Set();
@@ -338,7 +338,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const model=person?(actor?actor.model:avatar(person,group)):null;
     if(!actor&&api.floorAt&&id!=='willNote'&&id!=='finalLetter')group.position.y=api.floorAt(position[0],position[1]);
     const indicator=!person&&id!=='radio'&&id!=='power'&&id!=='recorder'?pickupModel(id,group):null;
-    if(id==='arcade'||id==='key')group.position.y+=.40;
+    if(id==='arcade')group.position.y+=.372;else if(id==='key')group.position.y+=.352;else if(id==='fuseA')group.position.y+=.40;
     const entry=entries[id]={id,position,group,person,model,indicator,homeX:group.position.x,homeZ:group.position.z,homeY:group.position.y};
     if(person){if(!actor){actor={group,model,person,entries:[],route:[],phase:0,blend:0,destination:null,wait:0};actors.set(person,actor)}actor.entries.push(entry);}
   }
