@@ -96,12 +96,12 @@ window.createHawkinsSound = function createHawkinsSound() {
       next+=cue.pace;step++;
     }
   }
-  const sampleFallback={};const sampleLast={};
+  const sampleFallback={};const sampleLast={};let stepSource=null;let stepGain=null;let stepVoice=null;const sampleStats={};
   function loadFootsteps(){
     const assets=window.HAWK_FOOTSTEP_OGG||{};
     for(const [surface,clips] of Object.entries(assets)){
       stepBank[surface]=[];sampleFallback[surface]=clips;
-      for(const encoded of clips){try{const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));ctx.decodeAudioData(bytes.buffer).then(buffer=>stepBank[surface].push(buffer)).catch(()=>{})}catch(e){}}
+      for(const encoded of clips){try{const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));ctx.decodeAudioData(bytes.buffer).then(buffer=>{const src=buffer.getChannelData(0);let peak=0;for(let i=0;i<src.length;i++)peak=Math.max(peak,Math.abs(src[i]));if(peak<.0001)return;let start=0,end=src.length;const cutoff=peak*.035;while(start<end&&Math.abs(src[start])<cutoff)start++;start=Math.max(0,start-Math.floor(buffer.sampleRate*.009));while(end>start&&Math.abs(src[end-1])<cutoff)end--;end=Math.min(src.length,end+Math.floor(buffer.sampleRate*.028),start+Math.floor(buffer.sampleRate*.52));const out=ctx.createBuffer(1,Math.max(1,end-start),buffer.sampleRate),dst=out.getChannelData(0);const gain=Math.min(4,.73/peak);for(let i=0;i<dst.length;i++){const fade=Math.min(1,i/(buffer.sampleRate*.005), (dst.length-i)/(buffer.sampleRate*.012));dst[i]=src[start+i]*gain*fade}stepBank[surface].push(out);sampleStats[surface]=stepBank[surface].length;}).catch(()=>{})}catch(e){}}
     }
   }
   function footstep(detail,t){
@@ -110,9 +110,9 @@ window.createHawkinsSound = function createHawkinsSound() {
     const bank=stepBank[category]||[],fallback=sampleFallback[category]||[];
     const total=bank.length||fallback.length;if(!total)return;
     let index=Math.floor(Math.random()*total);if(total>1&&index===sampleLast[category])index=(index+1)%total;sampleLast[category]=index;
-    const gain=detail?.running?1.05:.86;
-    if(bank.length){const source=ctx.createBufferSource(),g=ctx.createGain();source.buffer=bank[index];source.playbackRate.value=.96+Math.random()*.08;g.gain.value=gain;source.connect(g);g.connect(fxBus);source.start(t)}
-    else{const audio=new Audio('data:audio/ogg;base64,'+fallback[index]);audio.volume=Math.min(1,gain*settings.effects*.72);audio.play().catch(()=>{})}
+    const gain=detail?.running?.90:.77;
+    if(bank.length){if(stepSource&&stepGain){try{stepGain.gain.setTargetAtTime(0,t,.013);stepSource.stop(t+.045)}catch(e){}}const source=ctx.createBufferSource(),g=ctx.createGain();source.buffer=bank[index];source.playbackRate.value=1;g.gain.value=gain;source.connect(g);g.connect(fxBus);source.start(t);stepSource=source;stepGain=g;}
+    else{if(stepVoice){stepVoice.pause()}const audio=new Audio('data:audio/ogg;base64,'+fallback[index]);audio.volume=Math.min(1,gain*settings.effects*.72);audio.play().catch(()=>{});stepVoice=audio}
   }
 
   function effect(key,detail){
@@ -172,5 +172,5 @@ window.createHawkinsSound = function createHawkinsSound() {
     if(changed)step=0;
     mix();
   }
-  return {unlock,effect,set,context,settings,voice(active){speaking=active;mix();}};
+  return {unlock,effect,set,context,settings,footstepStatus:()=>({...sampleStats}),voice(active){speaking=active;mix();}};
 };
