@@ -149,9 +149,9 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
   #hud #sub{font-size:11px}
   #hud #prompt{bottom:calc(var(--edge-bottom) + 75px)}
 }
-@keyframes missionPulse{0%{color:#fff4ce;text-shadow:0 0 16px #e6a759}100%{color:inherit;text-shadow:none}}.missionPulse{animation:missionPulse 1.4s ease-out}</style></head><body>
+@keyframes missionPulse{0%{color:#fff4ce;text-shadow:0 0 16px #e6a759}100%{color:inherit;text-shadow:none}}.missionPulse{animation:missionPulse 1.4s ease-out}#sub{pointer-events:none}#prompt{z-index:5}.grain{opacity:.035}</style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>7.0 / HAWKINS REBUILT</div></div></div></div>
+<div id="menu"><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="logo">HAWKINS<br>3D<small>THE STATIC</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>7.1 / DETAIL & CHARACTER PASS</div></div></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><b id="objective"></b><span id="lead"></span><span id="distance"></span><span id="evidenceCount" style="color:#e0bb86;font-size:10px"></span></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button">EKWIPUNEK</button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i>◇</i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong>»</strong><span>RUN</span></button><button class="round" id="flash"><strong>◉</strong><span>LIGHT</span></button><button class="round" id="interact"><strong>✦</strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
@@ -170,7 +170,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="footsteps-field.js?v=62"></script><script src="footsteps-natural.js?v=70"></script><script src="sound.js?v=70"></script>
-<script src="campaign.js?v=61"></script>
+<script src="campaign.js?v=71"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
 const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;const score=window.createHawkinsSound();let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
@@ -297,6 +297,17 @@ const barkGeo=new T.CylinderGeometry(.60,1,1,12);
 function beamBetween(a,b,r,material,parent=scene,geom=geos.cyl){let start=new T.Vector3(...a),end=new T.Vector3(...b),dir=end.clone().sub(start);let o=mesh(geom,material,...start.clone().add(end).multiplyScalar(.5).toArray(),r,dir.length(),r,parent);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());return o}
 function roundedBox(x,y,z,w,h,d,r,m,p=scene){let sh=new T.Shape(),a=w/2,b=h/2;sh.moveTo(-a+r,-b);sh.lineTo(a-r,-b);sh.quadraticCurveTo(a,-b,a,-b+r);sh.lineTo(a,b-r);sh.quadraticCurveTo(a,b,a-r,b);sh.lineTo(-a+r,b);sh.quadraticCurveTo(-a,b,-a,b-r);sh.lineTo(-a,-b+r);sh.quadraticCurveTo(-a,-b,-a+r,-b);let geo=new T.ExtrudeGeometry(sh,{depth:Math.max(.01,d-2*r),bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:r*.45,bevelThickness:r*.45,curveSegments:4});geo.translate(0,0,-(d-2*r)/2);return mesh(geo,m,x,y,z,1,1,1,p)}
 // Closed gables, correctly oriented roof surfaces, continuous ridge and architectural detail.
+const windowMats={};
+function residentialGlass(lit,variant=0){
+  const key=lit+':'+variant;if(windowMats[key])return windowMats[key];
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=320;const ctx=canvas.getContext('2d');
+  let bg=ctx.createLinearGradient(0,0,0,320);bg.addColorStop(0,lit?'#72634e':'#222c35');bg.addColorStop(.60,lit?'#b29a70':'#27343d');bg.addColorStop(1,lit?'#443e35':'#111b24');ctx.fillStyle=bg;ctx.fillRect(0,0,256,320);
+  if(lit){ctx.fillStyle='#594b36';ctx.fillRect(24,184,207,12);ctx.fillStyle='#655341';ctx.fillRect(36,196,185,124);ctx.fillStyle='#d2b88b';ctx.beginPath();ctx.moveTo(163,92);ctx.lineTo(198,92);ctx.lineTo(212,143);ctx.lineTo(149,143);ctx.closePath();ctx.fill();ctx.fillStyle='#5e503c';ctx.fillRect(179,143,4,43);
+    for(const side of [-1,1]){let start=side<0?0:192;for(let i=0;i<8;i++){let g=ctx.createLinearGradient(start+i*8,0,start+(i+1)*8,0);g.addColorStop(0,'#776957');g.addColorStop(.5,'#bba991');g.addColorStop(1,'#655847');ctx.fillStyle=g;ctx.fillRect(start+i*8,0,8,320)}}}
+  ctx.strokeStyle='rgba(179,202,214,.10)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(22,4);ctx.lineTo(235,275);ctx.moveTo(12,48);ctx.lineTo(168,280);ctx.stroke();
+  const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  return windowMats[key]=new T.MeshStandardMaterial({map:t,emissiveMap:t,emissive:lit?0x9b8664:0x172b3b,emissiveIntensity:lit?.22:.06,roughness:.27,metalness:.08});
+}
 function house(x,z,col,rot=0){
 let g=new T.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=rot;
 const brickHouse=x===13||x===-26;
@@ -316,8 +327,18 @@ for(let xx of [-4,4])for(let zz of [-3,3])box(xx,1.68,zz,.13,3,.13,fascia,g);
 box(2.6,4.2,-1.2,.7,1.85,.78,mat(0x79564e),g);for(let k=0;k<8;k++)box(2.6,3.42+k*.22,-.803,.7,.018,.02,mat(0x473b38),g);box(2.6,5.15,-1.2,.85,.16,.91,stone,g);
 const paneGlow=emissive(x>0?0xc39265:0xc29d79,.35);
 const paneTrim=mat(0x797461,.84);
-for(let zz of [-3.04,3.04])for(let wx of [-2.4,2.4]){let side=Math.sign(zz);box(wx,1.78,zz,1.63,1.46,.11,fascia,g);box(wx,1.78,zz+side*.07,1.37,1.18,.05,zz>0?paneGlow:darkglass,g);if(zz>0){for(const offset of [-.49,.49])box(wx+offset,1.78,zz+.099,.29,1.17,.012,paneTrim,g);}box(wx,1.78,zz+side*.11,.065,1.21,.055,fascia,g);box(wx,1.78,zz+side*.11,1.4,.065,.055,fascia,g);box(wx,1.04,zz+side*.08,1.79,.11,.26,fascia,g);for(let d of [-1,1]){box(wx+d*1.04,1.78,zz,.36,1.39,.11,shutters,g);for(let k=0;k<5;k++)box(wx+d*1.04,1.27+k*.23,zz+side*.07,.30,.035,.025,fascia,g)}}
-for(let xx of [-4.045,4.045]){let side=Math.sign(xx);box(xx,1.8,0,.13,1.38,1.7,fascia,g);box(xx+side*.075,1.8,0,.05,1.12,1.47,darkglass,g);box(xx+side*.11,1.8,0,.04,1.13,.06,fascia,g)}
+for(const zz of [-3.04,3.04])for(const wx of [-2.4,2.4]){
+  const side=Math.sign(zz),frameZ=zz+side*.045,glassZ=zz+side*.106,frontZ=zz+side*.132;
+  box(wx,1.78,frameZ,1.57,1.38,.10,mat(0x383c3b),g);
+  box(wx,1.78,glassZ,1.39,1.20,.025,residentialGlass(zz>0,wx>0?1:0),g);
+  for(const xoff of [-.745,.745])box(wx+xoff,1.78,frontZ,.081,1.40,.065,fascia,g);
+  for(const yoff of [-.654,.654])box(wx,1.78+yoff,frontZ,1.57,.080,.065,fascia,g);
+  box(wx,1.78,frontZ,.037,1.23,.041,fascia,g);box(wx,1.78,frontZ,1.40,.044,.041,fascia,g);
+  box(wx,1.075,frontZ,1.70,.077,.22,fascia,g);
+  for(const d of [-1,1]){box(wx+d*.995,1.78,frameZ,.34,1.33,.07,shutters,g);for(let k=0;k<12;k++){let slat=box(wx+d*.995,1.20+k*.105,frontZ,.28,.044,.027,shutters,g);slat.rotation.x=side*.28}}
+}
+for(const xx of [-4.045,4.045]){const side=Math.sign(xx);box(xx+side*.06,1.8,0,.026,1.17,1.48,residentialGlass(false),g);for(const z of [-.77,.77])box(xx+side*.09,1.8,z,.055,1.31,.07,fascia,g);for(const y of [1.16,2.44])box(xx+side*.09,y,0,.055,.07,1.61,fascia,g);box(xx+side*.095,1.8,0,.042,1.21,.04,fascia,g);box(xx+side*.095,1.8,0,.042,.04,1.49,fascia,g);}
+
 const doorFinish=mat(0x483a32,.80), cedar=mat(0x635b4b), metalTrim=mat(0x524f45,.59);
 box(0,1.66,3.043,1.23,2.34,.12,fascia,g);
 box(0,1.64,3.117,.99,2.14,.11,doorFinish,g);
@@ -513,34 +534,36 @@ function groundRoute(points,width,material,height=.024) {
   geo.setIndex(indices);geo.computeVertexNormals();
   mesh(geo,material,0,0,0);
 }
-function makeRadioDesk(group) {
-  const walnut=mat(0x6a4830,.77);
-  box(0,.92,0,2.52,.12,.87,wood,group);
-  for(const x of [-1.12,1.12])for(const z of [-.32,.32])box(x,.46,z,.09,.91,.09,benchMetal,group);
-  box(0,.28,-.29,2.42,.09,.08,benchMetal,group);
-  roundedBox(-.23,1.21,-.06,1.16,.45,.58,.055,rubberCase,group);
-  box(-.23,1.19,.233,1.10,.36,.025,enamel,group);
-  roundedBox(-.51,1.27,.25,.40,.16,.031,.012,mat(0x172b27,.37),group);
-  box(-.51,1.27,.276,.34,.087,.013,emissive(0x54b276,.92),group);
-  for(let i=0;i<11;i++)box(-.66+i*.027,1.29,.287,.004,.014+(i%5===0?.01:0),.005,mat(0xd0efcf),group);
-  box(-.49,1.271,.289,.007,.063,.004,emissive(0xffaa57,1.3),group);
-  for(let i=0;i<5;i++){
-    const y=1.30-i*.036;
-    box(-.02,y,.257,.16,.012,.014,rubberCase,group);
-  }
-  facingCylinder(group,.25,1.226,.276,.063,.046,brass);
-  facingCylinder(group,.08,1.123,.276,.033,.037,rubberCase);
-  facingCylinder(group,.24,1.123,.276,.035,.038,rubberCase);
-  for(let i=0;i<5;i++)box(-.68+i*.141,1.441,-.10,.075,.009,.16,mat(0x171d20),group);
-  beamBetween([-.66,1.42,-.22],[-.83,2.12,-.36],.016,brass,group);
-  box(.73,1.0,.078,.37,.025,.27,mat(0xc5b998),group).rotation.y=.19;
-  for(let i=0;i<4;i++)box(.73,1.015,.008+i*.037,.25,.002,.006,mat(0x535346),group);
-  const handset=roundedBox(.67,1.067,-.22,.16,.11,.34,.045,rubberCase,group);
-  handset.rotation.y=-.55;
-  equipmentCable(group,[[.68,1.05,-.36],[.66,.995,-.45],[.42,.991,-.33],[.31,1.14,-.27]],.012);
-  box(-1.04,1.07,-.19,.30,.18,.30,walnut,group);
-  for(let i=0;i<3;i++)box(-1.04,1.04+i*.035,-.028,.24,.009,.009,rubberCase,group);
+function makeRadioDesk(group){
+ const walnut=mat(0x6a4830,.77),metal=mat(0x777e7a,.43),black=mat(0x242829,.76),dialMat=mat(0x343b3b,.39);
+ box(0,.92,0,2.52,.12,.87,wood,group);for(const x of [-1.12,1.12])for(const z of [-.32,.32])box(x,.46,z,.09,.91,.09,benchMetal,group);box(0,.28,-.29,2.42,.09,.08,benchMetal,group);
+ const radio=new T.Group();radio.position.set(-.23,.98,-.055);group.add(radio);
+ roundedBox(0,.20,0,1.03,.39,.57,.032,black,radio);
+ for(const x of [-.44,.44])for(const z of [-.20,.20])box(x,.018,z,.077,.034,.071,rubberCase,radio);
+ box(0,.20,.286,.996,.351,.023,metal,radio);
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=384;const p=cv.getContext('2d');let grad=p.createLinearGradient(0,0,0,384);grad.addColorStop(0,'#b8b8ac');grad.addColorStop(1,'#747b77');p.fillStyle=grad;p.fillRect(0,0,1024,384);
+ for(let i=0;i<384;i+=3){p.fillStyle=i%2?'#ffffff0d':'#00000012';p.fillRect(0,i,1024,1)}
+ p.fillStyle='#252d2a';p.fillRect(40,38,575,133);p.fillStyle='#b8c5a4';p.fillRect(49,47,557,115);
+ p.strokeStyle='#344438';p.lineWidth=2;for(let i=0;i<=50;i++){let x=65+i*10.4;p.beginPath();p.moveTo(x,75);p.lineTo(x,i%5===0?102:88);p.stroke()}
+ p.font='20px monospace';p.fillStyle='#243628';for(let i=0;i<6;i++)p.fillText(String(88+i*4),60+i*102,125);
+ p.fillStyle='#b55a35';p.fillRect(290,54,4,101);
+ p.fillStyle='#262e2d';p.font='bold 21px Arial';p.fillText('ALEX  •  SHORTWAVE RECEIVER',42,25);
+ p.fillStyle='#343a38';p.fillRect(45,193,380,142);
+ for(let y=201;y<329;y+=9)for(let x=53;x<416;x+=9){p.fillStyle='#171d1c';p.beginPath();p.arc(x,y,2.7,0,Math.PI*2);p.fill()}
+ p.font='17px Arial';p.fillStyle='#26312d';p.fillText('TUNING',689,53);p.fillText('VOLUME',486,235);p.fillText('BAND',640,235);p.fillText('GAIN',823,235);
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ mesh(new T.PlaneGeometry(.976,.337),new T.MeshStandardMaterial({map:tex,roughness:.62}),0,.20,.301,1,1,1,radio);
+ const scaleGlow=new T.MeshStandardMaterial({color:0x9db08e,transparent:true,opacity:.12,roughness:.14,depthWrite:false});box(-.17,.28,.308,.542,.097,.007,scaleGlow,radio);
+ function knob(x,y,r){facingCylinder(radio,x,y,.326,r,.052,black);facingCylinder(radio,x,y,.357,r*.84,.012,dialMat);for(let i=0;i<18;i++){let a=i*Math.PI/9;let b=box(x+Math.cos(a)*r*.94,y+Math.sin(a)*r*.94,.327,.005,.009,.038,metal,radio);b.rotation.z=a}box(x,y+r*.49,.366,.006,r*.38,.004,mat(0xd2c7af),radio)}
+ knob(.333,.275,.074);knob(.019,.087,.039);knob(.176,.087,.037);knob(.354,.087,.039);
+ for(let i=0;i<12;i++)box(-.40+i*.071,.398,-.10,.036,.006,.22,black,radio);
+ for(const x of [-.46,.46])for(const y of [.052,.349])facingCylinder(radio,x,y,.308,.010,.008,metal);
+ beamBetween([-.38,.40,-.18],[-.50,.95,-.23],.009,metal,radio);beamBetween([-.50,.95,-.23],[-.57,1.20,-.26],.006,metal,radio);mesh(geos.sphere,metal,-.57,1.2,-.26,.012,.012,.012,radio);
+ box(.73,1.0,.078,.37,.025,.27,mat(0xc5b998),group).rotation.y=.19;for(let i=0;i<4;i++)box(.73,1.015,.008+i*.037,.25,.002,.006,mat(0x535346),group);
+ const handset=roundedBox(.67,1.055,-.22,.16,.10,.27,.030,rubberCase,group);handset.rotation.y=-.55;for(let i=0;i<4;i++)box(.67,1.111,-.30+i*.024,.10,.005,.008,black,group);equipmentCable(group,[[.68,1.05,-.36],[.66,.995,-.45],[.42,.991,-.33],[.31,1.14,-.27]],.008);
+ box(-1.04,1.07,-.19,.30,.18,.30,walnut,group);for(let i=0;i<3;i++)box(-1.04,1.04+i*.035,-.028,.24,.009,.009,rubberCase,group);
 }
+
 
 const workshopModel=propGroup(locations.workshop);workshopModel.rotation.y=SHOP_ANGLE;
 const siding=mat(0x5c6358,.92), boardEdge=mat(0x444c43), trimPaint=mat(0x827d67);
@@ -557,12 +580,12 @@ function workshopWall(side){
   wall(.51,-.47,.74,4.28);wall(2.46,-.47,.88,4.28);
   wall(1.45,-2.0925,1.14,1.035);wall(1.45,1.28,1.14,.78);
   const winZ=-.3425,winWidth=2.465;
-  const pane=new T.MeshStandardMaterial({color:0x55676c,roughness:.27,metalness:.08,transparent:true,opacity:.43,depthWrite:false,side:T.DoubleSide});
+  const pane=new T.MeshStandardMaterial({color:0x8097a4,roughness:.13,metalness:.16,transparent:true,opacity:.19,depthWrite:false,side:T.DoubleSide});
   box(x,1.45,winZ,.035,1.04,winWidth-.12,pane,workshopModel);
   for(const z of [-1.535,.85])box(x,1.45,z,.25,1.14,.085,trimPaint,workshopModel);
   for(const y of [.925,1.975])box(x,y,winZ,.25,.085,winWidth,trimPaint,workshopModel);
-  for(const z of [-.745,.05])box(x,1.45,z,.14,1.00,.058,trimPaint,workshopModel);
-  box(x,1.45,winZ,.14,.048,winWidth-.13,trimPaint,workshopModel);
+  for(const z of [-.745,.05])box(x,1.45,z,.085,1.00,.038,trimPaint,workshopModel);
+  box(x,1.45,winZ,.085,.038,winWidth-.13,trimPaint,workshopModel);
   box(x+side*.045,.88,winZ,.31,.065,winWidth+.06,trimPaint,workshopModel);
   for(let row=0;row<11;row++){const y=.22+row*.244;if(y<.84||y>2.16)box(x+side*.091,y,-.47,.018,.016,4.20,boardEdge,workshopModel);else for(const [z,d] of [[-2.0925,1.01],[1.28,.75]])box(x+side*.091,y,z,.018,.016,d,boardEdge,workshopModel)}
   solid(workshopModel,x,-.47,.18,4.28);
@@ -608,10 +631,14 @@ for(const y of [.91,1.43,1.92]){
   for(let i=0;i<3;i++)box(1.22+i*.36,y+.125,-2.21,.23,.20,.24,i===1?enamel:rubberCase,workshopModel);
 }
 box(-1.48,1.47,-2.482,1.25,.98,.038,mat(0x6b5b47),workshopModel);
-for(let i=0;i<7;i++){
-  const tool=box(-1.98+i*.16,1.48+(i%2)*.16,-2.444,.024,.20+i%3*.037,.026,agedSteel,workshopModel);
-  tool.rotation.z=i%2?.13:-.09;
+const toolSteel=mat(0x7b8280,.44),toolHandle=mat(0x674634,.86);
+for(let i=0;i<6;i++){const tool=new T.Group();tool.position.set(-1.96+i*.165,1.56+(i%2)*.12,-2.438);tool.rotation.z=i%2?.09:-.07;workshopModel.add(tool);
+  if(i===2){box(0,-.04,0,.035,.23,.038,toolHandle,tool);roundedBox(0,.09,0,.17,.052,.055,.009,toolSteel,tool)}
+  else if(i===0||i===4){box(0,-.035,0,.032,.18,.031,toolSteel,tool);for(const side of [-1,1]){let h=box(side*.023,.082,0,.028,.075,.035,toolSteel,tool);h.rotation.z=side*.38}}
+  else {roundedBox(0,-.07,0,.040,.105,.041,.009,i%2?mat(0x843d35):toolHandle,tool);box(0,.035,0,.013,.105,.015,toolSteel,tool)}
+  cyl(0,.13,-.01,.012,.03,toolSteel,tool).rotation.x=Math.PI/2;
 }
+
 solid(workshopModel,0,-1.19,3.31,.66);solid(workshopModel,1.62,-2.19,1.28,.37);for(const [x,z] of [[-1.88,-1.41],[1.68,-.58]]){solid(workshopModel,x,z,.65,.64);
   box(x,.36,z,.65,.64,.61,wood,workshopModel);
   box(x,.36,z+.32,.53,.052,.025,agedSteel,workshopModel);
@@ -769,18 +796,18 @@ groundRoute([[6.7,25.9],[12.4,25.9],[16.4,25.9]],1.5,pavement,.058);
 groundRoute([[-6.7,26.8],[-15,26.8],[-20.8,24.5]],1.5,pavement,.058);
 const roadPaint=mat(0x9f9e8a,.78), grateSteel=mat(0x434847,.68);
 const crosswalkZ=19.2;
-for(const x of [-3.75,-2.5,-1.25,0,1.25,2.5,3.75]){
-  box(x,.043,crosswalkZ,.57,.009,2.04,roadPaint);
-}
+const crossingCanvas=document.createElement('canvas');crossingCanvas.width=1024;crossingCanvas.height=256;const cp=crossingCanvas.getContext('2d');
+for(let i=0;i<8;i++){const x=20+i*128;cp.fillStyle='#d4cbb5';cp.fillRect(x,8,72,240);for(let k=0;k<280;k++){cp.fillStyle='rgba(38,40,39,'+range(.04,.20)+')';cp.fillRect(x+range(0,70),range(8,248),range(.8,2.8),range(.7,3.6))}}
+const crossTex=new T.CanvasTexture(crossingCanvas);crossTex.colorSpace=T.SRGBColorSpace;
+const crossMat=new T.MeshStandardMaterial({map:crossTex,transparent:true,alphaTest:.1,roughness:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+const crossing=mesh(new T.PlaneGeometry(9.75,2.04),crossMat,0,.039,crosswalkZ);crossing.rotation.x=-Math.PI/2;
 for(const side of [-1,1]){
-  const x=side*5.96;
-  box(x,.174,crosswalkZ,1.48,.018,1.88,mat(0x82725f));
-  for(let i=0;i<5;i++)box(x+(i-2)*.24,.188,crosswalkZ, .084,.011,1.58,mat(0x9b876e));
-  for(const z of [-17,9,27]){
-    box(side*4.86,.048,z,.23,.016,.69,grateSteel);
-    for(let i=0;i<6;i++)box(side*4.86,.058,z+(i-2.5)*.097,.18,.006,.023,mat(0x1e2529));
-  }
+ const x=side*5.96;
+ const padCanvas=document.createElement('canvas');padCanvas.width=padCanvas.height=128;const pc=padCanvas.getContext('2d');pc.fillStyle='#8c8475';pc.fillRect(0,0,128,128);for(let i=0;i<2500;i++){pc.fillStyle=i%2?'#ffffff12':'#00000015';pc.fillRect(rnd()*128,rnd()*128,1,1)}for(let i=0;i<7;i++)for(let k=0;k<7;k++){pc.fillStyle='#a69b83';pc.beginPath();pc.arc(10+i*18,10+k*18,3.2,0,Math.PI*2);pc.fill();pc.strokeStyle='#5d5547';pc.lineWidth=.6;pc.stroke()}
+ const padTex=new T.CanvasTexture(padCanvas);padTex.colorSpace=T.SRGBColorSpace;const pad=mesh(new T.PlaneGeometry(1.48,1.88),new T.MeshStandardMaterial({map:padTex,roughness:.97}),x,.163,crosswalkZ);pad.rotation.x=-Math.PI/2;
+ for(const z of [-17,9,27]){box(side*4.86,.048,z,.23,.016,.69,grateSteel);for(let i=0;i<6;i++)box(side*4.86,.058,z+(i-2.5)*.097,.18,.006,.023,mat(0x1e2529));}
 }
+
 function utilityPole(x,z) {
   const pole=propGroup([x,z]);
   const timber=mat(0x4e3b2d);
@@ -1239,7 +1266,14 @@ const plantGeo=new T.BufferGeometry(),pv=[];for(let i=0;i<7;i++){let a=i*2.399,d
 const groundPlants=new T.InstancedMesh(plantGeo,new T.MeshStandardMaterial({color:0x75875b,roughness:1,side:T.DoubleSide}),900);let plantCount=0;const pDummy=new T.Object3D();
 for(let i=0;i<3600&&plantCount<900;i++){let x=range(-38,38),z=range(-53,38);if(!canPlant(x,z)||!['grass','leaves'].includes(surfaceAt(x,z)))continue;pDummy.position.set(x,.012,z);pDummy.rotation.set(0,rnd()*6.28,0);pDummy.scale.setScalar(range(.65,1.45));pDummy.updateMatrix();groundPlants.setMatrixAt(plantCount++,pDummy.matrix)}groundPlants.count=plantCount;groundPlants.instanceMatrix.needsUpdate=true;scene.add(groundPlants);
 // First-aid cabinet, a visible workshop prop only, no health-system changes.
-const kit=propGroup(shopPoint(-1.75,-1.80));box(0,1.39,0,.24,.31,.14,mat(0xd7d8c8),kit);box(.125,1.39,0,.012,.16,.045,mat(0x9a3e39),kit);box(.126,1.39,0,.012,.045,.15,mat(0x9a3e39),kit);
+const kit=new T.Group();workshopModel.add(kit);kit.position.set(-2.30,1.47,-2.445);
+const kitWhite=mat(0xd2d4c7,.68),kitDark=mat(0x4c5550,.76);
+box(0,0,-.076,.36,.33,.026,kitDark,kit);
+roundedBox(0,0,0,.35,.32,.16,.017,kitWhite,kit);
+box(0,0,.086,.328,.295,.018,kitWhite,kit);
+box(0,.015,.099,.042,.136,.004,mat(0x9a3e39),kit);box(0,.015,.100,.136,.042,.004,mat(0x9a3e39),kit);
+for(const y of [-.115,.115])box(-.17,y,.077,.024,.044,.031,kitDark,kit);box(.142,0,.105,.026,.057,.024,kitDark,kit);
+
 const cardMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),foliageMaterial,foliageCards.length);const cardDummy=new T.Object3D();
 for(let i=0;i<foliageCards.length;i++){const f=foliageCards[i];cardDummy.position.set(f.x,f.y,f.z);cardDummy.rotation.set(f.rx,f.ry,f.rz);cardDummy.scale.set(f.scale,f.scale,1);cardDummy.updateMatrix();cardMesh.setMatrixAt(i,cardDummy.matrix)}
 cardMesh.instanceMatrix.needsUpdate=true;cardMesh.receiveShadow=true;scene.add(cardMesh);
