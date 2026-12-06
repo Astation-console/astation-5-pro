@@ -166,8 +166,9 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       shape(leg,denim,[[-.405,.058,.065,.008,side*.012],[-.34,.067,.077,.003,side*.008],[-.13,.078,.084,-.006,0],[.01,.083,.086,-.005,0],[.05,.001,.001,0,0]],28);
       const shin=new T.Group();leg.add(shin);shin.position.set(side*.012,-.365,.008);leg.userData.shin=shin;
       shape(shin,denim,[[-.335,.049,.063,0,side*.006],[-.285,.056,.067,0,side*.006],[-.155,.062,.073,.005,side*.003],[.015,.064,.071,0,0],[.045,.055,.062,0,0]],28);
-      oval(shin,shoe,side*.006,-.341,.027,.067,.050,.121);oval(shin,sole,side*.006,-.380,.029,.068,.018,.122);
-      for(let k=0;k<3;k++)oval(shin,mat(0xc9c0b1),side*.006,-.310,.050+k*.019,.035,.0035,.004);
+      const ankle=new T.Group();shin.add(ankle);ankle.position.set(0,-.341,0);leg.userData.ankle=ankle;
+      oval(ankle,shoe,side*.006,0,.027,.067,.050,.121);oval(ankle,sole,side*.006,-.039,.029,.068,.018,.122);
+      for(let k=0;k<3;k++)oval(ankle,mat(0xc9c0b1),side*.006,.031,.050+k*.019,.035,.0035,.004);
     }
 
     const hipWidth=key==='hopper'?.167:.143;
@@ -287,13 +288,20 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       return;
     }
     if(id.startsWith('relay')){
-      cyl(0,.34,0,.035,.68,mat(0x42494e),group);
-      box(0,.72,0,.26,.24,.21,mat(0x555d57),group);
-      return box(0,.76,.116,.099,.063,.029,emissive(0xd08a4d,1.6),group);
+      const metal=mat(0x797e77,.58),dark=mat(0x343b3c,.8),grip=mat(0x262b2c,.73);
+      box(0,.028,0,.31,.056,.29,metal,group);cyl(0,.33,0,.035,.61,metal,group);
+      box(0,.72,0,.30,.27,.21,dark,group);box(0,.72,.112,.274,.245,.023,metal,group);
+      for(const x of [-.114,.114])for(const y of [.615,.825]){const screw=cyl(x,y,.129,.010,.009,dark,group);screw.rotation.x=Math.PI/2;}
+      const pivot=new T.Group();group.add(pivot);pivot.position.set(-.062,.69,.15);const collar=cyl(0,0,0,.038,.023,dark,pivot);collar.rotation.x=Math.PI/2;
+      const lever=box(0,.039,.025,.027,.088,.035,grip,pivot);box(0,.081,.025,.052,.025,.041,grip,pivot);pivot.rotation.z=-.65;group.userData.relayLever=pivot;
+      box(.068,.765,.127,.080,.045,.02,dark,group);return box(.068,.765,.143,.055,.025,.014,emissive(0xd08a4d,1.6),group);
     }
     if(id.startsWith('marker')){
-      box(0,.14,0,.17,.21,.23,mat(0x445556),group);
-      box(0,.27,0,.085,.043,.081,emissive(0x6bbdc2,1.3),group);
+      const dark=mat(0x394849,.77),metal=mat(0x91968a,.54);
+      box(0,.035,0,.20,.07,.23,dark,group);box(0,.14,0,.15,.19,.16,metal,group);box(0,.14,.088,.13,.16,.022,dark,group);
+      for(const x of [-.05,.05])box(x,.09,.105,.018,.05,.01,metal,group);
+      cyl(0,.25,0,.050,.045,dark,group);cyl(0,.28,0,.035,.020,emissive(0x6bbdc2,1.3),group);
+      for(const x of [-.06,.06])cyl(x,.035,.11,.013,.022,metal,group);
       return;
     }
     if(id.startsWith('fuse')){
@@ -311,7 +319,15 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       return;
     }
 
-    if(id==='signalTrace'||id==='silentReceiver'){box(0,.15,0,.24,.25,.16,mat(0x454947),group);box(0,.18,.087,.15,.08,.012,emissive(0x8dbb9e,.4),group);for(let i=0;i<5;i++)box(-.07+i*.035,.105,.087,.017,.025,.012,mat(0x777d77),group);cyl(-.08,.40,-.03,.008,.28,mat(0x999e96),group);return;}
+    if(id==='signalTrace'||id==='silentReceiver'){
+      const caseMat=mat(0x414846,.83),metal=mat(0x9b9f91,.55),black=mat(0x252a29,.82);
+      box(0,.15,0,.24,.25,.16,caseMat,group);
+      box(0,.18,.087,.188,.105,.02,black,group);box(0,.18,.101,.15,.075,.009,emissive(0x8dbb9e,.4),group);
+      for(let i=0;i<7;i++)box(-.062+i*.02,.173+(i%3)*.008,.109,.011,.018+(i%3)*.011,.003,mat(0x334a36),group);
+      for(let i=0;i<5;i++)box(-.07+i*.035,.105,.087,.019,.027,.016,metal,group);
+      for(let i=0;i<4;i++)box(0,.058+i*.009,.084,.104,.003,.008,black,group);
+      cyl(-.08,.28,-.03,.017,.035,black,group);cyl(-.08,.41,-.03,.007,.25,metal,group);cyl(-.08,.545,-.03,.012,.02,black,group);
+      cyl(.072,.29,.012,.035,.034,black,group);box(.072,.31,.012,.008,.003,.03,metal,group);return;}
     if(id==='arcade'){
       cyl(0,.044,0,.09,.032,mat(0xb69b59,.56),group);
       box(0,.063,0,.017,.007,.102,mat(0x827346),group).rotation.y=.43;
@@ -325,8 +341,9 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     }
     if(id==='mixtape'){
       box(0,.084,0,.25,.047,.16,mat(0x2d303a),group);
-      box(0,.111,0,.205,.006,.094,mat(0xc78b76),group);
-      for(const x of [-.053,.053])cyl(x,.117,0,.024,.009,mat(0xd3c5a5),group);
+      box(0,.111,0,.205,.006,.094,mat(0xc78b76),group);box(0,.117,0,.133,.004,.047,mat(0x34383b,.45),group);
+      for(const x of [-.053,.053]){cyl(x,.119,0,.024,.009,mat(0xd3c5a5),group);cyl(x,.125,0,.009,.005,mat(0x3c3934),group);for(let i=0;i<6;i++){const a=i*Math.PI/3;box(x+Math.sin(a)*.016,.126,Math.cos(a)*.016,.006,.004,.006,mat(0x514e45),group);}}
+      for(const x of [-.105,.105])for(const z of [-.062,.062])cyl(x,.112,z,.007,.004,mat(0x999c93),group);
       return;
     }
     box(0,y,0,.23,.09,.16,mat(0x795b43),group);
@@ -385,7 +402,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(step>=16)relayCount=3;
     }
     lastSpeaker='';
-    for(const actor of actors.values()){const home=desiredHome(actor)||actor.entries.at(-1);actor.group.position.set(home.position[0],api.floorAt?.(...home.position)||0,home.position[1]);actor.group.visible=true;actor.destination=home.id;actor.target=null;actor.route=[];actor.wait=0;actor.blend=0;actor.phase=0;}
+    for(const actor of actors.values()){const home=desiredHome(actor)||actor.entries.at(-1);actor.group.position.set(home.position[0],api.floorAt?.(...home.position)||0,home.position[1]);actor.group.visible=true;actor.destination=home.id;actor.target=null;actor.route=[];actor.wait=0;actor.blend=0;actor.phase=0;actor.speed=0;}
     updateWorld();
   }
   function snapshot() {
@@ -413,7 +430,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       else if(optional.includes(id))entry.group.visible=!bag.has(id);
       else if(id.startsWith('relay'))entry.group.visible=step>=12;
       else entry.group.visible=goals[step][1].includes(id)&&!bag.has(id);
-      if(entry.indicator)entry.indicator.material=emissive(Number(id.at(-1))<=relayCount?0x60ce98:0xe0944b,1.6);
+      if(entry.indicator){const on=Number(id.at(-1))<=relayCount;entry.indicator.material=emissive(on?0x60ce98:0xe0944b,1.6);if(entry.group.userData.relayLever)entry.group.userData.relayLever.userData.target=on?.65:-.65;}
     }
     const count=$('bagCount');if(count)count.textContent=bag.size;else $('bagButton').textContent=tr('EKWIPUNEK','INVENTORY')+' · '+bag.size;
   }
@@ -734,6 +751,19 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       const p=[origin[0]+Math.sin(angle+offset)*dist,origin[1]+Math.cos(angle+offset)*dist];if(walkableNPC(...p)){const route=routeTo(origin,p);if(route.length)return route}
     }return [];
   }
+  // Distance-driven stance/swing cycle, with two-bone knee and independent ankle.
+  function gaitPose(phase,blend,stride){
+    const t=((phase%1)+1)%1,stance=.61,u=t<stance?t/stance:(t-stance)/(1-stance);
+    const smooth=u*u*(3-2*u),z=(t<stance?stride*(.5-u):stride*(-.5+smooth))*blend;
+    const lift=t<stance?0:.095*Math.sin(Math.PI*u)*blend;
+    const down=.702-.055*blend+ .009*Math.cos(phase*Math.PI*4)*blend-lift;
+    const a=.365,b=.341,d=Math.min(a+b-.0003,Math.max(.15,Math.hypot(down,z)));
+    const clamp=v=>Math.max(-1,Math.min(1,v));
+    const thigh=Math.atan2(-z,down)-Math.acos(clamp((a*a+d*d-b*b)/(2*a*d)));
+    const knee=Math.PI-Math.acos(clamp((a*a+b*b-d*d)/(2*a*b)));
+    const toe=t<.12?-.10*(1-t/.12):t>.52&&t<stance?.12*(t-.52)/(stance-.52):t>=stance?.10*Math.sin(Math.PI*u):0;
+    return {thigh,knee,ankle:-thigh-knee+toe*blend};
+  }
   function animate(time){
     const dt=lastAnimTime===null?0:Math.min(.06,Math.max(0,time-lastAnimTime));lastAnimTime=time;
     if(api.isPlaying&&!api.isPlaying())return;
@@ -741,6 +771,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       pendingConversation.wait-=dt;
       if(pendingConversation.wait<=0){const previous=pendingConversation.step;pendingConversation=null;if(step===previous){advance();if(step===goals.length-1){api.fx('finale');api.toast(tr('Sprawa 071 · podsumowanie w ekwipunku','Case 071 · summary in your inventory'))}}}
     }
+    for(const id of ['relay1','relay2','relay3']){const lever=entries[id]?.group.userData.relayLever;if(lever)lever.rotation.z+=((lever.userData.target??-.65)-lever.rotation.z)*Math.min(1,dt*12);}
     for(const actor of actors.values()){
       const {group,model,person}=actor;
       const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z,d=Math.hypot(dx,dz);
@@ -748,28 +779,28 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       let moving=false;
       if(!talking){actor.wait-=dt;if(actor.wait<=0){
         if(actor.route===null){const origin=[group.position.x,group.position.z];actor.route=actor.target?routeTo(origin,actor.target):restRoute(actor,origin);if(actor.target&&!actor.route.length)actor.route=routeTo(origin,actor.target,.42);}
-        const p=actor.route[0];if(p){const vx=p[0]-group.position.x,vz=p[1]-group.position.z,dist=Math.hypot(vx,vz),move=Math.min(dist,dt*1.28);
-          if(dist>.008){const a=Math.atan2(vx,vz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*9);const nx=group.position.x+vx/dist*move,nz=group.position.z+vz/dist*move;if(walkableNPC(nx,nz)){group.position.x=nx;group.position.z=nz;actor.phase+=move*5.8;moving=true}else{actor.route=null;actor.wait=.35;}}
+        const p=actor.route[0];if(p){const vx=p[0]-group.position.x,vz=p[1]-group.position.z,dist=Math.hypot(vx,vz),heading=Math.atan2(vx,vz),angle=Math.atan2(Math.sin(heading-group.rotation.y),Math.cos(heading-group.rotation.y));const final=actor.route.length===1,goalSpeed=Math.min(1.34,final?Math.sqrt(Math.max(.02,dist)*3.2):1.34)*(.34+.66*Math.max(0,Math.cos(angle)));actor.speed=(actor.speed||0)+(goalSpeed-(actor.speed||0))*Math.min(1,dt*5);const move=Math.min(dist,dt*actor.speed);
+          if(dist>.008){const a=Math.atan2(vx,vz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*9);const nx=group.position.x+vx/dist*move,nz=group.position.z+vz/dist*move;if(walkableNPC(nx,nz)){group.position.x=nx;group.position.z=nz;actor.phase+=move/(.97*(profiles[person][4]||1));moving=true}else{actor.route=null;actor.wait=.35;}}
           if(actor.route&&dist<=move+.008)actor.route.shift();
           group.position.y+=( (api.floorAt?.(group.position.x,group.position.z)||0)-group.position.y)*Math.min(1,dt*12);
         }
       }}
-      if(!moving&&d<8){const a=Math.atan2(dx,dz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*4)}
+      if(!moving){actor.speed=(actor.speed||0)*Math.exp(-dt*7);}if(!moving&&d<8){const a=Math.atan2(dx,dz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*4)}
       actor.blend+=((moving?1:0)-actor.blend)*Math.min(1,dt*9);
-      const b=actor.blend,p=actor.phase,f=time*2.8+group.position.x;
-      model.body.position.y=.008*Math.sin(f)*(1-b)+.016*(1-Math.cos(p*2))*b;
-      model.body.rotation.z=.025*Math.sin(p)*b+.008*Math.sin(f*.56)*(1-b);
+      const b=actor.blend,p=actor.phase*Math.PI*2,f=time*2.8+group.position.x;
+      model.body.position.y=.006*Math.sin(f)*(1-b)+(.009*(1-Math.cos(p*2))-.013)*b;
+      model.body.rotation.z=.018*Math.sin(p)*b+.005*Math.sin(f*.56)*(1-b);model.body.rotation.y=.042*Math.sin(p)*b;
       model.head.rotation.x=talking?.025+.045*Math.sin(f*1.6):-.02*b+.016*Math.sin(f*.52);
       model.head.rotation.y=.025*Math.sin(f*.6)*(1-b);
       model.mouth.scale.y=.0025*(talking?1.1+1.5*Math.abs(Math.sin(time*16)):1);
       for(const lid of model.eyelids)lid.visible=((time+group.position.x*.37)%4.8+4.8)%4.8<.12;
-      for(const [i,leg] of model.legs.entries()){const q=p+i*Math.PI;leg.rotation.x=.46*Math.sin(q)*b;leg.userData.shin.rotation.x=.70*Math.max(0,Math.sin(q+.8))*b;leg.position.y=.78;}
+      for(const [i,leg] of model.legs.entries()){const q=actor.phase+i*.5,pose=gaitPose(q,b,.47);const settle=Math.min(1,dt*15);leg.rotation.x+=(pose.thigh-leg.rotation.x)*settle;leg.userData.shin.rotation.x+=(pose.knee-leg.userData.shin.rotation.x)*settle;leg.userData.ankle.rotation.x+=(pose.ankle-leg.userData.ankle.rotation.x)*settle;leg.position.y=.78;}
       for(const [i,arm] of model.arms.entries()){
         const q=p+i*Math.PI,gesture=Math.sin(f*1.05+i);
-        const desired=-.38*Math.sin(q)*b+(talking?-.18-.14*gesture:.018*Math.sin(f+i))*(1-b);
+        const desired=.28*Math.cos(q)*b+(talking?-.18-.14*gesture:.018*Math.sin(f+i))*(1-b);
         arm.rotation.x+=(desired-arm.rotation.x)*Math.min(1,dt*9);
         arm.rotation.z+=((i===0?-1:1)*(talking?.22+.05*Math.sin(f):.13)-arm.rotation.z)*Math.min(1,dt*8);
-        const elbow=-.14*b-.15*Math.max(0,Math.sin(q))*b+(talking?-.36-.16*Math.sin(f+i):-.045)*(1-b);
+        const elbow=-.18*b-.19*Math.max(0,Math.cos(q))*b+(talking?-.36-.16*Math.sin(f+i):-.045)*(1-b);
         arm.userData.elbow.rotation.x+=(elbow-arm.userData.elbow.rotation.x)*Math.min(1,dt*9);
       }
     }
