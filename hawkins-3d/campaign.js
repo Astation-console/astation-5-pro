@@ -269,6 +269,16 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
 
   function pickupModel(id,group) {
     const object=items[id];
+    if(id==='stoppedClock'){
+      const steel=mat(0x555d5b,.7),face=mat(0xc9c4ad,.86),ink=mat(0x252c2c);
+      cyl(0,.69,0,.045,1.38,steel,group);box(0,.035,0,.32,.07,.30,steel,group);
+      const rim=cyl(0,1.43,0,.28,.085,steel,group);rim.rotation.x=Math.PI/2;
+      const dial=cyl(0,1.43,.049,.245,.016,face,group);dial.rotation.x=Math.PI/2;
+      for(let i=0;i<12;i++){const a=i*Math.PI/6;const tick=box(Math.sin(a)*.205,1.43+Math.cos(a)*.205,.061,.012,.034,.008,ink,group);tick.rotation.z=-a;}
+      for(const [a,l,w] of [[(10+41/60)*Math.PI/6,.115,.019],[41*Math.PI/30,.18,.012]]){const hand=box(Math.sin(a)*l/2,1.43+Math.cos(a)*l/2,.073,w,l,.012,ink,group);hand.rotation.z=-a;}
+      return;
+    }
+    if(id==='relayLog'){const wood=mat(0x62584a),metal=mat(0x535956);box(0,.71,0,.65,.08,.43,wood,group);for(const x of [-.26,.26])for(const z of [-.16,.16])box(x,.35,z,.05,.70,.05,metal,group);}
     const isNote=object?.note||id==='photo';
     const y=id==='willNote'?.77:id==='finalLetter'?.998:id==='relayLog'?.76:.12;
     if(isNote){
@@ -372,7 +382,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(step>=16)relayCount=3;
     }
     lastSpeaker='';
-    for(const actor of actors.values()){const home=desiredHome(actor)||actor.entries.at(-1);actor.group.position.set(home.position[0],api.floorAt?.(...home.position)||0,home.position[1]);actor.group.visible=true;actor.destination=home.id;actor.route=[];actor.wait=0;actor.blend=0;actor.phase=0;}
+    for(const actor of actors.values()){const home=desiredHome(actor)||actor.entries.at(-1);actor.group.position.set(home.position[0],api.floorAt?.(...home.position)||0,home.position[1]);actor.group.visible=true;actor.destination=home.id;actor.target=null;actor.route=[];actor.wait=0;actor.blend=0;actor.phase=0;}
     updateWorld();
   }
   function snapshot() {
