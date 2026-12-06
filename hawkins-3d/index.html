@@ -339,7 +339,7 @@ for(let i=0;i<5;i++)box(-.35+i*.10,1.202,.184,.070,.042,.064,i===0?mat(0xa2433b)
 box(.26,1.013,.312,.13,.048,.025,emissive(0xe65646,1.28),field);
 equipmentCable(field,[[.46,1.03,-.21],[.61,.92,-.26],[.73,.36,-.33],[.75,.11,-.60],[.88,.08,-.92]]);
 solid(field,0,0,1.33,.91);
-localLamp(field,.28,1.10,.46,0xe68867,8,3.7);
+localLamp(field,.28,1.10,.46,0xe68867,3,3.7);
 
 const relay=propGroup(locations.relay);
 box(0,.104,-.30,1.85,.19,1.84,concrete,relay);
@@ -361,7 +361,7 @@ for(let i=0;i<5;i++){
 }
 equipmentCable(relay,[[.25,1.55,.12],[.41,1.81,-.15],[.29,2.58,-.26],[.05,3.38,-.27],[0,3.91,-.27]],.023);
 solid(relay,0,-.32,1.50,1.26);
-localLamp(relay,0,1.28,.45,0xe6a45f,9,4.5);
+localLamp(relay,0,1.28,.45,0xe6a45f,4,4.5);
 
 const forestRoutes=[
   [[-5,-17],[-10,-21],[-15,-24],locations.shed],
@@ -632,11 +632,11 @@ function distance(){let t=tasks[stage];return Math.hypot(camera.position.x-t.p[0
 let cinematic=null;
 const sceneShots=[
 {p:locations.workshop,offset:[1.75,1.71,3.9],focus:[-.10,1.32,.06],title:['Nieznany sygnał','Unknown signal']},
-{p:locations.power,offset:[2.15,1.77,3.64],focus:[0,1.31,-.42],title:['Awaria','The blackout']},
+{p:locations.power,offset:[1.32,1.75,2.53],focus:[0,1.31,-.42],title:['Awaria','The blackout']},
 {p:locations.shed,offset:[2.48,1.73,3.55],focus:[-.55,1.05,.08],title:['Wiadomość','The message']},
 {p:locations.anomaly,offset:[2.55,2.21,5.35],focus:[0,1.76,-1.14],title:['Po drugiej stronie','The other side']},
 {p:locations.recorder,offset:[1.45,1.67,2.49],focus:[0,1.10,0],title:['Zapis 23:17','Recording 23:17']},
-{p:locations.relay,offset:[2.78,2.17,3.45],focus:[0,1.89,-.24],title:['Dowód','The evidence']},
+{p:locations.relay,offset:[2.82,2.63,4.76],focus:[0,2.19,-.24],title:['Dowód','The evidence']},
 {p:locations.workshop,offset:[1.9,1.68,3.92],focus:[0,1.30,0],title:['Odpowiedź','The response']}
 ];
 function playScene(index){if(state!=='play')return;let intro=index<0,shot=intro?{p:locations.workshop,offset:[2.12,2.18,5.1],focus:[0,1.42,0],title:['Hawkins • lato 1985','Hawkins • summer 1985']}:sceneShots[index];let player=camera.position.clone();cinematic={index,shot,player,yaw,pitch,t:0,lines:sceneLines(index),lineIndex:0,lineElapsed:0,lineDuration:7,waitAudio:false};state='cinema';resetJoy();vel.set(0,0,0);if(document.pointerLockElement)document.exitPointerLock();$('hud').classList.add('hide');$('controls').classList.add('hide');$('chapter').style.opacity=0;torch.visible=false;flashlight.visible=false;let box=$('cinema');box.classList.remove('hide');box.classList.add('on');$('sceneTitle').textContent=shot.title[lang==='pl'?0:1].toUpperCase();playVoiceLine(cinematic);}
