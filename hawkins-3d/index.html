@@ -443,19 +443,20 @@ function gardenMaterial(kind){
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
  return planterMats[kind]=new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:kind==='soil'?.022:.008,roughness:.91,side:T.DoubleSide});
 }
+const gardenLeafGeo=new T.SphereGeometry(1,8,5),gardenStemGeo=new T.CylinderGeometry(1,1,1,5);
 function gardenPlant(parent,x,y,z,size,variant){
  const g=new T.Group();parent.add(g);g.position.set(x,y,z);g.scale.setScalar(size);
  const stem=mat(0x54683c,.94),leafMat=mat(variant%2?0x728c50:0x567947,.87),leafLight=mat(0x8c9d60,.89);
  const stemCount=5;
  for(let i=0;i<stemCount;i++){
   const a=i*2.399+variant*.64,dx=Math.cos(a),dz=Math.sin(a),h=.20+(i%3)*.07,spread=.08+(i%2)*.035;
-  beamBetween([0,0,0],[dx*spread,h,dz*spread],.008,stem,g);
+  beamBetween([0,0,0],[dx*spread,h,dz*spread],.008,stem,g,gardenStemGeo);
   for(let n=1;n<=3;n++){const t=n/4,px=dx*spread*t,py=h*t,pz=dz*spread*t;
-   for(const side of [-1,1]){const angle=a+side*1.05,ex=Math.cos(angle),ez=Math.sin(angle);const leaf=mesh(geos.sphere,n%2?leafMat:leafLight,px+ex*.06,py+.025,pz+ez*.06,.036,.012,.082,g);leaf.rotation.y=Math.atan2(ex,ez);leaf.rotation.x=-.30;beamBetween([px,py,pz],[px+ex*.05,py+.018,pz+ez*.05],.003,stem,g)}
+   for(const side of [-1,1]){const angle=a+side*1.05,ex=Math.cos(angle),ez=Math.sin(angle);const leaf=mesh(gardenLeafGeo,n%2?leafMat:leafLight,px+ex*.06,py+.025,pz+ez*.06,.036,.012,.082,g);leaf.rotation.y=Math.atan2(ex,ez);leaf.rotation.x=-.30;beamBetween([px,py,pz],[px+ex*.05,py+.018,pz+ez*.05],.003,stem,g,gardenStemGeo)}
   }
   if(variant%3!==2&&i%2===0){const color=variant%3===0?0xc1aa76:0xa36f74,petal=mat(color,.91),center=mat(0xbda05c,.92);
-   for(let j=0;j<5;j++){const q=j*Math.PI*2/5;const m=mesh(geos.sphere,petal,dx*spread+Math.cos(q)*.030,h+.009,dz*spread+Math.sin(q)*.030,.028,.009,.017,g);m.rotation.y=-q;}
-   mesh(geos.sphere,center,dx*spread,h+.016,dz*spread,.016,.009,.016,g);
+   for(let j=0;j<5;j++){const q=j*Math.PI*2/5;const m=mesh(gardenLeafGeo,petal,dx*spread+Math.cos(q)*.030,h+.009,dz*spread+Math.sin(q)*.030,.028,.009,.017,g);m.rotation.y=-q;}
+   mesh(gardenLeafGeo,center,dx*spread,h+.016,dz*spread,.016,.009,.016,g);
   }
  }
 }
