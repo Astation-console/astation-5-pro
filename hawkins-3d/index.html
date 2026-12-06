@@ -225,7 +225,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 @media(prefers-reduced-motion:reduce){#loadingEmblem .orbit,#loadingEmblem .orbit2,#loadingEmblem svg,#loadingLogo{animation:none}#gameLoading,#loadingInner,#loadingFill{transition-duration:.12s}}
 </style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.4 / NATURE OVERHAUL</div></div></div></div>
+<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.5 / GARDEN POLISH</div></div></div></div>
 <div id="gameLoading" role="dialog" aria-modal="true" aria-label="Ładowanie gry" aria-hidden="true"><div id="loadingInner"><div id="loadingBrand">NOUBEK STUDIO</div><div id="loadingEmblem" aria-hidden="true"><i class="orbit"></i><i class="orbit2"></i><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 3 37 20 20 37 3 20Z"/><path d="M20 12v16M12 20h16"/><circle cx="20" cy="20" r="4"/></svg></div><div id="loadingLogo">HAWKINS<b>3D</b><small>THE LOST FREQUENCY</small></div><div id="loadingRail" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadingFill"></i></div><div id="loadingStatus" role="status" aria-live="polite"></div><button id="loadingReturn" class="hide" type="button">WRÓĆ DO MENU</button></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><div class="missionTop"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h10l3 3h13v15H3zM3 9V5h10l3 4h11v3"/><path d="M9 19h13m-13 4h8"/></svg><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><span id="missionIndex">01</span></div><b id="objective"></b><span id="lead"></span><div class="missionBottom"><span id="distance"></span><span id="evidenceCount"></span></div><div class="missionRail"><i id="missionFill"></i></div></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button" aria-label="Ekwipunek"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 8V5h10v3M7 10h18l3 5v13H4V15zM4 17h24M11 19v4m10-4v4"/><path d="M8 11v5m16-5v5"/></svg><span id="bagCount">0</span></button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"><span id="headingLabel">N</span><i id="directionNeedle"></i><span id="directionRange"></span></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z"/><circle cx="14" cy="14" r="3"/><path d="M14 5v4m0 10v4M5 14h4m10 0h4"/></svg></i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM13 11l-5 6-5 1m10-7 6 3 5-2m-10 0-2 9-7 7m7-7 9 2 3 5"/></svg></strong><span>RUN</span></button><button class="round" id="flash"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4h10l4 7-5 5v12h-8V16l-5-5zM7 11h18M12 19h8m-8 4h8"/><path d="M3 5l2 2m24-2-2 2M16 0v2"/></svg></strong><span>LIGHT</span></button><button class="round" id="interact"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19V9a2 2 0 0 1 4 0v6-9a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v6l1-2a2 2 0 0 1 4 1v6c0 5-4 8-8 8h-3c-3 0-5-2-7-5l-4-7a2 2 0 0 1 3-2z"/></svg></strong><span>USE</span></button></div></div>
@@ -424,6 +424,53 @@ function shrub(x,y,z,sx,sy,sz,color,parent=scene){
 function beamBetween(a,b,r,material,parent=scene,geom=geos.cyl){let start=new T.Vector3(...a),end=new T.Vector3(...b),dir=end.clone().sub(start);let o=mesh(geom,material,...start.clone().add(end).multiplyScalar(.5).toArray(),r,dir.length(),r,parent);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());return o}
 function roundedBox(x,y,z,w,h,d,r,m,p=scene){let sh=new T.Shape(),a=w/2,b=h/2;sh.moveTo(-a+r,-b);sh.lineTo(a-r,-b);sh.quadraticCurveTo(a,-b,a,-b+r);sh.lineTo(a,b-r);sh.quadraticCurveTo(a,b,a-r,b);sh.lineTo(-a+r,b);sh.quadraticCurveTo(-a,b,-a,b-r);sh.lineTo(-a,-b+r);sh.quadraticCurveTo(-a,-b,-a+r,-b);let geo=new T.ExtrudeGeometry(sh,{depth:Math.max(.01,d-2*r),bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:r*.45,bevelThickness:r*.45,curveSegments:4});geo.translate(0,0,-(d-2*r)/2);return mesh(geo,m,x,y,z,1,1,1,p)}
 // Closed gables, correctly oriented roof surfaces, continuous ridge and architectural detail.
+// Open, tapered planters with a continuous rim and visible recessed potting soil.
+function planterShell(w,d,h){
+ const p=[],uv=[],indices=[];
+ const rings=[[.78,.74,0],[.82,.78,.035],[.96,.96,h-.045],[1,1,h-.035],[1,1,h],[.86,.80,h],[.83,.77,h-.065],[.74,.65,.045]];
+ for(const [sx,sz,y] of rings){for(const [x,z] of [[-1,-1],[-1,1],[1,1],[1,-1]]){p.push(x*w*sx/2,y,z*d*sz/2);uv.push((x+1)*.5,y/h+(z+1)*.15)}}
+ for(let k=0;k<rings.length-1;k++)for(let i=0;i<4;i++){const a=k*4+i,b=k*4+(i+1)%4;indices.push(a,b,a+4,b,b+4,a+4)}
+ indices.push(28,30,29,28,31,30);
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();return geo;
+}
+const planterMats={};
+function gardenMaterial(kind){
+ if(planterMats[kind])return planterMats[kind];
+ const cv=document.createElement('canvas');cv.width=256;cv.height=128;const ctx=cv.getContext('2d');let seed=5721;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ ctx.fillStyle=kind==='soil'?'#42372b':kind==='cedar'?'#87745c':'#a66b50';ctx.fillRect(0,0,256,128);
+ for(let i=0;i<3400;i++){const x=random()*256,y=random()*128;ctx.fillStyle=i%2?'#ffffff13':'#1c130f25';ctx.fillRect(x,y,kind==='cedar'?3+random()*15:1+random()*3,1+random()*2)}
+ if(kind==='cedar')for(let y of [15,43,71,99]){ctx.fillStyle='#372c254d';ctx.fillRect(0,y,256,2);ctx.fillStyle='#c1ac842b';ctx.fillRect(0,y+2,256,1)}
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+ return planterMats[kind]=new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:kind==='soil'?.022:.008,roughness:.91,side:T.DoubleSide});
+}
+function gardenPlant(parent,x,y,z,size,variant){
+ const g=new T.Group();parent.add(g);g.position.set(x,y,z);g.scale.setScalar(size);
+ const stem=mat(0x54683c,.94),leafMat=mat(variant%2?0x728c50:0x567947,.87),leafLight=mat(0x8c9d60,.89);
+ const stemCount=5;
+ for(let i=0;i<stemCount;i++){
+  const a=i*2.399+variant*.64,dx=Math.cos(a),dz=Math.sin(a),h=.20+(i%3)*.07,spread=.08+(i%2)*.035;
+  beamBetween([0,0,0],[dx*spread,h,dz*spread],.008,stem,g);
+  for(let n=1;n<=3;n++){const t=n/4,px=dx*spread*t,py=h*t,pz=dz*spread*t;
+   for(const side of [-1,1]){const angle=a+side*1.05,ex=Math.cos(angle),ez=Math.sin(angle);const leaf=mesh(geos.sphere,n%2?leafMat:leafLight,px+ex*.06,py+.025,pz+ez*.06,.036,.012,.082,g);leaf.rotation.y=Math.atan2(ex,ez);leaf.rotation.x=-.30;beamBetween([px,py,pz],[px+ex*.05,py+.018,pz+ez*.05],.003,stem,g)}
+  }
+  if(variant%3!==2&&i%2===0){const color=variant%3===0?0xc1aa76:0xa36f74,petal=mat(color,.91),center=mat(0xbda05c,.92);
+   for(let j=0;j<5;j++){const q=j*Math.PI*2/5;const m=mesh(geos.sphere,petal,dx*spread+Math.cos(q)*.030,h+.009,dz*spread+Math.sin(q)*.030,.028,.009,.017,g);m.rotation.y=-q;}
+   mesh(geos.sphere,center,dx*spread,h+.016,dz*spread,.016,.009,.016,g);
+  }
+ }
+}
+function gardenPlanter(parent,x,bottom,z,w,d,h,kind,variant,mounted=false){
+ const g=new T.Group();parent.add(g);g.position.set(x,bottom,z);
+ mesh(planterShell(w,d,h),gardenMaterial(kind),0,0,0,1,1,1,g);
+ box(0,h-.065,0,w*.81,.030,d*.72,gardenMaterial('soil'),g);
+ const rim=mat(kind==='cedar'?0x9d8b70:0xb88465,.86);
+ for(const side of [-1,1]){box(0,h-.013,side*d*.465,w,.026,d*.07,rim,g);box(side*w*.465,h-.013,0,w*.07,.026,d*.86,rim,g);}
+ if(mounted){for(const side of [-1,1]){const xx=side*w*.32,bracket=mat(0x4c4941,.79);box(xx,-.09,-d*.35,.045,.18,.05,bracket,g);box(xx,-.023,0,.045,.045,d*.68,bracket,g);beamBetween([xx,-.17,-d*.35],[xx,-.026,d*.26],.016,bracket,g);}}
+ else{for(const side of [-1,1])box(side*w*.25,-.013,0,w*.18,.026,d*.65,mat(0x62584d),g);}
+ const count=Math.max(3,Math.floor(w/.28));
+ for(let i=0;i<count;i++){const px=(i-(count-1)/2)*w*.73/count,pz=Math.sin(i*2.399+variant)*d*.12;gardenPlant(g,px,h-.049,pz,Math.min(1.05,d/.42)*(.85+.15*Math.sin(i*2.1+variant)),variant+i);}
+ return g;
+}
 const windowMats={};
 function residentialGlass(lit,variant=0){
   const key=lit+':'+variant;if(windowMats[key])return windowMats[key];
@@ -509,17 +556,17 @@ if(x===-13||x===23){
   for(const side of [-1,1]){const r=box(side*.48,.86,0,1.05,.12,1.45,sharedRoofMat,dormer);r.rotation.z=-side*.43}
   box(0,1.08,0,.12,.12,1.5,roof,dormer);
 }
-if(x===-15||x===14){box(2.34,.76,3.32,1.83,.22,.52,redBrick,g);for(let i=0;i<4;i++){shrub(1.7+i*.42,.97,3.35,.27,.25,.23,i%2?0x76935a:0x59744b,g)}}
+// One window box per window: remove the previous overlapping second planter.
 
 
-for(let wx of [-2.4,2.4]){box(wx,.72,3.23,1.58,.27,.39,mat(0x615044),g);for(let i=0;i<4;i++)shrub(wx-.54+i*.36,.93,3.3,.28,.21,.23,i%2?0x739050:0x526d42,g)}
+for(const wx of [-2.4,2.4])gardenPlanter(g,wx,.61,3.27,1.53,.39,.27,brickHouse?'terra':'cedar',Math.abs(Math.round(x))+Math.round(wx+3),true);
 for(const s of [-1,1]){
   box(s*3.58,.22,3.22,.72,.10,.39,stone,g);
   box(s*2.71,2.08,3.24,.65,.065,.09,fascia,g);
 }
 box(.215,1.22,3.29,.115,.025,.048,mat(0xb59e72,.53),g);
-box(0,.650,3.445,.75,.012,.33,mat(0x4c4940),g);for(let side of [-1,1]){box(side*2.7,.12,4.45,1.7,.20,.8,mat(0x62584d),g);shrub(side*2.7,.47,4.45,.8,.52,.45,0x597749,g)}localBlock(x,z,rot,0,0,8.18,6.18);
-for(const side of [-1,1]){localBlock(x,z,rot,side*1.24,3.83,.14,1.30);localBlock(x,z,rot,side*2.7,4.45,1.7,.8);localBlock(x,z,rot,side*2.4,3.23,1.58,.40)}
+box(0,.650,3.445,.75,.012,.33,mat(0x4c4940),g);for(const side of [-1,1])gardenPlanter(g,side*2.7,.026,4.45,1.65,.76,.32,brickHouse?'terra':'cedar',Math.abs(Math.round(z))+side+2);localBlock(x,z,rot,0,0,8.18,6.18);
+for(const side of [-1,1]){localBlock(x,z,rot,side*1.24,3.83,.14,1.30);localBlock(x,z,rot,side*2.7,4.45,1.7,.8);localBlock(x,z,rot,side*2.4,3.27,1.58,.40)}
 houseSurface(x,z,rot,0,4.64,1.93,.27,.15);houseSurface(x,z,rot,0,4.43,1.93,.27,.29);houseSurface(x,z,rot,0,4.23,1.93,.27,.43);houseSurface(x,z,rot,0,3.84,2.92,1.54,.645,'concrete');
 houseSurface(x,z,rot,0,5.31,1.68,1.37,.026);
 const c=Math.cos(rot),sn=Math.sin(rot),end=[x+5.9*sn,z+5.9*c];const street=Math.abs(sn)>.5?[Math.sign(x)*6.79,end[1]]:[end[0],z<-21.5?-21.54:-14.46];if(Math.hypot(end[0]-street[0],end[1]-street[1])>.10)groundRoute([end,street],1.68,pavement,.028);
