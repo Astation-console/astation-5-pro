@@ -360,12 +360,13 @@ function resize(){
   if(width!==viewWidth||height!==viewHeight||ratio!==viewRatio){
     camera.aspect=width/height;
     if(state!=='play')camera.fov=baseFov();
+    camera.far=touch&&quality==='AUTO'&&renderScale<.81?94:135;
     camera.updateProjectionMatrix();
     if(ratio!==viewRatio)renderer.setPixelRatio(ratio);
     renderer.setSize(width,height);
     viewWidth=width;viewHeight=height;viewRatio=ratio;
   }
-  const shadows=quality!=='LOW';
+  const shadows=useShadows();
   const shadowSize=quality==='HIGH'?2048:touch?768:1024;
   if(renderer.shadowMap.enabled!==shadows||(typeof shadowReady!=='undefined'&&shadowReady&&moonlight.shadow.mapSize.x!==shadowSize)){
     renderer.shadowMap.enabled=shadows;
@@ -382,10 +383,11 @@ window.visualViewport?.addEventListener('resize',queueResize);
 if(window.ResizeObserver)new ResizeObserver(queueResize).observe($('world'));
 resize();
 scene.add(new T.HemisphereLight(0xa7b9d1,0x625747,.76));const moonlight=new T.DirectionalLight(0xb9c9e6,2.55);moonlight.position.set(-25,40,-30);scene.add(moonlight,moonlight.target);var shadowReady=true;
-function configureShadows(){moonlight.castShadow=quality!=='LOW';let size=quality==='HIGH'?2048:touch?768:1024;moonlight.shadow.mapSize.set(size,size);if(moonlight.shadow.map){moonlight.shadow.map.dispose();moonlight.shadow.map=null}Object.assign(moonlight.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:105});moonlight.shadow.camera.updateProjectionMatrix();moonlight.shadow.normalBias=.035;moonlight.shadow.bias=-.00015;moonlight.shadow.radius=2;moonlight.shadow.autoUpdate=false;moonlight.shadow.needsUpdate=true}
+function useShadows(){return quality!=='LOW'&&!(touch&&quality==='AUTO'&&renderScale<.81);}
+function configureShadows(){moonlight.castShadow=useShadows();let size=quality==='HIGH'?2048:touch?768:1024;moonlight.shadow.mapSize.set(size,size);if(moonlight.shadow.map){moonlight.shadow.map.dispose();moonlight.shadow.map=null}Object.assign(moonlight.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:105});moonlight.shadow.camera.updateProjectionMatrix();moonlight.shadow.normalBias=.035;moonlight.shadow.bias=-.00015;moonlight.shadow.radius=2;moonlight.shadow.autoUpdate=false;moonlight.shadow.needsUpdate=true}
 configureShadows();let shadowX=999,shadowZ=999;
 const rimLight=new T.DirectionalLight(0x7d93ad,.49);rimLight.position.set(26,12,16);scene.add(rimLight);
-function updateShadows(){if(quality==='LOW')return;const cell=touch&&quality==='AUTO'?10:6;let x=Math.round(camera.position.x/cell)*cell,z=Math.round(camera.position.z/cell)*cell;if(x===shadowX&&z===shadowZ)return;shadowX=x;shadowZ=z;moonlight.target.position.set(x,0,z);moonlight.position.set(x-25,40,z-30);moonlight.shadow.needsUpdate=true}
+function updateShadows(){if(!moonlight.castShadow)return;const cell=touch&&quality==='AUTO'?10:6;let x=Math.round(camera.position.x/cell)*cell,z=Math.round(camera.position.z/cell)*cell;if(x===shadowX&&z===shadowZ)return;shadowX=x;shadowZ=z;moonlight.target.position.set(x,0,z);moonlight.position.set(x-25,40,z-30);moonlight.shadow.needsUpdate=true}
 const mats={};function mat(c,r=.88){let k=c+':'+r;return mats[k]||(mats[k]=new T.MeshStandardMaterial({color:c,roughness:r}))}function emissive(c,p=1){return new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:p})}
 const geos={box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(1,1,1,16),cone:new T.ConeGeometry(1,1,14),sphere:new T.SphereGeometry(1,16,12)};
 function mesh(g,m,x,y,z,sx=1,sy=1,sz=1, parent=scene){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.receiveShadow=!!m.isMeshStandardMaterial;let dims=[sx,sy,sz].sort((a,b)=>b-a);o.castShadow=!!m.isMeshStandardMaterial&&dims[1]>.22&&dims[0]<35;parent.add(o);return o}const box=(x,y,z,sx,sy,sz,m,p=scene)=>mesh(geos.box,m,x,y,z,sx,sy,sz,p);const cyl=(x,y,z,r,h,m,p=scene)=>mesh(geos.cyl,m,x,y,z,r,h,r,p);
@@ -2139,9 +2141,9 @@ function lawnTile(cx,cz){
  if(lawnCache.size>=85)lawnCache.delete(lawnCache.keys().next().value);lawnCache.set(key,points);return points;
 }
 function refreshLawn(force=false){
- const cx=Math.floor(camera.position.x/6),cz=Math.floor(camera.position.z/6),key=cx+','+cz+'/'+quality;
+ const cx=Math.floor(camera.position.x/6),cz=Math.floor(camera.position.z/6),key=cx+','+cz+'/'+quality+'/'+useShadows();
  if(!force&&key===lawnKey)return;lawnKey=key;
- const tiles=[],reach=quality==='HIGH'||(!touch&&quality==='AUTO')?2:1,limit=quality==='LOW'?490:quality==='HIGH'?3000:touch?1050:2200;
+ const tiles=[],reach=quality==='HIGH'||(!touch&&quality==='AUTO')?2:1,limit=quality==='LOW'?490:quality==='HIGH'?3000:touch?(useShadows()?1050:580):2200;
  for(let dz=-reach;dz<=reach;dz++)for(let dx=-reach;dx<=reach;dx++)tiles.push([dx,dz]);
  tiles.sort((a,b)=>a[0]*a[0]+a[1]*a[1]-b[0]*b[0]-b[1]*b[1]);
  let count=0;
@@ -2240,9 +2242,9 @@ function storyBeat(id){
 let last=performance.now(),time=0,footDistance=0,saveTime=0,mapRefresh=0,lightRefresh=0;const vec=new T.Vector3();showMenu();sync();refreshLawn(true);function frame(now){requestAnimationFrame(frame);let dt=Math.max(0,Math.min(.05,(now-last)/1000));const cost=now-last;last=now;
 if(touch&&quality==='AUTO'&&state==='play'&&cost>0){
   frameCost+=(Math.min(cost,65)-frameCost)*.045;
-  if(++qualitySamples>=60){
+  if(++qualitySamples>=45){
     qualitySamples=0;
-    const adjusted=frameCost>24?Math.max(.62,renderScale-.12):frameCost<18?Math.min(1,renderScale+.06):renderScale;
+    const adjusted=frameCost>24?Math.max(.58,renderScale-.12):frameCost<18?Math.min(1,renderScale+.06):renderScale;
     if(adjusted!==renderScale){renderScale=adjusted;queueResize();}
   }
 }
