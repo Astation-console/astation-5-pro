@@ -159,6 +159,21 @@ window.createHawkinsSound = function createHawkinsSound() {
       oscillator('triangle',key==='switch'?270:390,t,.055,.068,{end:180});
     }
   }
+  let motor=null, motorGain=null, lastMotor=0;
+  function engine(speed){
+    if(!ctx||ctx.state!=='running')return;
+    if(!motor){
+      if(speed<=0)return;
+      motor=ctx.createOscillator();motor.type='triangle';motorGain=ctx.createGain();
+      motorGain.gain.value=0;motor.connect(motorGain);motorGain.connect(fxBus);motor.start();
+    }
+    const now=ctx.currentTime;
+    if(now-lastMotor<.075&&speed>0)return;
+    const value=speed<=0?0:Math.min(.075,.023+speed*.003);
+    motor.frequency.setTargetAtTime(47+Math.max(0,speed)*5.8,now,.095);
+    motorGain.gain.setTargetAtTime(value,now,.12);
+    lastMotor=now;
+  }
   function set(key,value){
     if(!Object.hasOwn(settings,key))return;
     if(!Number.isFinite(value))return;
@@ -172,5 +187,5 @@ window.createHawkinsSound = function createHawkinsSound() {
     if(changed)step=0;
     mix();
   }
-  return {unlock,effect,set,context,settings,footstepStatus:()=>({...sampleStats}),voice(active){speaking=active;mix();}};
+  return {unlock,effect,engine,set,context,settings,footstepStatus:()=>({...sampleStats}),voice(active){speaking=active;mix();}};
 };

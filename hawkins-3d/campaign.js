@@ -788,16 +788,19 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(!moving){actor.speed=(actor.speed||0)*Math.exp(-dt*7);}if(!moving&&d<8){const a=Math.atan2(dx,dz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*4)}
       actor.blend+=((moving?1:0)-actor.blend)*Math.min(1,dt*9);
       const b=actor.blend,p=actor.phase*Math.PI*2,f=time*2.8+group.position.x;
+      const accent=person==='hopper'?.74:person==='eleven'?.88:1;
+      const settle=Math.min(1,dt*11);
+      model.body.rotation.x+=((.025+.042*Math.min(1,actor.speed/1.34))*b-model.body.rotation.x)*settle;
       model.body.position.y=.006*Math.sin(f)*(1-b)+(.009*(1-Math.cos(p*2))-.013)*b;
-      model.body.rotation.z=.018*Math.sin(p)*b+.005*Math.sin(f*.56)*(1-b);model.body.rotation.y=.042*Math.sin(p)*b;
-      model.head.rotation.x=talking?.025+.045*Math.sin(f*1.6):-.02*b+.016*Math.sin(f*.52);
+      model.body.rotation.z=.024*Math.sin(p)*b+.005*Math.sin(f*.56)*(1-b);model.body.rotation.y=.057*Math.sin(p+.15)*b;
+      model.head.rotation.x+=( (talking?.025+.045*Math.sin(f*1.6):-.035*b+.018*Math.sin(f*.52))-model.head.rotation.x)*settle;
       model.head.rotation.y=.025*Math.sin(f*.6)*(1-b);
       model.mouth.scale.y=.0025*(talking?1.1+1.5*Math.abs(Math.sin(time*16)):1);
       for(const lid of model.eyelids)lid.visible=((time+group.position.x*.37)%4.8+4.8)%4.8<.12;
       for(const [i,leg] of model.legs.entries()){const q=actor.phase+i*.5,pose=gaitPose(q,b,.47);const settle=Math.min(1,dt*15);leg.rotation.x+=(pose.thigh-leg.rotation.x)*settle;leg.userData.shin.rotation.x+=(pose.knee-leg.userData.shin.rotation.x)*settle;leg.userData.ankle.rotation.x+=(pose.ankle-leg.userData.ankle.rotation.x)*settle;leg.position.y=.78;}
       for(const [i,arm] of model.arms.entries()){
         const q=p+i*Math.PI,gesture=Math.sin(f*1.05+i);
-        const desired=.28*Math.cos(q)*b+(talking?-.18-.14*gesture:.018*Math.sin(f+i))*(1-b);
+        const desired=accent*.35*Math.cos(q+.13)*b+(talking?-.18-.14*gesture:.018*Math.sin(f+i))*(1-b);
         arm.rotation.x+=(desired-arm.rotation.x)*Math.min(1,dt*9);
         arm.rotation.z+=((i===0?-1:1)*(talking?.22+.05*Math.sin(f):.13)-arm.rotation.z)*Math.min(1,dt*8);
         const elbow=-.18*b-.19*Math.max(0,Math.cos(q))*b+(talking?-.36-.16*Math.sin(f+i):-.045)*(1-b);
@@ -806,7 +809,12 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     }
   }
 
-  return {load,snapshot,legacyStage,nav,actionLabel,interact,inventory,close,animate,
+  function sceneActor(person,x,z){
+    const group=propGroup([x,z]);group.visible=false;
+    const model=avatar(person,group);
+    return {group,model};
+  }
+  return {load,snapshot,legacyStage,nav,actionLabel,interact,inventory,close,animate,sceneActor,
     soundPhase:()=>step<5?1:step<12?2:step<15?3:4,
     repaired:()=>step>=5, anomalyOpen:()=>step>=7&&step<=14, finished:()=>step===goals.length-1,
     optionalPoints:()=>[],
