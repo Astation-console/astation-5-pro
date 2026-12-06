@@ -121,40 +121,93 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     will:[0xd8ad93,0x473b30,0x9a6f5c,0x34495a,.99],eleven:[0xd3a68c,0x574139,0x866b99,0x3c465e,.97],
     hopper:[0xd3a585,0x594638,0x8a7954,0x4a4b39,1.18]
   };
-  function avatar(key, group) {
-    const [skin,hair,shirt,pants,scale]=profiles[key];
-    const limb=mat(shirt), denim=mat(pants), face=mat(skin), locks=mat(hair), boot=mat(0x28272a);
-    const body = new T.Group(); group.add(body); body.scale.setScalar(scale);
-    box(0,1.06,0,.39,.45,.24,limb,body);
-    box(0,.82,0,.32,.13,.23,denim,body);
-    const arms=[];
+  // Rounded, articulated silhouettes and individual period-inspired costumes.
+  const characterSphere=new T.SphereGeometry(1,28,20);
+  const characterCapsule=new T.CapsuleGeometry(1,1,6,16);
+  const characterTorso=new T.LatheGeometry([
+    new T.Vector2(0,0),new T.Vector2(.116,0),new T.Vector2(.153,.04),new T.Vector2(.173,.15),
+    new T.Vector2(.184,.28),new T.Vector2(.177,.37),new T.Vector2(.145,.435),new T.Vector2(.076,.455),new T.Vector2(0,.455)],24);
+  const costumes={
+    max:{top:0x9b443d,trim:0xf0b787,eyes:0x557c70,hair:'long',shoes:0x936a50},
+    mike:{top:0x607d8b,trim:0xe1d6b4,eyes:0x5c4c3a,hair:'waves',shoes:0x405261},
+    lucas:{top:0x857451,trim:0xb8a176,eyes:0x47372d,hair:'curls',shoes:0x78694e},
+    joyce:{top:0x63745b,trim:0x9f9e84,eyes:0x675341,hair:'bob',shoes:0x554539},
+    will:{top:0x99715b,trim:0xd9c499,eyes:0x655749,hair:'bowl',shoes:0x655a4d},
+    eleven:{top:0x7d7492,trim:0xd9bfa0,eyes:0x65513e,hair:'bob',shoes:0x80694d},
+    hopper:{top:0x8c7953,trim:0x5e624c,eyes:0x686b55,hair:'short',shoes:0x3c3935}
+  };
+  function avatar(key,group){
+    const [skin,hair,shirt,pants,scale]=profiles[key],style=costumes[key];
+    const face=mat(skin,.79),locks=mat(hair,.89),limb=mat(style.top,.93),denim=mat(pants,.95),trim=mat(style.trim,.88),boot=mat(style.shoes,.8);
+    const body=new T.Group();group.add(body);body.scale.setScalar(scale);
+    const oval=(p,m,x,y,z,a,b,c)=>mesh(characterSphere,m,x,y,z,a,b,c,p);
+    const capsule=(p,m,x,y,z,a,b,c)=>mesh(characterCapsule,m,x,y,z,a,b/3,c,p);
+    const segment=(p,m,a,b,rx,rz)=>{let v=new T.Vector3(...a),w=new T.Vector3(...b),d=w.clone().sub(v),mid=v.add(w).multiplyScalar(.5);let o=capsule(p,m,mid.x,mid.y,mid.z,rx,d.length()+rx,rz);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o};
+    const torso=mesh(characterTorso,limb,0,.79,0,key==='hopper'?1.18:1,1.05,.73,body);
+    oval(body,denim,0,.79,0,.153,.104,.112);
+    const arms=[],legs=[];
     for(const side of [-1,1]){
-      box(side*.091,.49,0,.145,.63,.168,denim,body);
-      box(side*.091,.12,.038,.158,.17,.268,boot,body);
-      const arm=new T.Group();arm.position.set(side*.24,1.22,0);arm.rotation.z=side*.095;body.add(arm);
-      box(0,-.17,0,.125,.36,.15,limb,arm);
-      mesh(geos.sphere,face,0,-.387,.002,.071,.091,.069,arm);arms.push(arm);
+      const leg=new T.Group();leg.position.set(side*.086,.78,0);body.add(leg);legs.push(leg);
+      segment(leg,denim,[0,-.015,0],[side*.012,-.32,.006],.075,.081);
+      segment(leg,denim,[side*.012,-.32,.006],[side*.015,-.65,.002],.061,.067);
+      oval(leg,boot,side*.015,-.706,.039,.079,.065,.132);
+      oval(leg,mat(0xb1a99a),side*.015,-.747,.039,.08,.019,.132);
+      for(let k=0;k<3;k++)oval(leg,trim,side*.015,-.675,.075+k*.021,.041,.007,.006);
+      const arm=new T.Group();arm.position.set(side*.185,1.22,0);arm.rotation.z=side*.19;body.add(arm);
+      segment(arm,limb,[0,0,0],[side*.015,-.19,0],.065,.071);
+      const elbow=new T.Group();elbow.position.set(side*.015,-.19,0);arm.add(elbow);
+      segment(elbow,limb,[0,0,0],[0,-.145,.015],.051,.055);
+      oval(elbow,trim,0,-.145,.015,.054,.024,.056);
+      oval(elbow,face,0,-.208,.024,.042,.063,.029);
+      oval(elbow,face,-side*.033,-.193,.049,.015,.031,.017);
+      arms.push(arm);arm.userData.elbow=elbow;
     }
-    cyl(0,1.35,0,.074,.15,face,body);
-    mesh(geos.sphere,face,0,1.51,.017,.155,.188,.139,body);
-    mesh(geos.sphere,locks,0,1.605,-.024,.165,.125,.149,body);
-    mesh(geos.sphere,face,0,1.505,.148,.037,.041,.035,body);
+    const head=new T.Group();head.position.set(0,1.435,0);body.add(head);
+    capsule(body,face,0,1.305,0,.067,.157,.065);
+    oval(head,face,0,.078,.007,.129,.167,.119);
+    oval(head,face,0,.003,.026,.097,.083,.101);
+    oval(head,face,0,.053,.118,.023,.039,.034);
+    const browMat=mat(hair,.86),eyeWhite=mat(0xe9ddd2),iris=mat(style.eyes,.51),pupil=mat(0x1d1b19,.5);
     for(const side of [-1,1]){
-      mesh(geos.sphere,face,side*.15,1.50,.003,.031,.053,.034,body);
-      box(side*.052,1.546,.148,.044,.024,.014,mat(0xe4d8c8),body);
-      box(side*.052,1.547,.157,.022,.021,.009,mat(0x332f30),body);
-      if(key==='max'||key==='joyce')mesh(geos.sphere,locks,side*.137,1.445,-.069,.061,.215,.081,body);
+      oval(head,face,side*.127,.061,.003,.025,.039,.024);
+      oval(head,eyeWhite,side*.048,.087,.110,.030,.015,.017);
+      oval(head,iris,side*.048,.087,.125,.012,.013,.008);
+      oval(head,pupil,side*.048,.087,.132,.006,.009,.004);
+      const brow=oval(head,browMat,side*.048,.115,.111,.030,.007,.010);brow.rotation.z=side*.10;
     }
-    box(0,1.448,.135,.055,.013,.008,mat(0x71463d),body);
-    box(0,1.03,.128,.03,.35,.019,mat(0x332e30),body);
+    const mouth=oval(head,mat(0x805448,.9),0,-.006,.106,.034,.006,.007);
+    oval(head,locks,0,.177,-.022,.137,.089,.126);
+    if(style.hair==='long'||style.hair==='bob'){
+      for(const side of [-1,1])for(let i=0;i<5;i++){
+        const lock=oval(head,locks,side*(.096+i*.005),.06-i*.012,-.057-i*.004,.040,style.hair==='long'?.17:.105,.072);lock.rotation.z=side*(.14+i*.03);
+      }
+      oval(head,locks,0,.015,-.104,.117,style.hair==='long'?.143:.087,.042);
+      const fringe=oval(head,locks,-.047,.17,.073,.092,.047,.048);fringe.rotation.z=.31;
+    }else if(style.hair==='curls'){
+      for(let i=0;i<13;i++){let a=i*2.399;oval(head,locks,Math.cos(a)*.098,.177+(i%3)*.016,Math.sin(a)*.086,.047,.049,.047)}
+    }else{
+      for(let i=0;i<7;i++){const bang=oval(head,locks,-.093+i*.028,.151+(i%2)*.012,.077,.034,style.hair==='bowl'?.048:.038,.045);bang.rotation.z=style.hair==='waves'?.35:0}
+    }
+    // Costume-specific seams, collar, pockets and layered fabric.
+    for(const side of [-1,1]){
+      const collar=oval(body,trim,side*.050,1.23,.092,.054,.033,.020);collar.rotation.z=side*.42;
+      if(key==='max'||key==='mike'||key==='joyce')oval(body,trim,side*.094,1.02,.119,.047,.013,.011);
+    }
+    if(key==='will'||key==='eleven'||key==='max'){
+      for(let i=0;i<3;i++){const stripe=oval(body,i===1?trim:mat(0xd0b7a0),0,.95+i*.065,.124,.136,.013,.016);stripe.rotation.z=key==='eleven'?.11:0}
+    }else{
+      box(0,1.035,.13,.012,.28,.009,trim,body);
+      for(let i=0;i<4;i++)oval(body,mat(0x4c4942),0,.92+i*.071,.142,.009,.009,.006);
+    }
     if(key==='hopper'){
-      cyl(0,1.665,0,.193,.032,limb,body);
-      cyl(0,1.719,-.015,.135,.10,limb,body);
-      box(-.09,1.16,.135,.053,.061,.015,mat(0xc8af67),body);
-      box(0,1.469,.141,.064,.023,.012,locks,body);
+      cyl(0,.219,-.007,.164,.023,limb,head);oval(head,limb,0,.264,-.014,.115,.058,.103);
+      oval(body,mat(0xc9ae62,.48),-.091,1.143,.136,.023,.030,.010);
+      oval(head,locks,0,.019,.12,.038,.012,.009);
+      oval(body,mat(0x3b342a),0,.812,0,.153,.037,.119);
     }
-    return {body,arms};
+    return {body,arms,legs,head,mouth};
   }
+
   function pickupModel(id,group) {
     const object=items[id];
     const isNote=object?.note||id==='photo';
@@ -261,7 +314,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   }
   function advance(){
     step=Math.min(goals.length-1,step+1);
-    updateWorld();api.sync();api.save();
+    updateWorld();api.sync();api.save();api.missionCue?.(step,localized(goals[step][0]));
     if(step===7)api.chapter(tr('ROZDZIAŁ DRUGI','CHAPTER TWO'),tr('Druga strona sygnału','The Other Side of the Signal'));
   }
   function activeEntries(){
@@ -496,7 +549,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     if(id==='eleven'&&step===14){stabilize();return;}
     if(entry.person){
       if(id==='lucas')add('circuit',true);
-      advance();speak(talk[id]);
+      advance();speak(talk[id]);api.focusPerson?.(entry.group.position);
       if(step===goals.length-1){
         api.fx('finale');
         api.toast(tr('Sprawa 071 · podsumowanie w ekwipunku','Case 071 · summary in your inventory'));
@@ -508,7 +561,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
         api.fx('fault');
         api.toast(tr('Najpierw włącz przekaźnik ','Switch on relay ')+(relayCount+1));return;
       }
-      relayCount++;api.fx('relay');
+      relayCount++;api.fx('relay');api.missionCue?.(13,tr('PRZEKAŹNIK '+relayCount+'/3','RELAY '+relayCount+'/3'));
       updateWorld();api.save();
       if(relayCount===3)advance();
       else api.toast(tr('Przekaźnik działa','Relay online'));
@@ -521,14 +574,23 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   function animate(time){
     for(const {group,model,person} of Object.values(entries)){
       if(!group.visible||!model)continue;
-      const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z;
-      if(Math.hypot(dx,dz)<11)group.rotation.y=Math.atan2(dx,dz);
-      model.body.position.y=.008*Math.sin(time*2.9+group.position.x);
+      const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z,d=Math.hypot(dx,dz);
+      if(d<11){let angle=Math.atan2(dx,dz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*.065}
+      const talking=person===lastSpeaker&&performance.now()<speakingUntil;
+      const f=time*2.8+group.position.x;
+      model.body.position.y=.006*Math.sin(f);
+      model.body.rotation.z=.012*Math.sin(f*.56);
+      model.head.rotation.x=talking?.025+.045*Math.sin(f*1.6):.016*Math.sin(f*.52);
+      model.head.rotation.y=.035*Math.sin(f*.6);
+      model.mouth.scale.y=.006*(talking?1.1+1.6*Math.abs(Math.sin(time*16)):1);
       for(const [i,arm] of model.arms.entries()){
-        arm.rotation.x=Math.sin(time*3+i*1.6)*(person===lastSpeaker&&performance.now()<speakingUntil?.14:.035);
+        arm.rotation.x+=( (talking?-.18-.16*Math.sin(f*1.5+i):.035*Math.sin(f+i))-arm.rotation.x)*.09;
+        arm.rotation.z+=( (i===0?-1:1)*(talking?.26+.07*Math.sin(f):.17)-arm.rotation.z)*.09;
+        arm.userData.elbow.rotation.x=talking?-.35-.20*Math.sin(f+i):-.045;
       }
     }
   }
+
   return {load,snapshot,legacyStage,nav,actionLabel,interact,inventory,close,animate,
     soundPhase:()=>step<5?1:step<12?2:step<15?3:4,
     repaired:()=>step>=5, anomalyOpen:()=>step>=7&&step<=14, finished:()=>step===goals.length-1,
