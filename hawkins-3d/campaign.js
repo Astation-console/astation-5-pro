@@ -12,13 +12,13 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   const items = {
     fuseA: {title:I('Bezpiecznik z ciężarówki','Truck fuse'), body:I('Cała wkładka ceramiczna. Powinna pasować do szafki stacji.','The ceramic insert is intact. It should fit the power cabinet.')},
     fuseB: {title:I('Bezpiecznik ze skrzynki','Toolbox fuse'), body:I('Zapasowa wkładka do drugiego gniazda w szafce zasilania.','Spare insert for the second slot in the power cabinet.')},
-    willNote: {note:true, title:I('Notatka Willa','Will’s note'), body:I('Alex, jeśli radio zacznie nadawać samo, sprawdź rejestrator. Każde echo wraca w trzech impulsach. Na taśmie zapisaliśmy je w kolejności: 3 → 1 → 2.\n\nZnaczniki leżą przy kamieniach na ścieżce. Weź wszystkie trzy.\n\n— Will','Alex, if the radio starts transmitting on its own, check the recorder. Each echo returns in three bursts. On the tape we recorded them in this order: 3 → 1 → 2.\n\nThe markers are by the stones along the trail. Take all three.\n\n— Will')},
+    willNote: {note:true, title:I('Notatka Willa','Will’s note'), body:I('Alex, jeśli radio zacznie nadawać samo, sprawdź rejestrator. Trzy nagrane impulsy nachodzą na siebie. Mike mówi, że pod nimi jest jeszcze jeden sygnał. Żeby go odsłonić, odtwórz je tak: 3 → 1 → 2.\n\nZnaczniki leżą przy kamieniach na ścieżce. Weź wszystkie trzy.\n\n— Will','Alex, if the radio starts transmitting on its own, check the recorder. The three recorded bursts overlap. Mike says there’s another signal underneath. To uncover it, play them in this order: 3 → 1 → 2.\n\nThe markers are by the stones along the trail. Take all three.\n\n— Will')},
     circuit: {note:true,title:I('Schemat Lucasa','Lucas’s circuit diagram'),body:I('Dwie wkładki na dole, trzy obwody u góry. Kolejność uruchamiania: NIEBIESKI → ŻÓŁTY → CZERWONY.\n\n— Lucas','Two fuses at the bottom, three circuits at the top. Startup order: BLUE → YELLOW → RED.\n\n— Lucas')},
     markerA:{title:I('Znacznik polowy 1','Field marker 1'),body:I('Pierwszy przenośny znacznik Willa.','Will’s first portable marker.')},
     markerB:{title:I('Znacznik polowy 2','Field marker 2'),body:I('Drugi przenośny znacznik Willa.','Will’s second portable marker.')},
     markerC:{title:I('Znacznik polowy 3','Field marker 3'),body:I('Trzeci przenośny znacznik Willa.','Will’s third portable marker.')},
     masterTape:{title:I('Taśma 23:17','Tape 23:17'),body:I('Po rozdzieleniu impulsów słychać czwartą ścieżkę. Na jej końcu ktoś powtarza numer 071.','Separating the bursts reveals a fourth track. Someone repeats number 071 at the end.')},
-    finalLetter:{note:true,title:I('Koperta od Joyce','Joyce’s envelope'),body:I('Polana, godzina 22:41. Na zdjęciu widać trzy ustawione przekaźniki i ślady prowadzące do miasta.\n\nZdjęcie powstało przed pierwszą rozmową Alexa z Mikiem. Ktoś wiedział, którędy pójdziemy.','The clearing, 10:41 PM. The photograph shows three relays in place and tracks leading into town.\n\nIt was taken before Alex first spoke to Mike. Someone knew where we were going.')},
+    finalLetter:{note:true,title:I('Koperta od Joyce','Joyce’s envelope'),body:I('Na zdjęciu widać polanę i trzy ustawione przekaźniki. Na odwrocie widnieje godzina 22:41, ta sama, o której przestały działać zegary.\n\nZdjęcie powstało przed pierwszą rozmową Alexa z Mikiem. Ktoś wiedział, którędy pójdziemy.','The photograph shows the clearing and three relays in place. The back is marked 10:41 PM, the time the clocks stopped.\n\nIt was taken before Alex first spoke to Mike. Someone knew where we were going.')},
     frequency:{note:true,title:I('Dziennik radioamatora','Radio log'),body:I('22:39 — lokalna muzyka.\n22:41 — szum na kanale 7.\n22:45 — trzy impulsy.\n\nDo sprawdzenia: czy radio odpowiada również po odłączeniu anteny?','10:39 PM — local music.\n10:41 PM — static on channel 7.\n10:45 PM — three bursts.\n\nDoes the radio still answer when the antenna is disconnected?')},
     postcard:{note:true,title:I('Pocztówka z Hawkins','Hawkins postcard'),body:I('Pozdrowienia z Hawkins! Na odwrocie ktoś dopisał: „Jeśli znów zgaśnie światło, patrz na wschodnią stronę ulicy”.','Greetings from Hawkins! Someone added a line on the back: “If the lights go out again, watch the east side of the street.”')},
     arcade:{title:I('Żeton z salonu gier','Arcade token'),body:I('Mosiężny żeton miejscowego salonu. Ktoś wyrył na nim małą błyskawicę.','A brass token from the local arcade with a small lightning bolt scratched into it.')},
@@ -30,20 +30,42 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   };
   const names = {mike:'Mike',max:'Max',lucas:'Lucas',joyce:'Joyce',will:'Will',eleven:'Nastka / Eleven',hopper:'Hopper'};
   const speech = {
-    'mike-call':['mike','Alex? Tu Mike. Przestaw radio na kanał siedem. Słyszysz trzy krótkie impulsy? Jeden jest mój. Dwa pozostałe nie.','Alex? Mike here. Set the radio to channel seven. Hear those three short bursts? One is mine. The other two aren’t.'],
-    'max-fuse':['max','Bezpieczniki zniknęły z szafki. Na ciężarówce widziałam jeden, a drugi leżał przy skrzynce na narzędzia. Pokażę ci, gdzie szukać.','The fuses are missing. I saw one on the truck and another by the toolbox. I’ll show you where to look.'],
-    'lucas-power':['lucas','Mam schemat obwodu. Zasilanie idzie od niebieskiego przewodu. Najpierw niebieski, potem żółty, na końcu czerwony.','I have the circuit diagram. Power starts at the blue wire. Blue first, then yellow, then red.'],
-    'joyce-shed':['joyce','Byłam tu wcześniej z Willem. Zostawił ci notatkę na stole. Przeczytaj ją, zanim pójdziesz za nim.','Will and I were here earlier. He left you a note on the table. Read it before you follow him.'],
-    'will-trail':['will','Ten sygnał wraca do mnie jak echo. Przy skałach są trzy znaczniki. Weź je ze sobą, żebyśmy mogli sprawdzić, skąd wraca dźwięk.','The signal comes back to me like an echo. There are three markers by the rocks. Bring them so we can trace where it comes from.'],
-    'mike-field':['mike','Rejestrator jest tutaj. Rozdziel nagranie na trzy impulsy. W notatce Willa jest kolejność. Gdy skończysz, zanieś taśmę Hopperowi.','The recorder is here. Separate the tape into three bursts. The order is in Will’s note. When you’re done, take the tape to Hopper.'],
-    'hopper-brief':['hopper','Dobra robota z taśmą. To nie awaria. Ktoś odpowiada naszym sygnałem. Załóż trzy przekaźniki przy polanie. Nastka będzie tam na ciebie czekać.','Good work on the tape. This is no blackout. Someone is answering with our signal. Set up three relays by the clearing. Eleven will be there.'],
-    'eleven-plan':['eleven','Czuję je. Słyszą nas z drugiej strony. Włącz przekaźniki po kolei. Potem podejdź do mnie. Razem uciszymy sygnał.','I feel them. They can hear us from the other side. Turn on the relays in order. Then come to me. We’ll quiet the signal together.'],
-    'eleven-close':['eleven','Teraz. Trzymaj częstotliwość jeszcze chwilę. Słyszysz? Już ciszej. To działa.','Now. Hold the frequency a little longer. Hear that? It’s getting quieter. It’s working.'],
-    'will-safe':['will','Tym razem echo zamilkło. Chodźmy do warsztatu. Mama pewnie już tam czeka.','The echo stopped this time. Let’s head to the workshop. Mom is probably waiting there.'],
-    'joyce-end':['joyce','Zostawiłam na stole kopertę. To zdjęcie zrobiono, zanim ruszyliśmy na polanę. Spójrz na zegar w rogu.','I left an envelope on the desk. This photo was taken before we went to the clearing. Look at the clock in the corner.'],
-    'hopper-end':['hopper','Zabezpieczymy dowody. Ale jutro przyjdź do mnie, Alex. Ktoś znał naszą częstotliwość jeszcze zanim włączyłeś radio.','We’ll secure the evidence. But come see me tomorrow, Alex. Someone knew our frequency before you turned on the radio.']
+    "mike-call":["mike", "Alex, wreszcie cię słyszę. Kiedy zgasło światło, radio odtworzyło mój głos, zanim zdążyłem nacisnąć nadawanie. Max i Lucas są przy stacji. Pomóż im przywrócić prąd. Wtedy sprawdzimy, czy echo zniknie.", "Alex, I can finally hear you. When the lights went out, the radio replayed my voice before I even pressed transmit. Max and Lucas are at the station. Help them restore power. Then we can see if the echo goes away."],
+    "max-fuse":["max", "Otworzyłam szafkę i znalazłam puste gniazda. Jeden bezpiecznik jest przy ciężarówce, drugi przy skrzynce z narzędziami. Weź oba, a ja zostanę tu, żeby nikogo nie dopuścić do przewodów.", "I opened the cabinet and found empty sockets. One fuse is by the truck and the other is by the toolbox. Get both. I’ll stay here to keep people away from the wires."],
+    "lucas-power":["lucas", "Masz oba? Dobra. Odtworzyłem kolejność ze schematu: niebieski, żółty, czerwony. Po uruchomieniu sprawdź radio. Jeśli dalej będzie szumiało, to nie przez brak prądu.", "Got both? Good. I worked out the order from the diagram: blue, yellow, red. Check the radio after you bring the power back. If it’s still hissing, the blackout wasn’t the cause."],
+    "joyce-shed":["joyce", "Światła wróciły, ale Will wciąż słyszy to samo echo. Rozpoznał je jeszcze w domu i poszedł sprawdzić starą linię w lesie. Zostawił ci notatkę na stole. Przeczytaj ją, proszę, i znajdź go na ścieżce.", "The lights are back, but Will can still hear the echo. He recognized it at home and went to check the old line in the woods. He left you a note on the table. Read it, please, and find him on the trail."],
+    "will-trail":["will", "Głos Mike’a wrócił z polany, ale na nagraniu jest jeszcze coś pod spodem. Wbiłem trzy znaczniki tam, gdzie echo brzmiało najmocniej. Zabierz je. Możemy na nich zamontować przekaźniki i sprawdzić każdy punkt osobno.", "Mike’s voice came back from the clearing, but there’s something else underneath it on the tape. I put three markers where the echo sounded strongest. Bring them. We can mount relays on them and check each point."],
+    "mike-field":["mike", "Taśma jest gotowa. Impulsy nałożyły się na siebie. Odtwórz je w kolejności z notatki Willa, żeby odsłonić czwartą ścieżkę. Jeśli jest tam nazwa urządzenia, Hopper będzie wiedział, do czego służyło.", "The tape is ready. The pulses overlapped. Play them in the order from Will’s note to uncover the fourth track. If there’s a device name on it, Hopper will know what it was for."],
+    "hopper-brief":["hopper", "Zero siedem jeden. To oznaczenie starego nadajnika laboratorium. Biegnie od stacji prosto pod polanę. Odłączyłem go, ale odpowiedź wciąż wraca. Weź przekaźniki. Nastka spróbuje domknąć szczelinę, kiedy odetniecie echo z trzech stron.", "Zero seven one. That’s the old lab transmitter’s number. Its line runs from the station under the clearing. I disconnected it, but the answer still comes back. Take the relays. Eleven will try to close the opening once you cut the echo from three sides."],
+    "eleven-plan":["eleven", "To, co jest po drugiej stronie, powtarza wszystko, co usłyszy. Każde echo wzmacnia następne. Włącz przekaźniki w kolejności od jednego do trzech. Wtedy wróć do mnie i utrzymaj stałą częstotliwość.", "Whatever is on the other side repeats everything it hears. Each echo makes the next one stronger. Turn on the relays in order, from one to three. Then come back and hold the frequency steady."],
+    "eleven-close":["eleven", "Pierwszy impuls zgasł. Jeszcze chwilę, Alex. Nie puszczaj. Już jest ciszej.", "The first pulse is gone. A little longer, Alex. Keep holding it. It’s getting quieter."],
+    "will-safe":["will", "Teraz nic nie słyszę. Chyba naprawdę ją zamknęliśmy. Wracajmy do warsztatu. Chcę, żeby mama usłyszała to ode mnie.", "I can’t hear anything now. I think we really closed it. Let’s get back to the workshop. I want Mom to hear it from me."],
+    "joyce-end":["joyce", "Dobrze, że wróciliście. Ktoś wsunął kopertę pod drzwi, kiedy nas nie było. Na zdjęciu z polany widać wszystkie trzy przekaźniki. Na odwrocie jest godzina, o której pierwszy raz zgasło światło.", "I’m glad you’re back. Someone slipped an envelope under the door while we were gone. The photo shows all three relays in the clearing. The time written on the back is when the lights first went out."],
+    "hopper-end":["hopper", "Szczelina jest zamknięta. Stacja działa, Will jest w domu. Tego nam nikt nie zabierze. Ale fotograf wiedział, co zrobimy, zanim to zrobiliśmy. Zostaw zdjęcie u mnie. Rano sprawdzę, kto miał dostęp do nadajnika.", "The opening is closed. The station is running, and Will is home. No one can take that away from us. But whoever took that photo knew what we would do before we did it. Leave it with me. In the morning I’ll check who had access to the transmitter."]
   };
 
+  const leads = [
+    I('Mike próbuje przebić się przez szum po awarii.','Mike is trying to get through after the blackout.'),
+    I('Radio powtórzyło głos Mike’a, zanim zaczął nadawać.','The radio replayed Mike’s voice before he spoke.'),
+    I('Bez dwóch wkładek stacja nie przywróci zasilania.','The station needs both fuses to restore power.'),
+    I('Lucas ma instrukcję bezpiecznego rozruchu.','Lucas has the startup instructions.'),
+    I('Sprawdź, czy sygnał zniknie po powrocie prądu.','Find out whether restoring power silences the signal.'),
+    I('Prąd wrócił. Echo nadal słychać.','Power is back. The echo is still there.'),
+    I('Will zostawił wskazówki do odsłuchania taśmy.','Will left instructions for recovering the tape.'),
+    I('Will śledzi sygnał poza miastem.','Will is tracking the signal outside town.'),
+    I('Znaczniki pokazują, gdzie echo jest najsilniejsze.','The markers show where the echo is strongest.'),
+    I('Mike nagrał echo do porównania z głosem z radia.','Mike recorded the echo to compare it to the radio voice.'),
+    I('Impulsy zasłaniają ścieżkę z oznaczeniem urządzenia.','The bursts are masking a track with a device number.'),
+    I('Oznaczenie 071 prowadzi do starego sprzętu w lesie.','Number 071 leads to old equipment in the woods.'),
+    I('Szczelina powtarza sygnał. Nastka spróbuje go zatrzymać.','The opening repeats the signal. Eleven will try to stop it.'),
+    I('Trzy przekaźniki odetną kolejne drogi powrotu echa.','Three relays will cut off the routes the echo uses.'),
+    I('Utrzymaj częstotliwość, aż Nastka domknie szczelinę.','Hold the frequency until Eleven seals the opening.'),
+    I('Echo ucichło. Dowiedz się, czy Will nadal je słyszy.','The echo stopped. Ask Will whether he can still hear it.'),
+    I('Joyce czeka na wiadomość, że Will jest bezpieczny.','Joyce is waiting to hear that Will is safe.'),
+    I('Zdjęcie w kopercie wskazuje na kogoś, kto obserwował polanę.','The photo suggests someone was watching the clearing.'),
+    I('Pokaż Hopperowi zdjęcie z godziny pierwszej awarii.','Show Hopper the photograph marked with the time of the blackout.'),
+    I('Szczelina jest zamknięta. Nadal możesz szukać znajdziek.','The opening is sealed. You can still look for collectibles.')
+  ];
   const optional = ['frequency','postcard','arcade','map','photo','key','mixtape','dispatch'];
   const goals = [
     [I('Dostrój radio w warsztacie','Tune the workshop radio'),['radio']],
@@ -240,6 +262,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   function advance(){
     step=Math.min(goals.length-1,step+1);
     updateWorld();api.sync();api.save();
+    if(step===7)api.chapter(tr('ROZDZIAŁ DRUGI','CHAPTER TWO'),tr('Druga strona sygnału','The Other Side of the Signal'));
   }
   function activeEntries(){
     const active=goals[step][1].filter(id=>!bag.has(id)&&(step!==13||Number(id.at(-1))>relayCount));
@@ -266,6 +289,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       distance:target?.distance??Infinity,
       nearby:nearby(active),
       title:name,
+      reason:localized(leads[step]),
       chapter:step<7?tr('1 / ZAGINIONA CZĘSTOTLIWOŚĆ','1 / THE LOST FREQUENCY'):tr('2 / DRUGA STRONA SYGNAŁU','2 / THE OTHER SIDE OF THE SIGNAL'),
       collected:optional.filter(id=>bag.has(id)).length
     };
@@ -284,6 +308,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   }
   function add(id,quiet=false){
     bag.add(id);
+    api.fx(items[id].note?'note':'pickup');
     updateWorld();api.save();
     if(!quiet)api.toast(tr('Dodano do ekwipunku · ','Added to inventory · ')+localized(items[id].title));
   }
@@ -302,7 +327,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     if(mode===''){api.freeze(true);panel.classList.remove('hide');}
     panelCleanup?.();
     panelCleanup=null;
-    mode=nextMode;paper.classList.toggle('paper',mode==='note');
+    mode=nextMode;api.fx('ui');paper.classList.toggle('paper',mode==='note');
     panelTitle.textContent=title;panelBody.replaceChildren();panelBody.scrollTop=0;
     closeButton.textContent=tr('Wróć do gry','Return to game');
     closeButton.focus({preventScroll:true});
@@ -310,7 +335,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   function close(){
     if(!mode)return;
     panelCleanup?.();panelCleanup=null;mode='';
-    panel.classList.add('hide');api.freeze(false);
+    panel.classList.add('hide');api.freeze(false);api.fx('ui');
   }
   function read(id,fromBag=false){
     const item=items[id];
@@ -323,8 +348,24 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   function inventory(){
     open('inventory',tr('Ekwipunek','Inventory'));
     if(!bag.size)panelBody.append(text(tr('Tu trafią zebrane przedmioty i notatki.','Collected items and notes will appear here.')));
+    panelBody.append(button(tr('Sprawa 071','Case 071'),caseFile));
     if(heard.size)panelBody.append(button(tr('Odebrane rozmowy','Received conversations'),archive));
     for(const id of bag)panelBody.append(button((items[id].note?'▤  ':'◆  ')+localized(items[id].title),()=>read(id,true)));
+  }
+  function caseFile(){
+    open('case',tr('Sprawa 071','Case 071'));
+    const findings=[
+      tr('Na ulicy stanęły zegary i zgasły światła. Mike usłyszał w radiu własny głos, zanim zaczął mówić.','The street clocks stopped and the power went out. Mike heard his own voice on the radio before he spoke.'),
+      tr('Naprawiliśmy stację, ale echo wracało. Awaria zasilania była skutkiem sygnału.','We repaired the station, but the echo persisted. The blackout was an effect of the signal.'),
+      tr('Czwarta ścieżka taśmy zawiera numer 071, oznaczenie nadajnika starego laboratorium. Jego linia biegnie pod polaną.','The fourth track carries number 071, the ID of an old lab transmitter. Its line runs beneath the clearing.'),
+      tr('Przekaźniki odcięły echo i Nastka zamknęła szczelinę. Will jest bezpieczny.','The relays cut off the echo and Eleven sealed the opening. Will is safe.'),
+      tr('Zdjęcie oznaczone godziną pierwszej awarii pokazuje przekaźniki, zanim je zamontowaliśmy. Hopper sprawdza, kto znał trasę nadajnika.','A photo marked with the time of the first outage shows the relays before we installed them. Hopper is looking into who knew the transmitter route.')
+    ];
+    const thresholds=[0,5,11,15,18];
+    for(const [index,entry] of findings.entries()){
+      if(step>=thresholds[index])panelBody.append(text(entry,'documentText'));
+    }
+    panelBody.append(button(tr('Wróć do ekwipunku','Back to inventory'),inventory));
   }
   function archive(){
     open('archive',tr('Odebrane rozmowy','Received conversations'));
@@ -348,14 +389,14 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const label=document.createElement('label');
     const dial=document.createElement('input');dial.type='range';dial.min=1;dial.max=12;dial.value=2;
     dial.setAttribute('aria-label',tr('Kanał','Channel'));
-    const confirm=button(tr('Odbierz transmisję','Receive transmission'),()=>{close();advance();speak('mike-call');});
+    const confirm=button(tr('Odbierz transmisję','Receive transmission'),()=>{api.fx('radio');close();advance();speak('mike-call');});
     function update(){
       const value=Number(dial.value);
       label.textContent=tr('Kanał ','Channel ')+value;
       meter.value=Math.max(0,6-Math.abs(7-value));
       confirm.disabled=value!==7;
     }
-    dial.oninput=update;update();
+    dial.oninput=()=>{update();api.fx('tune',Number(dial.value));};update();
     panelBody.append(label,dial,meter,confirm);
   }
   function puzzle(kind){
@@ -375,14 +416,17 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const row=document.createElement('div');row.className='campaignOptions';
     for(const [index,name] of choices.entries()){
       const option=button(name,()=>{
+        if(!isPower)api.fx('playback',index);
         if(sequence[position]!==index){
+          api.fx('fault');
           position=0;update();
           feedback.textContent=tr('Kolejność zresetowana. Spróbuj jeszcze raz.','Order reset. Try again.');
           return;
         }
+        if(isPower)api.fx('switch');
         position++;update();feedback.textContent='';
         if(position===sequence.length){
-          close();
+          close();api.fx('success');
           if(!isPower)add('masterTape');
           advance();
           if(isPower)api.toast(tr('Zasilanie przywrócone','Power restored'));
@@ -411,7 +455,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(!started)return;
       meter.value=now-started;
       if(now-started>=3000){
-        close();advance();api.toast(tr('Sygnał wygaszony','Signal silenced'));return;
+        close();advance();api.fx('portal');api.toast(tr('Szczelina zamknięta · echo ucichło','Opening sealed · the echo has stopped'));return;
       }
       frame=requestAnimationFrame(tick);
     }
@@ -454,15 +498,17 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(id==='lucas')add('circuit',true);
       advance();speak(talk[id]);
       if(step===goals.length-1){
-        api.toast(tr('Finał · możesz szukać pozostałych znajdziek','Finale · you can keep exploring for collectibles'));
+        api.fx('finale');
+        api.toast(tr('Sprawa 071 · podsumowanie w ekwipunku','Case 071 · summary in your inventory'));
       }
       return;
     }
     if(id.startsWith('relay')){
       if(Number(id.at(-1))!==relayCount+1){
+        api.fx('fault');
         api.toast(tr('Najpierw włącz przekaźnik ','Switch on relay ')+(relayCount+1));return;
       }
-      relayCount++;
+      relayCount++;api.fx('relay');
       updateWorld();api.save();
       if(relayCount===3)advance();
       else api.toast(tr('Przekaźnik działa','Relay online'));
@@ -484,6 +530,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     }
   }
   return {load,snapshot,legacyStage,nav,actionLabel,interact,inventory,close,animate,
+    soundPhase:()=>step<5?1:step<12?2:step<15?3:4,
     repaired:()=>step>=5, anomalyOpen:()=>step>=7&&step<=14, finished:()=>step===goals.length-1,
     optionalPoints:()=>optional.filter(id=>!bag.has(id)).map(id=>entries[id].position),
     markers:()=>{const active=activeEntries();return (step===13?active.slice(0,1):active).map(entry=>entry.position);}};
