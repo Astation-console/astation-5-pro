@@ -126,11 +126,11 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     hopper:[0xd3a585,0x594638,0x8a7954,0x4a4b39,1.18]
   };
   const actorSphere=new T.SphereGeometry(1,16,12);
-  function skinRings(rows,segments=40,warp=null){
+  function skinRings(rows,segments=40,warp=null,keepRows=false){
     const refined=[];const interp=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
     for(let i=0;i<rows.length-1;i++){const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[Math.min(rows.length-1,i+2)];
       for(let k=0;k<3;k++){let t=k/3;refined.push([b[0]+(c[0]-b[0])*t,Math.max(.0005,interp(a[1],b[1],c[1],d[1],t)),Math.max(.0005,interp(a[2],b[2],c[2],d[2],t)),interp(a[3]||0,b[3]||0,c[3]||0,d[3]||0,t),interp(a[4]||0,b[4]||0,c[4]||0,d[4]||0,t)])}}
-    refined.push(rows.at(-1));rows=refined;
+    refined.push(rows.at(-1));if(keepRows)rows.splice(0,rows.length,...refined);else rows=refined;
     const p=[],uv=[],idx=[];
     for(let i=0;i<rows.length;i++){const [y,rx,rz,zc=0,xc=0]=rows[i];for(let k=0;k<=segments;k++){let a=k/segments*Math.PI*2,x=xc+rx*Math.sin(a),z=zc+rz*Math.cos(a);if(warp)z+=warp(x,y,a);p.push(x,y,z);uv.push(k/segments,i/(rows.length-1));if(i&&k){let b=i*(segments+1)+k;idx.push(b-segments-2,b-segments-1,b-1,b-1,b-segments-1,b)}}}
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
@@ -184,7 +184,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
 
     const hipWidth=key==='hopper'?.167:.143;
     shape(body,denim,[[.715,.004,.004],[.74,hipWidth*.9,.100],[.80,hipWidth,.104],[.855,.128,.09],[.86,.004,.004]]);
-    const w={max:.94,mike:.94,lucas:1.04,joyce:.98,will:.93,eleven:.92,hopper:1.20}[key],torsoRows=[[.82,.129*w,.089],[.86,.143*w,.094],[.99,.133*w,.092],[1.10,.145*w,.103],[1.19,.166*w,.095],[1.235,.150*w,.080],[1.26,.105,.065],[1.273,.055,.048],[1.274,.003,.003]];
+    const w={max:.91,mike:.93,lucas:1.06,joyce:.94,will:.89,eleven:.89,hopper:1.25}[key],torsoRows=[[.82,.129*w,.089],[.86,.143*w,.094],[.99,.133*w,.092],[1.10,.145*w,.103],[1.19,.166*w,.095],[1.235,.150*w,.080],[1.26,.105,.065],[1.273,.055,.048],[1.274,.003,.003]];
     shape(body,fabric,torsoRows,40);
     // Collars and thin fabric seams instead of raised oval stripes.
     const neck=shape(body,face,[[1.24,.050,.047],[1.28,.046,.043],[1.32,.048,.045],[1.35,.055,.049],[1.37,.045,.040]]);
@@ -242,12 +242,28 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     }[key];const faceForm=facial.scale;
     for(const row of headRows){if(row[0]<-.045)row[1]*=facial.jaw;else if(row[0]<.025)row[1]*=facial.cheek}
     const relief=(x,y,a)=>warp(x,y,a)*facial.nose-Math.max(0,Math.cos(a))**10*.005*Math.exp(-(((Math.abs(x)-facial.eye)/.022)**2+((y-facial.ey)/.017)**2));
-    shape(head,face,headRows,72,relief);
+    const headGeometry=skinRings(headRows,56,relief,true);
+    const headVertices=headGeometry.attributes.position,skinColors=[];
+    const baseSkin=new T.Color(skin);
+    const tint=new T.Color();
+    const warmed=new T.Color(key==='lucas'?0x9b624b:0xc07b68);
+    const shadow=new T.Color(key==='lucas'?0x715048:0x9d7770);
+    for(let i=0;i<headVertices.count;i++){
+      const x=headVertices.getX(i),y=headVertices.getY(i),z=headVertices.getZ(i);
+      const forward=T.MathUtils.smoothstep(z,.024,.094);
+      const warmth=forward*(gaussian(Math.abs(x),y,.060,-.012,.025,.026)*.16+gaussian(x,y,0,.013,.024,.030)*.08);
+      const underEye=forward*gaussian(Math.abs(x),y,facial.eye,facial.ey-.011,.023,.012)*.13;
+      const beard=key==='hopper'?forward*gaussian(x,y,0,-.076,.070,.028)*.20:0;
+      tint.copy(baseSkin).lerp(warmed,warmth).lerp(shadow,underEye+beard);
+      skinColors.push(tint.r,tint.g,tint.b);
+    }
+    headGeometry.setAttribute('color',new T.Float32BufferAttribute(skinColors,3));
+    mesh(headGeometry,new T.MeshStandardMaterial({roughness:.80,vertexColors:true}),0,0,0,1,1,1,head);
     // Place facial details on the actual curved surface rather than a fixed depth.
     function front(x,y){let i=0;while(i<headRows.length-2&&headRows[i+1][0]<y)i++;const a=headRows[i],b=headRows[i+1],t=Math.max(0,Math.min(1,(y-a[0])/(b[0]-a[0]))),rx=a[1]+(b[1]-a[1])*t,rz=a[2]+(b[2]-a[2])*t,zc=a[3]+(b[3]-a[3])*t,angle=Math.asin(Math.max(-.99,Math.min(.99,x/rx)));return zc+rz*Math.cos(angle)+relief(x,y,angle)}
     head.scale.set(...faceForm);
     // Eyes are continuous curved surface patches, with a shaped aperture, iris and lids.
-    const eyeWhite=mat(0xe4d9cd,.58),iris=mat(style.eyes,.51),pupil=mat(0x201c1a,.50),lipColor=mat(key==='lucas'?0x745044:0x9d6e61,.84);
+    const eyeWhite=mat(0xc9bbad,.67),iris=mat(style.eyes,.51),pupil=mat(0x201c1a,.50),lipColor=mat(key==='lucas'?0x745044:0x9d6e61,.84);
     const eyelids=[];
     function patch(cx,cy,rx,ry,depth,material,shapeFn=null){
       const vertices=[cx,cy,front(cx,cy)+depth],idx=[];
@@ -258,11 +274,11 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     for(const side of [-1,1]){
       const ear=oval(head,face,side*.094,-.004,-.006,.015,.026,.013);ear.rotation.z=-side*.14;
       oval(head,mat(skin,.92),side*.097,-.006,.002,.008,.015,.005);
-      const x=side*facial.eye,y=facial.ey,rx=key==='lucas'?.019:.018,ry=key==='mike'?.0075:.0090;
+      const x=side*facial.eye,y=facial.ey,rx=key==='lucas'?.0185:.0175,ry=key==='mike'?.0064:key==='hopper'?.0068:.0078;
       const aperture=(u,v)=>.60+.40*(1-Math.abs(u));
       patch(x,y,rx+.0015,ry+.0017,.0025,mat(key==='lucas'?0x4c3128:0x765049,.88),aperture);
-      patch(x,y,rx,ry,.004,eyeWhite,aperture);
-      patch(x-.0009,y,.0068,.0073,.0055,iris);patch(x-.0009,y,.0035,.0044,.0068,pupil);patch(x-.003,y+.003,.0015,.0015,.008,mat(0xece7df,.30));
+      patch(x,y,rx,ry,.0028,eyeWhite,aperture);
+      patch(x-.0009,y+.001,.0057,.0062,.0038,iris);patch(x-.0009,y+.001,.0027,.0034,.0046,pupil);patch(x-.003,y+.003,.0011,.0011,.0051,mat(0xd0c8b9,.54));
       const lidPoints=[];for(let k=0;k<=8;k++){const u=-1+2*k/8;lidPoints.push([x+u*rx,y+ry*Math.sqrt(Math.max(0,1-u*u))*(.60+.40*(1-Math.abs(u))),.006])}
       contour(lidPoints,.0016,mat(skin,.86));
       const browY=y+.022,brow=[];for(let k=0;k<7;k++){const u=-1+2*k/6;brow.push([x+u*.021,browY+.003*Math.cos(u*Math.PI/2)+side*u*.001,.0035])}contour(brow,.0018,locks);
@@ -284,14 +300,24 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const cap=shape(head,hairMat,style.hair==='buzz'?
       [[.055,.091,.080,-.008],[.079,.089,.085,-.010],[.112,.074,.073,-.015],[.136,.045,.047,-.016],[.149,.003,.003,-.017]]:
       hairRows,36);
+    function hairLock(points,radius,material=hairMat){
+      const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+      return mesh(new T.TubeGeometry(curve,12,radius,6,false),material,0,0,0,1,1,1,head);
+    }
     if(style.hair==='long'||style.hair==='bob'){
-      cap.position.y=.008;const length=style.hair==='long'?.22:.13;
+      cap.position.y=.006;
+      const length=key==='max'?.29:.23;
       for(const side of [-1,1]){
-        for(let k=0;k<7;k++){const lock=oval(head,hairMat,side*(.071+k*.006),-.012-length*.32,-.035-k*.010,.021,length*.55,.030);lock.rotation.z=side*(.09+k*.024)}
-        const swept=oval(head,hairMat,side*.052,.091,.050,.054,.032,.032);swept.rotation.z=side*.54;
+        for(let i=0;i<5;i++){
+          const start=.031+i*.010,end=.069+i*.006,z=.043-i*.021;
+          hairLock([[side*start,.121-i*.005,.067],[side*(.080+i*.006),.058,z],
+            [side*(.092+i*.007),-.025,z+.018],[side*(end+.015),-.12,z+.027],
+            [side*end,-length+i*.011,z+.018]],.012+i*.0012);
+        }
+        hairLock([[side*.052,.075,-.036],[side*.088,.003,-.059],[side*.095,-.09,-.064],[side*.066,-length*.95,-.045]],.026);
       }
-      oval(head,hairMat,0,-length*.24,-.084,.078,length*.64,.034);
-      if(key==='max'){oval(head,hairMat,-.017,.120,.056,.067,.023,.026).rotation.z=.22;oval(head,hairMat,.055,.106,.056,.044,.018,.026).rotation.z=-.49}
+      oval(head,hairMat,0,-.053,-.081,.084,.144,.035);
+      if(key==='max')for(const side of [-1,1])hairLock([[side*.009,.140,.042],[side*.043,.128,.077],[side*.074,.092,.080],[side*.088,.045,.047]],.017);
     }else if(style.hair==='curls'){
       const capRows=[[.055,.097,.083,-.012],[.080,.101,.091,-.012],[.125,.100,.088,-.013],[.154,.093,.079,-.014],[.167,.070,.059,-.014],[.171,.002,.002,-.014]];
       shape(head,hairMat,capRows,52);for(let i=0;i<25;i++){let a=i*2.399,r=Math.sqrt((i+.5)/25)*.091;oval(head,hairMat,Math.cos(a)*r,.154-.014*(r/.091)**2,Math.sin(a)*r*.83-.012,.012,.014,.013)}
@@ -308,8 +334,13 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       oval(body,mat(0xb19452,.47),-.085,1.163,.118,.020,.027,.005);
       oval(body,mat(0x685936),-.085,1.164,.124,.010,.012,.004);
       for(const side of [-1,1]){
-        const moustache=oval(head,locks,side*.014,-.040,front(side*.014,-.040)+.004,.020,.009,.009);
-        moustache.rotation.z=side*-.20;
+        const points=[[side*.001,-.034],[side*.009,-.036],[side*.019,-.041],[side*.032,-.046]];
+        contour(points.map(([x,y])=>[x,y,.004]),.0041,locks);
+        for(let i=0;i<7;i++){
+          const x=side*(.004+i*.004);
+          const y=-.034-i*.00165;
+          contour([[x,y+.0015,.003],[x+side*.002,y-.0053,.0035]],.0012,locks);
+        }
         oval(head,locks,side*.068,-.069,front(side*.068,-.069)+.003,.012,.025,.004);
       }
       box(.031,-.055,.058,.063,.043,.005,mat(0xab4334),arms[0]);
