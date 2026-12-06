@@ -10,6 +10,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   const I = (pl, en) => ({pl, en});
   const localized = value => tr(value.pl, value.en);
   const items = {
+    signalTrace:{title:I('Zapis anomalii','Anomaly reading'),body:I('Lampy znów świecą, ale przenośny odbiornik pokazuje powtarzający się impuls. Coś zakłóca radio niezależnie od awarii prądu. Ślad prowadzi w stronę lasu.','The lights are back, but the portable receiver still detects a repeating pulse. Something is interfering independently of the blackout. The trail leads toward the woods.')},
     fuseA: {title:I('Bezpiecznik z ciężarówki','Truck fuse'), body:I('Cała wkładka ceramiczna. Powinna pasować do szafki stacji.','The ceramic insert is intact. It should fit the power cabinet.')},
     fuseB: {title:I('Bezpiecznik ze skrzynki','Toolbox fuse'), body:I('Zapasowa wkładka do drugiego gniazda w szafce zasilania.','Spare insert for the second slot in the power cabinet.')},
     willNote: {note:true, title:I('Notatka Willa','Will’s note'), body:I('Alex, jeśli radio zacznie nadawać samo, sprawdź rejestrator. Trzy nagrane impulsy nachodzą na siebie. Mike mówi, że pod nimi jest jeszcze jeden sygnał. Żeby go odsłonić, odtwórz je tak: 3 → 1 → 2.\n\nZnaczniki leżą przy kamieniach na ścieżce. Weź wszystkie trzy.\n\n— Will','Alex, if the radio starts transmitting on its own, check the recorder. The three recorded bursts overlap. Mike says there’s another signal underneath. To uncover it, play them in this order: 3 → 1 → 2.\n\nThe markers are by the stones along the trail. Take all three.\n\n— Will')},
@@ -90,18 +91,18 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     [I('Rozdziały ukończone','Chapters complete'),[]]
   ];
   const coordinates = {
-    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[11.0,-.10],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
+    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[13.6,-.10],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
     joyceShed:[-21.1,-24.4],willNote:[-20.10,-25.32],will:[-15.35,-29.3],
     markerA:[-16.7,-32.8],markerB:[-9.4,-36.75],markerC:[-3.85,-40.6],mike:[12.1,-35.6],recorder:[10.4,-35.65],
     hopperRelay:[-11.17,-29.55],eleven:[1.22,-42.35],relay1:[4.6,-40.65],relay2:[-4.9,-41.0],relay3:[.15,-47.1],
     willSafe:[-1.6,-40.1],joyceEnd:api.shopPoint?api.shopPoint(-1.2,1.85):[-12.6,22.65],finalLetter:api.shopPoint?api.shopPoint(.80,.18):[-10.60,20.98],hopperEnd:api.shopPoint?api.shopPoint(2.17,2.82):[-9.23,23.62],
-    frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.02,31.4],arcade:[-11.5,4.65],map:[-11,-21.5],photo:[-13.25,-31.2],
-    key:[-24.65,-20.3],mixtape:[7.6,-38.9],dispatch:[15.7,-4.7]
+    frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.65,33.05],arcade:[-14.1,4.72],map:[-11,-21.5],photo:[-13.25,-31.2],
+    key:[-16.2,-9.12],mixtape:[7.6,-38.9],dispatch:[15.7,-4.7],signalTrace:[12.2,-4.75]
   };
   const entries = {};
   const bag = new Set();
   const heard = new Set();
-  let step = 0, relayCount = 0, mode = '', panelCleanup = null, lastSpeaker = '', speakingUntil = 0;
+  let step = 0, relayCount = 0, mode = '', panelCleanup = null, lastSpeaker = '', speakingUntil = 0, pendingConversation=null, lastAnimTime=null;
 
   function safePoint(point) {
     if (pass(...point)) return point;
@@ -294,6 +295,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       return;
     }
 
+    if(id==='signalTrace'){box(0,.15,0,.24,.25,.16,mat(0x454947),group);box(0,.18,.087,.15,.08,.012,emissive(0x8dbb9e,.4),group);for(let i=0;i<5;i++)box(-.07+i*.035,.105,.087,.017,.025,.012,mat(0x777d77),group);cyl(-.08,.40,-.03,.008,.28,mat(0x999e96),group);return;}
     if(id==='arcade'){
       cyl(0,.044,0,.09,.032,mat(0xb69b59,.56),group);
       box(0,.063,0,.017,.007,.102,mat(0x827346),group).rotation.y=.43;
@@ -322,10 +324,13 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const person=people[id];
     const model=person?avatar(person,group):null;if(api.floorAt&&id!=='willNote'&&id!=='finalLetter')group.position.y=api.floorAt(position[0],position[1]);
     const indicator=!person&&id!=='radio'&&id!=='power'&&id!=='recorder'?pickupModel(id,group):null;
-    entries[id]={id, position, group, person, model, indicator};
+    if(id==='arcade'||id==='key')group.position.y+=.40;
+    entries[id]={id, position, group, person, model, indicator,homeY:group.position.y,departure:null,retired:false};
   }
 
   function load(saved) {
+    pendingConversation=null;lastAnimTime=null;speakingUntil=0;
+    for(const entry of Object.values(entries)){entry.departure=null;entry.retired=false;entry.group.position.set(entry.position[0],entry.homeY,entry.position[1]);}
     bag.clear();
     heard.clear();
     step=0;
@@ -347,6 +352,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       if(step>=16)relayCount=3;
     }
     lastSpeaker='';
+    for(const entry of Object.values(entries))if(entry.person){const range=worldWindows[entry.id];entry.group.visible=!!range&&step>=range[0]&&step<=range[1];}
     updateWorld();
   }
   function snapshot() {
@@ -364,7 +370,8 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   function updateWorld(){
     for(const [id,entry] of Object.entries(entries)){
       const range=worldWindows[id];
-      if(range)entry.group.visible=step>=range[0]&&step<=range[1];
+      if(range){const should=step>=range[0]&&step<=range[1];if(should){entry.group.visible=true;entry.retired=false;}else if(entry.group.visible&&!entry.retired&&entry.model&&!entry.departure){entry.departure={wait:.65,route:null,phase:0,settled:false};}else if(!entry.departure)entry.group.visible=false;}
+      else if(id==='signalTrace')entry.group.visible=step===5&&!bag.has(id);
       else if(optional.includes(id))entry.group.visible=!bag.has(id);
       else if(id.startsWith('relay'))entry.group.visible=step>=12;
       else entry.group.visible=goals[step][1].includes(id)&&!bag.has(id);
@@ -378,6 +385,8 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     if(step===7)api.chapter(tr('ROZDZIAŁ DRUGI','CHAPTER TWO'),tr('Druga strona sygnału','The Other Side of the Signal'));
   }
   function activeEntries(){
+    if(pendingConversation)return [];
+    if(step===5&&!bag.has('signalTrace'))return [entries.signalTrace];
     const active=goals[step][1].filter(id=>!bag.has(id)&&(step!==13||Number(id.at(-1))>relayCount));
     return active.map(id=>entries[id]);
   }
@@ -390,8 +399,8 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   function nav(){
     const active=activeEntries();
     const priority=step===13?active.slice(0,1):active;
-    const target=nearest(priority)||nearest(optional.filter(id=>!bag.has(id)).map(id=>entries[id]));
-    let name=localized(goals[step][0]);
+    const target=nearest(priority);
+    let name=pendingConversation?tr('Wysłuchaj rozmowy','Listen to the conversation'):step===5&&!bag.has('signalTrace')?tr('Sprawdź zakłócenia przy stacji','Investigate the interference at the station'):localized(goals[step][0]);
     if([2,8,13].includes(step)){
       const total=goals[step][1].length;
       const done=step===13?relayCount:total-active.length;
@@ -404,12 +413,13 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
       nearby:nearby(active),
       title:name,
       index:step+1,total:goals.length,kind:target?.entry.person?'talk':target?.entry.id?.startsWith('fuse')?'collect':target?.entry.id?.startsWith('relay')?'signal':'investigate',
-      reason:localized(leads[step]),
+      reason:pendingConversation?tr('Nowy trop po zakończeniu rozmowy','New lead after the conversation'):step===5&&!bag.has('signalTrace')?tr('Zasilanie wróciło, ale odbiornik nadal rejestruje echo.','Power is restored, but the receiver still detects an echo.'):localized(leads[step]),
       chapter:step<7?tr('1 / ZAGINIONA CZĘSTOTLIWOŚĆ','1 / THE LOST FREQUENCY'):tr('2 / DRUGA STRONA SYGNAŁU','2 / THE OTHER SIDE OF THE SIGNAL'),
       collected:optional.filter(id=>bag.has(id)).length
     };
   }
   function nearby(active=activeEntries()){
+    if(pendingConversation)return null;
     const candidates=[...active,...optional.filter(id=>!bag.has(id)).map(id=>entries[id])];
     const reachable=candidates.filter(entry=>{const [x,z]=entry.position;return Math.hypot(camera.position.x-x,camera.position.z-z)<2.1&&(!api.clearInteraction||api.clearInteraction(camera.position.x,camera.position.z,x,z));});
     const found=nearest(reachable);return found?found.entry:null;
@@ -504,7 +514,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const label=document.createElement('label');
     const dial=document.createElement('input');dial.type='range';dial.min=1;dial.max=12;dial.value=2;
     dial.setAttribute('aria-label',tr('Kanał','Channel'));
-    const confirm=button(tr('Odbierz transmisję','Receive transmission'),()=>{api.fx('radio');close();advance();speak('mike-call');});
+    const confirm=button(tr('Odbierz transmisję','Receive transmission'),()=>{api.fx('radio');close();speak('mike-call');pendingConversation={step,wait:.35};});
     function update(){
       const value=Number(dial.value);
       label.textContent=tr('Kanał ','Channel ')+value;
@@ -601,6 +611,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const entry=nearby();
     if(!entry)return;
     const {id}=entry;
+    if(id==='signalTrace'){add(id);api.sync();api.toast(tr('Echo nadal trwa — sprawdź szopę','The echo persists — investigate the shed'));return;}
     if(optional.includes(id)){
       add(id,items[id].note);
       if(items[id].note)read(id);
@@ -611,11 +622,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     if(id==='eleven'&&step===14){stabilize();return;}
     if(entry.person){
       if(id==='lucas')add('circuit',true);
-      advance();speak(talk[id]);api.focusPerson?.(entry.group.position);
-      if(step===goals.length-1){
-        api.fx('finale');
-        api.toast(tr('Sprawa 071 · podsumowanie w ekwipunku','Case 071 · summary in your inventory'));
-      }
+      speak(talk[id]);pendingConversation={step,wait:.45};api.focusPerson?.(entry.group.position);api.sync();
       return;
     }
     if(id.startsWith('relay')){
@@ -633,22 +640,60 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     if(goals[step][1].every(key=>bag.has(key)))advance();
     if(items[id].note)read(id);
   }
+  // Find a local collision-free exit. Never remove an actor while the camera is watching.
+  function exitRoute(entry){
+    const origin=[entry.group.position.x,entry.group.position.z],cell=.65,queue=[{x:0,z:0,p:-1}],seen=new Set(['0,0']);let best=0,bestScore=-Infinity;
+    for(let i=0;i<queue.length&&i<1100;i++){
+      const n=queue[i],wx=origin[0]+n.x*cell,wz=origin[1]+n.z*cell,d=Math.hypot(n.x,n.z)*cell;
+      const score=d+Math.min(12,Math.hypot(wx-camera.position.x,wz-camera.position.z))*.36;
+      if(d>=3.0&&score>bestScore){best=i;bestScore=score}
+      if(d>=9)continue;
+      for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=n.x+dx,nz=n.z+dz,k=nx+','+nz;if(seen.has(k))continue;seen.add(k);
+        const tx=origin[0]+nx*cell,tz=origin[1]+nz*cell;if(!pass(tx,tz)||!pass((wx+tx)/2,(wz+tz)/2))continue;queue.push({x:nx,z:nz,p:i});
+      }
+    }
+    const route=[];for(let i=best;i>0;i=queue[i].p){const n=queue[i];route.unshift([origin[0]+n.x*cell,origin[1]+n.z*cell])}return route;
+  }
   function animate(time){
-    for(const {group,model,person} of Object.values(entries)){
-      if(!group.visible||!model)continue;
+    const dt=lastAnimTime===null?0:Math.min(.06,Math.max(0,time-lastAnimTime));lastAnimTime=time;
+    if(api.isPlaying&&!api.isPlaying())return;
+    if(pendingConversation&&!(api.dialogueBusy?.()??performance.now()<speakingUntil)){
+      pendingConversation.wait-=dt;
+      if(pendingConversation.wait<=0){const previous=pendingConversation.step;pendingConversation=null;if(step===previous){advance();if(step===goals.length-1){api.fx('finale');api.toast(tr('Sprawa 071 · podsumowanie w ekwipunku','Case 071 · summary in your inventory'))}}}
+    }
+    for(const entry of Object.values(entries)){
+      const {group,model,person}=entry;if(!group.visible||!model)continue;
       const dx=camera.position.x-group.position.x,dz=camera.position.z-group.position.z,d=Math.hypot(dx,dz);
-      if(d<11){let angle=Math.atan2(dx,dz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*.065}
-      const talking=person===lastSpeaker&&performance.now()<speakingUntil;
+      let walking=false,phase=0;const dep=entry.departure;
+      if(dep){
+        dep.wait-=dt;
+        if(dep.wait<=0&&!dep.settled){
+          if(!dep.route)dep.route=exitRoute(entry);
+          const target=dep.route[0];
+          if(target){const vx=target[0]-group.position.x,vz=target[1]-group.position.z,dist=Math.hypot(vx,vz),move=Math.min(dist,dt*1.22);
+            if(dist>.015){const a=Math.atan2(vx,vz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*9);group.position.x+=vx/dist*move;group.position.z+=vz/dist*move;dep.phase+=move*5.7;walking=true;phase=dep.phase;}
+            if(dist<=move+.015)dep.route.shift();
+            group.position.y=api.floorAt?.(group.position.x,group.position.z)||0;
+          }else dep.settled=true;
+        }
+        if(dep.settled&&d>20){const projected=group.position.clone();projected.y+=.9;projected.project(camera);if(projected.z>1||projected.z<-1||Math.abs(projected.x)>1.25||Math.abs(projected.y)>1.25){entry.retired=true;entry.departure=null;group.visible=false;continue}}
+      }else if(d<11){let angle=Math.atan2(dx,dz)-group.rotation.y;group.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*5)}
+      const talking=person===lastSpeaker&&(api.dialogueBusy?.()??performance.now()<speakingUntil)&&!dep;
       const f=time*2.8+group.position.x;
-      model.body.position.y=.006*Math.sin(f);
-      model.body.rotation.z=.012*Math.sin(f*.56);
-      model.head.rotation.x=talking?.025+.045*Math.sin(f*1.6):.016*Math.sin(f*.52);
-      model.head.rotation.y=.035*Math.sin(f*.6);
-      model.mouth.scale.y=.0025*(talking?1.1+1.5*Math.abs(Math.sin(time*16)):1);for(const lid of model.eyelids)lid.visible=((time+group.position.x*.37)%4.8+4.8)%4.8<.12;
+      model.body.position.y=walking?.019*(1-Math.cos(phase*2)):.004*Math.sin(f);
+      model.body.rotation.z=walking?.025*Math.sin(phase):.008*Math.sin(f*.56);
+      model.head.rotation.x=talking?.025+.045*Math.sin(f*1.6):walking?-.02+.023*Math.sin(phase*2):.016*Math.sin(f*.52);
+      model.head.rotation.y=walking?0:.025*Math.sin(f*.6);
+      model.mouth.scale.y=.0025*(talking?1.1+1.5*Math.abs(Math.sin(time*16)):1);
+      for(const lid of model.eyelids)lid.visible=((time+group.position.x*.37)%4.8+4.8)%4.8<.12;
+      for(const [i,leg] of model.legs.entries()){let p=phase+i*Math.PI;leg.rotation.x+=( (walking?.48*Math.sin(p):0)-leg.rotation.x)*Math.min(1,dt*13);leg.position.y=.78+(walking?.025*Math.max(0,Math.cos(p)):0)}
       for(const [i,arm] of model.arms.entries()){
-        arm.rotation.x+=( (talking?-.18-.16*Math.sin(f*1.5+i):.035*Math.sin(f+i))-arm.rotation.x)*.09;
-        arm.rotation.z+=( (i===0?-1:1)*(talking?.26+.07*Math.sin(f):.17)-arm.rotation.z)*.09;
-        arm.userData.elbow.rotation.x=talking?-.35-.20*Math.sin(f+i):-.045;
+        const p=phase+i*Math.PI,gesture=Math.sin(f*1.05+i);
+        const desired=walking?-.40*Math.sin(p):talking?-.18-.14*gesture:.018*Math.sin(f+i);
+        arm.rotation.x+=(desired-arm.rotation.x)*Math.min(1,dt*9);
+        arm.rotation.z+=((i===0?-1:1)*(talking?.22+.05*Math.sin(f):.15)-arm.rotation.z)*Math.min(1,dt*8);
+        const elbow=walking?-.18-.12*Math.max(0,Math.sin(p)):talking?-.36-.16*Math.sin(f+i):-.045;
+        arm.userData.elbow.rotation.x+=(elbow-arm.userData.elbow.rotation.x)*Math.min(1,dt*9);
       }
     }
   }
@@ -656,6 +701,6 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
   return {load,snapshot,legacyStage,nav,actionLabel,interact,inventory,close,animate,
     soundPhase:()=>step<5?1:step<12?2:step<15?3:4,
     repaired:()=>step>=5, anomalyOpen:()=>step>=7&&step<=14, finished:()=>step===goals.length-1,
-    optionalPoints:()=>optional.filter(id=>!bag.has(id)).map(id=>entries[id].position),
+    optionalPoints:()=>[],
     markers:()=>{const active=activeEntries();return (step===13?active.slice(0,1):active).map(entry=>entry.position);}};
 };
