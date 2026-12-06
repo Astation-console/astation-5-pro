@@ -38,7 +38,7 @@ window.createHawkinsSound = function createHawkinsSound() {
       noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*1.1),ctx.sampleRate);
       const data=noiseBuffer.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-      buildFootsteps();timer=window.setInterval(schedule,90);
+      loadFootsteps();timer=window.setInterval(schedule,90);
       window.addEventListener('pagehide',()=>{
         clearInterval(timer);timer=null;
         if(ctx.state==='running')ctx.suspend().catch(()=>{});
@@ -96,45 +96,31 @@ window.createHawkinsSound = function createHawkinsSound() {
       next+=cue.pace;step++;
     }
   }
-  function buildFootsteps(){
-    const specs={
-      asphalt:{dur:.20,body:103,hit:.72,grain:.25,scrape:.22,ring:0},
-      concrete:{dur:.18,body:144,hit:.79,grain:.14,scrape:.12,ring:.07},
-      wood:{dur:.29,body:92,hit:.80,grain:.11,scrape:.10,ring:.52},
-      dirt:{dur:.23,body:73,hit:.55,grain:.39,scrape:.26,ring:0},
-      grass:{dur:.26,body:66,hit:.38,grain:.42,scrape:.51,ring:0},
-      leaves:{dur:.33,body:80,hit:.38,grain:.67,scrape:.38,ring:0}
-    };
-    for(const [key,p] of Object.entries(specs)){
-      stepBank[key]=[];
-      for(let variant=0;variant<7;variant++){
-        const dur=p.dur*(.87+Math.random()*.22),sr=ctx.sampleRate,b=ctx.createBuffer(1,Math.ceil(sr*dur),sr),a=b.getChannelData(0);
-        let low=0,mid=0,prev=0;const body=p.body*(.84+Math.random()*.28),bursts=Array.from({length:7},()=>[.014+Math.random()*dur*.66,.005+Math.random()*.014,.15+Math.random()*.7]);
-        for(let i=0;i<a.length;i++){
-          const t=i/sr,n=Math.random()*2-1;low+=(n-low)*.042;mid+=(n-mid)*.23;const hi=n-mid,band=mid-low;
-          const heel=Math.exp(-t*40)*Math.min(1,t*520),toe=t>.055?Math.exp(-(t-.055)*28)*Math.min(1,(t-.055)*180):0;
-          let grit=0;for(const [start,len,amp] of bursts){let d=t-start;if(d>=0&&d<len)grit+=Math.sin(Math.PI*d/len)*amp}
-          const thump=Math.sin(2*Math.PI*(body*t-50*t*t))*Math.exp(-t*42)*Math.min(1,t*250);
-          const woodRing=p.ring*(Math.sin(2*Math.PI*body*2.6*t)+.4*Math.sin(2*Math.PI*body*4.1*t))*Math.exp(-t*17)*.21;
-          const scrape=(band*.66+hi*.32)*Math.exp(-Math.abs(t-.075)*17)*p.scrape;
-          let value=thump*.40*p.hit+(low*.8+band*.52)*(heel+toe*.52)*p.hit+grit*(hi*.58+band*.66)*p.grain+scrape+woodRing;
-          a[i]=Math.max(-.95,Math.min(.95,value*.72))*Math.min(1,(dur-t)*35);
-        }
-        stepBank[key].push(b);
-      }
+  const sampleFallback={};const sampleLast={};
+  function loadFootsteps(){
+    const assets=window.HAWK_FOOTSTEP_OGG||{};
+    for(const [surface,clips] of Object.entries(assets)){
+      stepBank[surface]=[];sampleFallback[surface]=clips;
+      for(const encoded of clips){try{const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));ctx.decodeAudioData(bytes.buffer).then(buffer=>stepBank[surface].push(buffer)).catch(()=>{})}catch(e){}}
     }
   }
+  function footstep(detail,t){
+    const surface=typeof detail==='string'?(detail==='forest'?'leaves':'asphalt'):detail?.surface||'asphalt';
+    const category={asphalt:'concrete',concrete:'concrete',wood:'wood',grass:'grass',leaves:'grass',dirt:'gravel'}[surface]||'concrete';
+    const bank=stepBank[category]||[],fallback=sampleFallback[category]||[];
+    const total=bank.length||fallback.length;if(!total)return;
+    let index=Math.floor(Math.random()*total);if(total>1&&index===sampleLast[category])index=(index+1)%total;sampleLast[category]=index;
+    const gain=detail?.running?.82:.61;
+    if(bank.length){const source=ctx.createBufferSource(),g=ctx.createGain();source.buffer=bank[index];source.playbackRate.value=.97+Math.random()*.06;g.gain.value=gain;source.connect(g);g.connect(fxBus);source.start(t)}
+    else{const audio=new Audio('data:audio/ogg;base64,'+fallback[index]);audio.volume=Math.min(1,gain*settings.effects*.72);audio.play().catch(()=>{})}
+  }
+
   function effect(key,detail){
     if(!ctx||ctx.state!=='running'||muted||settings.effects===0)return;
     const t=ctx.currentTime+.008;
     const oscillator=(type,f,at,d,v,options)=>playOsc(type,f,at,d,v,fxBus,options);
     const hiss=(at,d,v,f,kind)=>noise(at,d,v,f,fxBus,kind);
-    if(key==='step'){
-      const surface=typeof detail==='string'?(detail==='forest'?'leaves':'asphalt'):detail?.surface||'asphalt';
-      const bank=stepBank[surface]||stepBank.asphalt;if(!bank?.length)return;
-      const source=ctx.createBufferSource(),g=ctx.createGain();source.buffer=bank[(stepVariant++ + Math.floor(Math.random()*3))%bank.length];source.playbackRate.value=.94+Math.random()*.13+(detail?.running?.07:0);g.gain.value=(detail?.running?.88:.67)*(.87+Math.random()*.23);source.connect(g);g.connect(fxBus);source.start(t);return;
-    }
-
+    if(key==='step'){footstep(detail,t);return;}
     if(key==='radio'){
       hiss(t,.19,.20,1380);
       [420,550,480].forEach((value,i)=>oscillator('sine',value,t+.12+i*.115,.088,.093));
