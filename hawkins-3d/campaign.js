@@ -90,7 +90,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     [I('Rozdziały ukończone','Chapters complete'),[]]
   ];
   const coordinates = {
-    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[12.0,-.05],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
+    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[11.0,-.10],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
     joyceShed:[-21.1,-24.4],willNote:[-20.10,-25.32],will:[-15.35,-29.3],
     markerA:[-16.7,-32.8],markerB:[-9.4,-36.75],markerC:[-3.85,-40.6],mike:[12.1,-35.6],recorder:[10.4,-35.65],
     hopperRelay:[-11.17,-29.55],eleven:[1.22,-42.35],relay1:[4.6,-40.65],relay2:[-4.9,-41.0],relay3:[.15,-47.1],
