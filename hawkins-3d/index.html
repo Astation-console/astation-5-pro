@@ -203,7 +203,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 @media (orientation:landscape) and (max-height:560px){#marker i{width:20px;height:20px}#hud .compass{min-width:74px;padding:3px 6px}#directionNeedle{width:12px;height:15px}}
 #menu{isolation:isolate}#menuFade{position:absolute;inset:0;background:#05080c;pointer-events:none;z-index:1;opacity:0}#menuScene{position:absolute;right:5%;bottom:7%;z-index:2;font:10px monospace;letter-spacing:.18em;color:#d8c49a;text-shadow:0 2px 6px #000;pointer-events:none}#menu .panel{position:relative;z-index:2}#menu .caseStamp span{animation:casePulse 2.8s ease-in-out infinite}@keyframes casePulse{50%{opacity:.35}}@media(orientation:portrait){#menuScene{bottom:2.5%;right:5%;font-size:8px}}</style></head><body>
 <div id="world"></div><div class="overlay"></div><div class="grain"></div>
-<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.1 / GARAGE OVERHAUL</div></div></div></div>
+<div id="menu"><div id="menuFade"></div><div id="menuScene" aria-hidden="true">HAWKINS · 22:41</div><div class="panel"><div class="menuCopy"><div class="eyebrow">NOUBEK STUDIO / STORY EXPERIENCE</div><div class="caseStamp">CASE FILE <b>071</b> <span>●</span></div><div class="logo">HAWKINS<span class="logo3d">3D</span><small>THE LOST FREQUENCY</small></div><div class="rule"></div><div class="tag">JULY 1985 · INDIANA · NIGHTFALL</div><p class="desc" id="intro">Lipiec 1985. Kiedy w Hawkins gaśnie prąd, radio Alexa zaczyna powtarzać rozmowy, które jeszcze się nie odbyły.</p></div><div class="menuActions"><button class="btn" id="new">NOWA GRA</button><button class="btn alt" id="continue">KONTYNUUJ</button><button class="btn alt" id="chapterInfo">ROZDZIAŁY</button><button class="btn alt" id="menuSettings">USTAWIENIA</button><div id="settingsDrawer" class="hide"><button class="btn alt" id="language">LANGUAGE: PL</button><button class="btn alt" id="quality">GRAFIKA: AUTO</button><button class="btn alt" id="voiceBtn">DUBBING PL</button><button class="btn alt" id="resetSave">WYCZYŚĆ ZAPIS</button></div><div id="chapterDrawer" class="hide"><div id="chapterText"></div></div><div class="foot">NIEOFICJALNA GRA FANOWSKA · ORYGINALNA HISTORIA<br>8.2 / LIVING WORLD</div></div></div></div>
 <div id="voices" class="hide" style="position:absolute;inset:0;z-index:25;background:#080b12f5;display:grid;place-items:center;pointer-events:auto"><div class="panel"><div class="eyebrow">HAWKINS 3D / ELEVENLABS</div><h2 id="voiceTitle">Dubbing polski</h2><p class="desc" id="voiceStatus">Polskie głosy są dołączone do gry.</p><div id="voiceSlots"></div><button id="voiceClose" class="btn">WRÓĆ</button></div></div><div id="hud" class="hud hide"><div class="top"><div class="mission"><div class="missionTop"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h10l3 3h13v15H3zM3 9V5h10l3 4h11v3"/><path d="M9 19h13m-13 4h8"/></svg><small id="chaplabel">ROZDZIAŁ 01 / CEL</small><span id="missionIndex">01</span></div><b id="objective"></b><span id="lead"></span><div class="missionBottom"><span id="distance"></span><span id="evidenceCount"></span></div><div class="missionRail"><i id="missionFill"></i></div></div><div class="hudActions"><button class="hudbtn" id="bagButton" type="button" aria-label="Ekwipunek"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 8V5h10v3M7 10h18l3 5v13H4V15zM4 17h24M11 19v4m10-4v4"/><path d="M8 11v5m16-5v5"/></svg><span id="bagCount">0</span></button><button class="hudbtn" id="pauseBtn" aria-label="Pauza"><span class="pauseGlyph" aria-hidden="true"></span></button></div></div><div class="compass" id="compass"><span id="headingLabel">N</span><i id="directionNeedle"></i><span id="directionRange"></span></div><div class="map"><canvas id="map" width="188" height="188"></canvas></div><div class="reticle"></div><div id="marker"><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z"/><circle cx="14" cy="14" r="3"/><path d="M14 5v4m0 10v4M5 14h4m10 0h4"/></svg></i><span></span></div><div id="sub"><span id="speaker"></span><span id="line"></span></div><div id="prompt" class="prompt hide"></div><div id="toast"></div><div class="desktopHint">WASD · MYSZ / STRZAŁKI · E — INTERAKCJA · F — LATARKA · SHIFT — SPRINT · I — EKWIPUNEK</div></div>
 <div class="controls hide" id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="round" id="run"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM13 11l-5 6-5 1m10-7 6 3 5-2m-10 0-2 9-7 7m7-7 9 2 3 5"/></svg></strong><span>RUN</span></button><button class="round" id="flash"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4h10l4 7-5 5v12h-8V16l-5-5zM7 11h18M12 19h8m-8 4h8"/><path d="M3 5l2 2m24-2-2 2M16 0v2"/></svg></strong><span>LIGHT</span></button><button class="round" id="interact"><strong><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19V9a2 2 0 0 1 4 0v6-9a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v6l1-2a2 2 0 0 1 4 1v6c0 5-4 8-8 8h-3c-3 0-5-2-7-5l-4-7a2 2 0 0 1 3-2z"/></svg></strong><span>USE</span></button></div></div>
 <div id="chapter" class="chapter"><div><small id="chapterNum"></small><h1 id="chapterTitle"></h1></div></div>
@@ -222,7 +222,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="footsteps-field.js?v=62"></script><script src="footsteps-natural.js?v=70"></script><script src="sound.js?v=70"></script>
-<script src="campaign.js?v=810"></script>
+<script src="campaign.js?v=820"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
 const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;const score=window.createHawkinsSound();let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
@@ -300,15 +300,15 @@ function groundTexture(base,kind){const c=document.createElement('canvas');c.wid
 for(let i=0;i<12000;i++){let x=rnd()*512,y=rnd()*512,r=range(.5,3);p.fillStyle=kind==='grass'?['#32412b66','#63734a55','#89866a33','#28362255'][i%4]:kind==='dirt'?['#382e2455','#9d846044','#786b4f55'][i%3]:['#14171a40','#b5b1a425','#64686b35'][i%3];p.beginPath();p.ellipse(x,y,r,kind==='grass'?r*2:r*.7,rnd()*6.28,0,6.28);p.fill()}
 if(kind==='grass'){for(let i=0;i<350;i++){let x=rnd()*512,y=rnd()*512;p.strokeStyle=i%2?'#7c88614d':'#2d3e2a99';p.lineWidth=range(.6,1.3);p.beginPath();p.moveTo(x,y);p.lineTo(x+range(-3,3),y-6);p.stroke()}}
 const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
-for(const [m,col,k,rep] of [[grass,'#48543c','grass',[26,30]],[asphalt,'#35383b','asphalt',[8,40]],[dirt,'#655749','dirt',[6,12]]]){let t=groundTexture(col,k);t.repeat.set(...rep);m.map=t;m.bumpMap=t;m.bumpScale=k==='asphalt'?.009:.021;m.needsUpdate=true}
+for(const [m,col,k,rep] of [[grass,'#59664a','grass',[42,46]],[asphalt,'#35383b','asphalt',[8,40]],[dirt,'#655749','dirt',[6,12]]]){let t=groundTexture(col,k);t.repeat.set(...rep);m.map=t;m.bumpMap=t;m.bumpScale=k==='asphalt'?.009:.021;m.needsUpdate=true}
 
 // Continuous terrain with variation on a neighborhood scale and rolling wooded outskirts.
 const terrain=new T.PlaneGeometry(154,154,100,100);terrain.rotateX(-Math.PI/2);terrain.translate(0,0,-12);
-const tp=terrain.attributes.position,tc=[],tcol=new T.Color(),ta=new T.Color(0x9ca08b),tb=new T.Color(0x566744);
+const tp=terrain.attributes.position,tc=[],tcol=new T.Color(),ta=new T.Color(0xb4b69c),tb=new T.Color(0x798865);
 function outerTerrain(x,z){const edge=Math.max(Math.abs(x)-49,-z-57,z-40,0);return -0.035+Math.min(1,edge/13)**2*(1.9+1.6*Math.sin(x*.15+z*.10)+.9*Math.cos(z*.26))}
 for(let i=0;i<tp.count;i++){let x=tp.getX(i),z=tp.getZ(i);tp.setY(i,outerTerrain(x,z));const broad=.50+.24*Math.sin(x*.19+z*.11)+.16*Math.sin(z*.46-x*.08);tcol.copy(ta).lerp(tb,T.MathUtils.clamp(broad,0,1));tc.push(tcol.r,tcol.g,tcol.b)}
 terrain.setAttribute('color',new T.Float32BufferAttribute(tc,3));terrain.computeVertexNormals();
-const terrainMaterial=grass.clone();terrainMaterial.vertexColors=true;terrainMaterial.color.setHex(0xe4e9d8);terrainMaterial.map=grass.map.clone();terrainMaterial.map.repeat.set(33,33);terrainMaterial.map.needsUpdate=true;terrainMaterial.bumpMap=terrainMaterial.map;
+const terrainMaterial=grass.clone();terrainMaterial.vertexColors=true;terrainMaterial.color.setHex(0xe4e9d8);terrainMaterial.map=grass.map.clone();terrainMaterial.map.repeat.set(48,48);terrainMaterial.map.needsUpdate=true;terrainMaterial.bumpMap=terrainMaterial.map;
 const terrainMesh=new T.Mesh(terrain,terrainMaterial);terrainMesh.receiveShadow=true;scene.add(terrainMesh);
 // Single cross-shaped road: no intersecting slabs, uniform world-space UVs.
 const roadPositions=[],roadUV=[],roadIndices=[];
@@ -860,6 +860,17 @@ for(const x of [-1.08,0,1.08]){
 plaque(powerModel,'071',0,.86,-.29,.44,.23);
 plaque(powerModel,'HAWKINS POWER',0,1.82,-.289,1.68,.22);
 const power=box(0,1.16,-.295,.14,.08,.052,emissive(0xdd4d4a,2),powerModel);
+const dialMetal=mat(0x9da6a0,.42),dialBlack=mat(0x292f2e,.85);
+for(const x of [-1.08,1.08]){
+ roundedBox(x,1.12,-.304,.40,.41,.035,.012,dialBlack,powerModel);
+ for(const side of [-1,1])for(const y of [.95,1.29])facingCylinder(powerModel,x+side*.17,y,-.274,.013,.012,dialMetal);
+ facingCylinder(powerModel,x,1.16,-.274,.087,.033,dialMetal);
+ facingCylinder(powerModel,x,1.16,-.248,.065,.019,mat(0x39423f,.65));
+ const pointer=box(x,1.17,-.233,.024,.10,.018,mat(0xbeb99f),powerModel);pointer.rotation.z=x<0?-.63:.45;
+ for(let i=0;i<5;i++){let a=-1.1+i*.55;const tick=box(x+Math.sin(a)*.133,1.16+Math.cos(a)*.133,-.248,.012,.027,.009,dialMetal,powerModel);tick.rotation.z=-a}
+ for(const [i,c] of [0xa6ad83,0x765844,0x698b78].entries()){facingCylinder(powerModel,x-.10+i*.10,.98,-.272,.031,.023,dialMetal);facingCylinder(powerModel,x-.10+i*.10,.98,-.251,.019,.012,emissive(c,.38))}
+}
+
 for(const x of [-1.17,1.17]){
   equipmentCable(powerModel,[[x,.48,-.38],[x,.25,-.28],[x,.15,.16],[x*1.42,.15,.34]],.034);
 }
@@ -958,7 +969,9 @@ for(const side of [-1,1]){
   }
 }
 box(0,1.236,.015,.466,.007,.012,rubberCase,field);
-for(let i=0;i<5;i++)box(-.35+i*.10,1.202,.184,.070,.042,.064,i===0?mat(0xa2433b):agedSteel,field);
+for(let i=0;i<5;i++){const x=-.35+i*.10;roundedBox(x,1.202,.184,.080,.045,.075,.009,dialBlack,field);roundedBox(x,1.227,.184,.060,.026,.057,.006,i===0?mat(0xa2433b):agedSteel,field);box(x,1.242,.184,.024,.003,.006,mat(0xc9c5b7),field);}
+for(const x of [.18,.36]){cyl(x,1.205,.18,.057,.04,dialMetal,field);cyl(x,1.245,.18,.043,.045,dialBlack,field);box(x,1.270,.185,.008,.003,.047,mat(0xe1d7bc),field);}
+
 box(.26,1.013,.312,.13,.048,.025,emissive(0xe65646,1.28),field);
 equipmentCable(field,[[.46,1.03,-.21],[.61,.92,-.26],[.73,.36,-.33],[.75,.11,-.60],[.88,.08,-.92]]);
 solid(field,0,0,1.33,.91);
@@ -977,6 +990,11 @@ for(const side of [-1,1]){
 roundedBox(0,1.26,.08,.86,.75,.44,.039,enamel,relay);
 plaque(relay,'071',0,1.43,.327,.44,.23);
 box(.16,1.17,.314,.11,.055,.046,emissive(0xfab454,1.2),relay);
+roundedBox(-.20,1.18,.319,.22,.24,.036,.012,dialBlack,relay);
+facingCylinder(relay,-.20,1.18,.347,.062,.032,dialMetal);
+const relayHandle=box(-.20,1.19,.385,.034,.132,.047,dialBlack,relay);relayHandle.rotation.z=-.42;
+for(const y of [1.08,1.28])facingCylinder(relay,-.275,y,.347,.013,.010,dialMetal);
+
 beamBetween([0,2.9,-.27],[0,4.88,-.27],.031,agedSteel,relay);
 for(let i=0;i<5;i++){
   const half=.68-i*.078;
@@ -1139,8 +1157,29 @@ for(const [x,z] of [[-3.7,-44.5],[3.1,-44.6],[-4.5,-47.6],[4.4,-47.4]]){
 }
 let glow=new T.PointLight(0xff334e,32,12,1.7);glow.position.set(locations.anomaly[0],2.06,locations.anomaly[1]-.5);scene.add(glow);
 // Instanced roadside vegetation and leaf litter: hundreds of details with few draw calls.
-const dummy=new T.Object3D();const bladeG=new T.BufferGeometry();bladeG.setAttribute('position',new T.Float32BufferAttribute([-.045,0,0,.045,0,0,.025,.13,.025,-.045,0,0,.025,.13,.025,0,.27,.09,-.045,0,0,0,.27,.09,-.04,.12,.02],3));bladeG.computeVertexNormals();let grassBlades=new T.InstancedMesh(bladeG,new T.MeshStandardMaterial({color:0x77835b,side:T.DoubleSide,roughness:1}),1800),leafBits=new T.InstancedMesh(new T.CircleGeometry(.075,5),new T.MeshStandardMaterial({color:0x83715a,roughness:1,side:T.DoubleSide}),650);let gi=0,li=0;const shadeColor=new T.Color();
-for(let i=0;i<4400&&gi<1800;i++){let x=range(-42,42),z=range(-53,38);if(!canPlant(x,z,.43))continue;dummy.position.set(x,.003,z);dummy.rotation.set(0,rnd()*6.28,0);dummy.scale.set(range(.7,1.55),range(.45,1.45),range(.6,1.4));dummy.updateMatrix();grassBlades.setMatrixAt(gi,dummy.matrix);shadeColor.setHSL(range(.19,.28),range(.22,.40),range(.27,.44));grassBlades.setColorAt(gi++,shadeColor);if(li<650){dummy.rotation.set(-Math.PI/2,0,rnd()*6.28);dummy.scale.set(range(.6,1.5),range(.4,1.0),1);dummy.position.y=.008;dummy.updateMatrix();leafBits.setMatrixAt(li,dummy.matrix);shadeColor.setHSL(range(.07,.14),.3,range(.24,.44));leafBits.setColorAt(li++,shadeColor)}}
+const dummy=new T.Object3D(),grassClock={value:0};
+function foliageBladeGeometry(kind){
+ const positions=[],colors=[],idx=[];const col=new T.Color();
+ function leaf(x,z,a,h,w,bend,steps=4){const base=positions.length/3,dx=Math.sin(a),dz=Math.cos(a);
+  for(let i=0;i<=steps;i++){const t=i/steps,half=w*Math.pow(1-t,.72)*.5+.0004;
+   const cx=x+dx*bend*t*t,cz=z+dz*bend*t*t,y=h*(t-.13*t*t);
+   for(const side of [-1,1]){positions.push(cx+dz*half*side,y,cz-dx*half*side);col.setRGB(.43+t*.49,.48+t*.47,.35+t*.53);colors.push(col.r,col.g,col.b);}
+   if(i){const n=base+i*2;idx.push(n-2,n-1,n,n,n-1,n+1)}
+  }
+ }
+ if(kind==='grass'){for(let i=0;i<7;i++){const a=i*2.399;leaf(Math.sin(a)*.024,Math.cos(a)*.024,a,.11+(i%4)*.036,.016+(i%3)*.005,.047+(i%3)*.024)}}
+ else{for(let i=0;i<5;i++){const a=i*1.257,dx=Math.sin(a),dz=Math.cos(a);for(let n=1;n<5;n++){let t=n/5;for(const side of [-1,1])leaf(dx*t*.15,dz*t*.15,a+side*1.02,.08+.14*t,.031*(1-.5*t),.055*(1-.4*t),3)}}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+function plantMaterial(){const m=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.96});m.onBeforeCompile=shader=>{shader.uniforms.grassTime=grassClock;shader.vertexShader='uniform float grassTime;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat wx=instanceMatrix[3].x; float wz=instanceMatrix[3].z; float wind=sin(grassTime*1.7+wx*.5+wz*.31)+.35*sin(grassTime*3.2+wz*.72); transformed.x+=wind*position.y*position.y*.7; transformed.z+=cos(grassTime*1.15+wx*.27)*position.y*position.y*.5;\n#endif');};return m}
+const bladeG=foliageBladeGeometry('grass'),grassMat=plantMaterial();
+let grassBlades=new T.InstancedMesh(bladeG,grassMat,3400),leafBits=new T.InstancedMesh(new T.CircleGeometry(.075,5),new T.MeshStandardMaterial({color:0x9a8974,roughness:1,side:T.DoubleSide}),650);let gi=0,li=0;const shadeColor=new T.Color();
+for(let i=0;i<14000&&gi<3400;i++){let x=range(-42,42),z=range(-53,38);if(!canPlant(x,z,.37))continue;
+ const density=.55+.23*Math.sin(x*.72+z*.35)+.16*Math.sin(z*.89-x*.28);if(rnd()>density)continue;
+ dummy.position.set(x,.001,z);dummy.rotation.set(0,rnd()*6.28,0);dummy.scale.set(range(.7,1.42),range(.60,1.21),range(.7,1.4));dummy.updateMatrix();grassBlades.setMatrixAt(gi,dummy.matrix);shadeColor.setHSL(range(.19,.255),range(.22,.43),range(.33,.51));grassBlades.setColorAt(gi++,shadeColor);
+ if(li<650&&z<-22){dummy.rotation.set(-Math.PI/2,0,rnd()*6.28);dummy.scale.set(range(.6,1.5),range(.4,1.0),1);dummy.position.y=.008;dummy.updateMatrix();leafBits.setMatrixAt(li,dummy.matrix);shadeColor.setHSL(range(.07,.14),.3,range(.24,.44));leafBits.setColorAt(li++,shadeColor)}
+}
+
 grassBlades.count=gi;leafBits.count=li;grassBlades.instanceMatrix.needsUpdate=true;leafBits.instanceMatrix.needsUpdate=true;scene.add(grassBlades,leafBits);
 const contactCanvas=document.createElement('canvas');contactCanvas.width=contactCanvas.height=64;let cctx=contactCanvas.getContext('2d'),cg=cctx.createRadialGradient(32,32,0,32,32,32);cg.addColorStop(0,'rgba(0,0,0,.64)');cg.addColorStop(.55,'rgba(0,0,0,.24)');cg.addColorStop(1,'rgba(0,0,0,0)');cctx.fillStyle=cg;cctx.fillRect(0,0,64,64);let contactMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(contactCanvas),transparent:true,depthWrite:false,opacity:.75});for(let o of obstacles){let w=o.w*2,d=o.d*2;if(w>14||d>14)continue;let sh=mesh(new T.PlaneGeometry(w+1.5,d+1.5),contactMat,o.x,.066,o.z);sh.rotation.x=-Math.PI/2}
 for(let z=-28;z<39;z+=2.6){if(Math.abs(z+18)<4.4||Math.abs(z-19.2)<1.02)continue;for(let side of [-1,1]){box(side*6,.161,z,1.55,.006,.025,mat(0x505456));if(z%5<2.6)box(side*4.74,.043,z,.07,.008,.88,mat(0x9e9d8b))}}
@@ -1516,7 +1555,21 @@ function pass(x,z){if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>49-P
 function npcPass(x,z){if(!pass(x,z))return false;for(const o of obstacles){const dx=Math.max(0,Math.abs(x-o.x)-o.hw),dz=Math.max(0,Math.abs(z-o.z)-o.hd);if(dx*dx+dz*dz<.40*.40)return false}return true}
 function clearInteraction(ax,az,bx,bz){const vx=bx-ax,vz=bz-az,len=Math.hypot(vx,vz);if(len<.05)return true;
 for(const o of obstacles){let lo=0,hi=Math.max(0,1-.10/len);for(const [p,v,min,max] of [[ax,vx,o.x-o.hw,o.x+o.hw],[az,vz,o.z-o.hd,o.z+o.hd]]){if(Math.abs(v)<1e-8){if(p<min||p>max){lo=1;hi=0;break}}else{let a=(min-p)/v,b=(max-p)/v;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);if(lo>hi)break}}if(lo<=hi&&hi>.001)return false}return true}
-function movePlayer(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075)),sx=dx/n,sz=dz/n,p=camera.position;for(let i=0;i<n;i++){const nx=p.x+sx,nz=p.z+sz;if(pass(nx,nz)){p.x=nx;p.z=nz;continue}const canX=pass(nx,p.z),canZ=pass(p.x,nz);if(Math.abs(sx)>=Math.abs(sz)){if(canX)p.x=nx;if(pass(p.x,nz))p.z=nz}else{if(canZ)p.z=nz;if(pass(nx,p.z))p.x=nx}}}
+function movePlayer(dx,dz){
+ const p=camera.position,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.055)),sx=dx/n,sz=dz/n;
+ function legal(x,z){return pass(x,z)&&floorAt(x,z)-floorAt(p.x,p.z)<=.31}
+ for(let i=0;i<n;i++){
+  const nx=p.x+sx,nz=p.z+sz;if(legal(nx,nz)){p.x=nx;p.z=nz;continue}
+  let ax=sx,az=sz;
+  for(const o of obstacles){const cx=Math.max(o.x-o.hw,Math.min(o.x+o.hw,nx)),cz=Math.max(o.z-o.hd,Math.min(o.z+o.hd,nz));let vx=nx-cx,vz=nz-cz,d=Math.hypot(vx,vz);
+   if(d>=PLAYER_RADIUS||d<1e-6)continue;vx/=d;vz/=d;const into=ax*vx+az*vz;if(into<0){ax-=into*vx;az-=into*vz}
+  }
+  if(Math.hypot(ax,az)>.0001&&legal(p.x+ax,p.z+az)){p.x+=ax;p.z+=az;continue}
+  if(Math.abs(sx)>=Math.abs(sz)){if(legal(p.x+sx,p.z))p.x+=sx;if(legal(p.x,p.z+sz))p.z+=sz}
+  else{if(legal(p.x,p.z+sz))p.z+=sz;if(legal(p.x+sx,p.z))p.x+=sx}
+ }
+}
+
 // Merge opaque scenery in local cells. Moving and transparent models retain their own meshes.
 function batchScenery() {
   const entries=new Map();
@@ -1589,9 +1642,9 @@ yardFence([[16.9,9.0],[18.6,9.0],[18.6,19.1],[16.9,19.1]]);
 
 const shrubMat=mat(0x405636,.97),shrubLight=mat(0x63714a,.97);
 for(const [x,z] of [[-16,24],[16,23],[-22,13],[20,-5],[-19,-10],[17,-26],[-16,-39],[20,-40]]){if(!canPlant(x,z,1.05))continue;for(let i=0;i<5;i++){let a=i*2.399;mesh(foliageGeo,i%2?shrubMat:shrubLight,x+Math.cos(a)*.37,.37,z+Math.sin(a)*.37,.43,.38,.45)}}
-const plantGeo=new T.BufferGeometry(),pv=[];for(let i=0;i<7;i++){let a=i*2.399,dx=Math.sin(a),dz=Math.cos(a);pv.push(-dz*.024,0,dx*.024,dz*.024,0,-dx*.024,dx*.15,.22+i%3*.045,dz*.15)}plantGeo.setAttribute('position',new T.Float32BufferAttribute(pv,3));plantGeo.computeVertexNormals();
-const groundPlants=new T.InstancedMesh(plantGeo,new T.MeshStandardMaterial({color:0x75875b,roughness:1,side:T.DoubleSide}),900);let plantCount=0;const pDummy=new T.Object3D();
-for(let i=0;i<3600&&plantCount<900;i++){let x=range(-38,38),z=range(-53,38);if(!canPlant(x,z)||!['grass','leaves'].includes(surfaceAt(x,z)))continue;pDummy.position.set(x,.012,z);pDummy.rotation.set(0,rnd()*6.28,0);pDummy.scale.setScalar(range(.65,1.45));pDummy.updateMatrix();groundPlants.setMatrixAt(plantCount++,pDummy.matrix)}groundPlants.count=plantCount;groundPlants.instanceMatrix.needsUpdate=true;scene.add(groundPlants);
+const plantGeo=foliageBladeGeometry('grass'),groundPlants=new T.InstancedMesh(plantGeo,grassMat,600);let plantCount=0;const pDummy=new T.Object3D();
+for(let i=0;i<3800&&plantCount<600;i++){let x=range(-38,38),z=range(-53,38);if(!canPlant(x,z,.45)||!['grass','leaves'].includes(surfaceAt(x,z)))continue;pDummy.position.set(x,.002,z);pDummy.rotation.set(0,rnd()*6.28,0);pDummy.scale.set(range(.85,1.5),range(1.05,1.65),range(.85,1.5));pDummy.updateMatrix();groundPlants.setMatrixAt(plantCount,pDummy.matrix);shadeColor.setHSL(range(.19,.27),.32,range(.30,.46));groundPlants.setColorAt(plantCount++,shadeColor)}groundPlants.count=plantCount;groundPlants.instanceMatrix.needsUpdate=true;scene.add(groundPlants);
+
 // First-aid cabinet, a visible workshop prop only, no health-system changes.
 const kit=new T.Group();workshopModel.add(kit);kit.position.set(-2.30,1.47,-2.445);
 const kitWhite=mat(0xd2d4c7,.68),kitDark=mat(0x4c5550,.76);
@@ -1607,10 +1660,10 @@ cardMesh.instanceMatrix.needsUpdate=true;cardMesh.receiveShadow=true;scene.add(c
 // Realistic asphalt wear and a light-reflecting road shoulder, not a featureless slab.
 const wearCanvas=document.createElement('canvas');wearCanvas.width=256;wearCanvas.height=512;const wc=wearCanvas.getContext('2d');const wg=wc.createLinearGradient(0,0,256,0);wg.addColorStop(0,'rgba(14,17,18,0)');wg.addColorStop(.24,'rgba(14,17,18,.24)');wg.addColorStop(.68,'rgba(14,17,18,.16)');wg.addColorStop(1,'rgba(14,17,18,0)');wc.fillStyle=wg;wc.fillRect(0,0,256,512);
 const wearMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(wearCanvas),transparent:true,opacity:.65,depthWrite:false});for(const x of [-2.7,-1.15,1.15,2.7]){let m=mesh(new T.PlaneGeometry(.61,70),wearMat,x,.039,5);m.rotation.x=-Math.PI/2}
-const rockDetail=new T.InstancedMesh(foliageGeo,mat(0x6d7065),130),fernDetail=new T.InstancedMesh(new T.ConeGeometry(1,1,7),mat(0x405b36),180);
+const rockDetail=new T.InstancedMesh(foliageGeo,mat(0x6d7065),130),fernDetail=new T.InstancedMesh(foliageBladeGeometry('fern'),grassMat,180);
 const detailDummy=new T.Object3D();let rockCount=0,fernCount=0;
 for(let i=0;i<900&&rockCount<130;i++){let x=range(-44,44),z=range(-54,38);if(!canPlant(x,z)||surfaceAt(x,z)!=='grass'&&surfaceAt(x,z)!=='leaves')continue;let r=range(.055,.20);detailDummy.position.set(x,r*.19,z);detailDummy.scale.set(r,r*.43,r*.74);detailDummy.rotation.set(0,rnd()*6.28,0);detailDummy.updateMatrix();rockDetail.setMatrixAt(rockCount++,detailDummy.matrix)}
-for(let i=0;i<900&&fernCount<180;i++){let x=range(-42,42),z=range(-55,-26);if(!canPlant(x,z)||surfaceAt(x,z)!=='leaves')continue;let r=range(.12,.28);detailDummy.position.set(x,r*.5,z);detailDummy.scale.set(r*.95,r,r*.75);detailDummy.rotation.set(0,rnd()*6.28,.25);detailDummy.updateMatrix();fernDetail.setMatrixAt(fernCount++,detailDummy.matrix)}
+for(let i=0;i<900&&fernCount<180;i++){let x=range(-42,42),z=range(-55,-26);if(!canPlant(x,z)||surfaceAt(x,z)!=='leaves')continue;let r=range(.12,.28);detailDummy.position.set(x,.004,z);detailDummy.scale.setScalar(r*4.5);detailDummy.rotation.set(0,rnd()*6.28,0);detailDummy.updateMatrix();fernDetail.setMatrixAt(fernCount,detailDummy.matrix);shadeColor.setHSL(.24,.36,range(.31,.43));fernDetail.setColorAt(fernCount++,shadeColor)}
 rockDetail.count=rockCount;fernDetail.count=fernCount;rockDetail.instanceMatrix.needsUpdate=true;fernDetail.instanceMatrix.needsUpdate=true;scene.add(rockDetail,fernDetail);
 batchScenery();
 campaign=window.createHawkinsCampaign({
@@ -1624,7 +1677,7 @@ function storyBeat(id){
  const lines={signalTrace:['Prąd wrócił. Dlaczego radio nadal odpowiada?','The power is back. Why is the radio still answering?'],stoppedClock:['22:41. Dokładnie ta sama godzina.','10:41 PM. Exactly the same time.'],relayLog:['Odpowiedź przyszła przed pytaniem. To niemożliwe.','The answer came before the question. That is impossible.'],silentReceiver:['Szczelina jest zamknięta. Ale coś w mieście nadal nadaje.','The opening is sealed. But something in town is still transmitting.']};
  const line=lines[id];if(line)subtitle('ALEX',tr(...line),5500);
 }
-let last=performance.now(),time=0,footDistance=0,saveTime=0;const vec=new T.Vector3();showMenu();sync();function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
+let last=performance.now(),time=0,footDistance=0,saveTime=0;const vec=new T.Vector3();showMenu();sync();function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;grassBlades.count=quality==='LOW'?Math.min(gi,1200):gi;groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
 if(gateClosingAt){
   const remaining=Math.max(0,1-(now-gateClosingAt)/1250);
   gate.scale.set(Math.max(.02,remaining),1,Math.max(.02,remaining));
@@ -1636,14 +1689,13 @@ if(state==='cinema')cinematicFrame(dt);if(state==='menu'){
  const shotIndex=Math.floor(menuTime/11)%shots.length,t=menuTime%11,shot=shots[shotIndex],k=ease01(t/11);camera.position.set(...shot.a.map((v,i)=>v+(shot.b[i]-v)*k));camera.lookAt(...shot.look);
  const shade=Math.max(0,1-t/.85,1-(11-t)/.85);$('menuFade').style.opacity=String(shade);$('menuScene').textContent=shot.name;
 }if(state==='play'){yaw+=(keys.ArrowLeft?1:0)*dt*1.8-(keys.ArrowRight?1:0)*dt*1.8;pitch=Math.max(-1.12,Math.min(1.12,pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.5));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);let dx=joyX+(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=joyY+(keys.KeyS?1:0)-(keys.KeyW?1:0);let mag=Math.hypot(dx,dz);if(mag>1){dx/=mag;dz/=mag}if(now<focusUntil&&mag<.12&&lookId===null&&!keys.ArrowLeft&&!keys.ArrowRight){let d=focusYaw-yaw;yaw+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*4);camera.rotation.y=yaw}else if(mag>.12||lookId!==null)focusUntil=0;const running=(sprinting||keys.ShiftLeft)&&mag>.14;
-const speed=running?5.4:2.55;
+const groundKind=surfaceAt(camera.position.x,camera.position.z),traction=groundKind==='leaves'?.88:groundKind==='grass'?.94:1;const speed=(running?5.4:2.55)*traction;
 const vx=(dx*Math.cos(yaw)+dz*Math.sin(yaw))*speed,vz=(-dx*Math.sin(yaw)+dz*Math.cos(yaw))*speed;
-const smoothing=1-Math.exp(-dt*(mag>.04?13:18));
+const smoothing=1-Math.exp(-dt*(mag>.04?(running?8.5:11):16)*traction);
 vel.x+=(vx-vel.x)*smoothing;vel.z+=(vz-vel.z)*smoothing;
 const previousX=camera.position.x,previousZ=camera.position.z;
 movePlayer(vel.x*dt,vel.z*dt);
-if(Math.abs(camera.position.x-previousX)<.0001&&Math.abs(vel.x)>.05)vel.x=0;
-if(Math.abs(camera.position.z-previousZ)<.0001&&Math.abs(vel.z)>.05)vel.z=0;
+if(dt>0){vel.x=(camera.position.x-previousX)/dt;vel.z=(camera.position.z-previousZ)/dt;}
 const moved=Math.hypot(camera.position.x-previousX,camera.position.z-previousZ);
 const moving=dt>0?moved/dt:0;
 const targetFov=baseFov()+(running&&moving>1?3:0);
