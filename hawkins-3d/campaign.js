@@ -90,13 +90,13 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     [I('Rozdziały ukończone','Chapters complete'),[]]
   ];
   const coordinates = {
-    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[10.7,7.2],fuseA:[9.6,.65],fuseB:[15.7,8.35],lucas:[14.65,7.85],power:locations.power,
+    radio:api.shopPoint?api.shopPoint(.45,1.20):[-10.95,22.0],max:[11.65,-5.85],fuseA:[12.0,-.05],fuseB:[15.1,-5.7],lucas:[14.65,-5.85],power:locations.power,
     joyceShed:[-21.1,-24.4],willNote:[-20.10,-25.32],will:[-15.35,-29.3],
     markerA:[-16.7,-32.8],markerB:[-9.4,-36.75],markerC:[-3.85,-40.6],mike:[12.1,-35.6],recorder:[10.4,-35.65],
     hopperRelay:[-11.17,-29.55],eleven:[1.22,-42.35],relay1:[4.6,-40.65],relay2:[-4.9,-41.0],relay3:[.15,-47.1],
     willSafe:[-1.6,-40.1],joyceEnd:api.shopPoint?api.shopPoint(-1.2,1.85):[-12.6,22.65],finalLetter:api.shopPoint?api.shopPoint(.80,.18):[-10.60,20.98],hopperEnd:api.shopPoint?api.shopPoint(2.17,2.82):[-9.23,23.62],
-    frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.02,31.4],arcade:[-7.9,10.6],map:[-11,-21.5],photo:[-13.25,-31.2],
-    key:[-24.65,-20.3],mixtape:[7.6,-38.9],dispatch:[15.7,3.8]
+    frequency:api.shopPoint?api.shopPoint(-1.4,2.30):[-12.8,23.1],postcard:[-9.02,31.4],arcade:[-11.5,4.65],map:[-11,-21.5],photo:[-13.25,-31.2],
+    key:[-24.65,-20.3],mixtape:[7.6,-38.9],dispatch:[15.7,-4.7]
   };
   const entries = {};
   const bag = new Set();
@@ -320,7 +320,7 @@ window.createHawkinsCampaign = function createHawkinsCampaign(api) {
     const position=safePoint(id==='finalLetter'?(api.shopPoint?api.shopPoint(.8,1.12):[-10.60,21.82]):p);
     const group=propGroup(id==='willNote'||id==='finalLetter'?p:position);
     const person=people[id];
-    const model=person?avatar(person,group):null;if(person&&api.floorAt)group.position.y=api.floorAt(position[0],position[1]);
+    const model=person?avatar(person,group):null;if(api.floorAt&&id!=='willNote'&&id!=='finalLetter')group.position.y=api.floorAt(position[0],position[1]);
     const indicator=!person&&id!=='radio'&&id!=='power'&&id!=='recorder'?pickupModel(id,group):null;
     entries[id]={id, position, group, person, model, indicator};
   }
