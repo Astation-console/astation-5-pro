@@ -222,7 +222,7 @@ html,body{height:100%;height:100dvh;overscroll-behavior:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="footsteps.js?v=61"></script><script src="footsteps-gravel.js?v=61"></script><script src="footsteps-field.js?v=62"></script><script src="footsteps-natural.js?v=70"></script><script src="sound.js?v=70"></script>
-<script src="campaign.js?v=820"></script>
+<script src="campaign.js?v=821"></script>
 <script>
 (()=>{'use strict';const $=s=>document.getElementById(s);if(!window.THREE||!window.createHawkinsCampaign||!window.createHawkinsSound){$('world').innerHTML='<div class="error">Nie udało się załadować silnika 3D. Sprawdź połączenie z internetem i odśwież stronę.</div>';return}
 const T=THREE, touch=matchMedia('(pointer:coarse)').matches;let campaign;const score=window.createHawkinsSound();let lang=localStorage.getItem('hawk-lang')||'pl', quality=localStorage.getItem('hawk-quality')||'AUTO',state='menu',stage=0,lightOn=true,sprinting=false, muted=false, yaw=0,pitch=0,vel=new T.Vector3(), audio,master,drone,subTimer,toastTimer,chapterTimer;
@@ -1677,7 +1677,7 @@ function storyBeat(id){
  const lines={signalTrace:['Prąd wrócił. Dlaczego radio nadal odpowiada?','The power is back. Why is the radio still answering?'],stoppedClock:['22:41. Dokładnie ta sama godzina.','10:41 PM. Exactly the same time.'],relayLog:['Odpowiedź przyszła przed pytaniem. To niemożliwe.','The answer came before the question. That is impossible.'],silentReceiver:['Szczelina jest zamknięta. Ale coś w mieście nadal nadaje.','The opening is sealed. But something in town is still transmitting.']};
  const line=lines[id];if(line)subtitle('ALEX',tr(...line),5500);
 }
-let last=performance.now(),time=0,footDistance=0,saveTime=0;const vec=new T.Vector3();showMenu();sync();function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;grassBlades.count=quality==='LOW'?Math.min(gi,1200):gi;groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
+let last=performance.now(),time=0,footDistance=0,saveTime=0,mapRefresh=0;const vec=new T.Vector3();showMenu();sync();function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;grassClock.value=time;grassBlades.count=Math.min(gi,quality==='LOW'?1200:quality==='HIGH'?3400:2400);groundPlants.count=Math.min(plantCount,quality==='HIGH'?600:320);groundPlants.visible=quality!=='LOW';fernDetail.visible=quality!=='LOW';particles.rotation.y=Math.sin(time*.06)*.06;gate.rotation.z=Math.sin(time*.5)*.045;
 if(gateClosingAt){
   const remaining=Math.max(0,1-(now-gateClosingAt)/1250);
   gate.scale.set(Math.max(.02,remaining),1,Math.max(.02,remaining));
@@ -1738,6 +1738,6 @@ if(nav.point){
   $('compass').classList.toggle('arrived',d<=2.1);$('directionRange').textContent=d<=2.1?tr('CEL','HERE'):Math.round(d)+' m';
   $('directionNeedle').style.opacity=d<=2.1?.45:1;
 }
-drawMap();saveTime+=dt;if(saveTime>12){saveTime=0;save()}}
+if(now>=mapRefresh){drawMap();mapRefresh=now+80;}saveTime+=dt;if(saveTime>12){saveTime=0;save()}}
 updateShadows();renderer.render(scene,camera)}requestAnimationFrame(frame);
 })();</script></body></html>
