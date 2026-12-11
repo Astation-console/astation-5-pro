@@ -1,10 +1,10 @@
 import {series,cards,cardMap,bySeries,rarities} from "./catalog.js?v=230";
 import {themes,freshSlot,load,save,owned,unique,setCount,xp,level,unlocked,openPack,salvage,craft,tasks} from "./state.js?v=230";
 import {roles,roleOf,operations,canPlay,matches,completedCount,masteryCount,recruit,selectHero,evaluate,complete} from "./campaign.js?v=230";
-import {strings} from "./locale.js?v=230";
-import {Table} from "./visuals.js?v=240";
+import {strings} from "./locale.js?v=250";
+import {Table} from "./visuals.js?v=250";
 import {applyArtwork,restoreArtwork,hasCustomArtwork,importPicture,removePicture} from "./artwork.js?v=230";
-import {Foley} from "./audio.js?v=230";
+import {Foley} from "./audio.js?v=250";
 
 const el=id=>document.getElementById(id);
 const game=load();
@@ -27,6 +27,8 @@ let selected=slot().pending?.set??0, phase=slot().pending?(slot().pending.done?"
 let albumSet=0, spread=0, direction="", catalogSet="", rarityFilter="", query="", inspected=null;
 let mainTable, inspectionTable, timer=0, notice=0, activeModal=null, draftReset=null, lastStage="", lastCrinkle=0;
 let storageOk=true;
+let filingQueue=[],filingBusy=false;
+const pageSize=9;
 const icons={
   home:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',
   operations:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
@@ -62,8 +64,8 @@ const artSprite=card=>card.pictureSource?.url?
   `<i class="art-sprite external-art" style="${textSafe(artVars(card))}" aria-hidden="true"><img src="${textSafe(card.art)}" loading="lazy" decoding="async" alt=""></i>`:
   `<i class="art-sprite" style="${textSafe(artVars(card))}" aria-hidden="true"></i>`;
 const coverArt=set=>["AV","SV","IS"].includes(set.code)?`art/ref-pack-${set.code}.webp?v=230`:game.settings.artwork==="web"?bySeries[set.id][set.cover].art:`art/cover-${set.code}.webp?v=230`;
-const cardArt=(card,missing=false,count=0,index=0)=>`
-  <button class="card-preview${missing?" missing":""}" type="button" style="--foil:${rarities[card.rarity].color};--n:${index}" data-rarity="${card.rarity}" data-action="inspect" data-id="${card.id}" aria-label="${textSafe(card.name)} · ${missing?t("missing"):rarities[card.rarity][lang()]}">
+const cardArt=(card,missing=false,count=0,index=0,action="inspect")=>`
+  <button class="card-preview${missing?" missing":""}" type="button" style="--foil:${rarities[card.rarity].color};--n:${index}" data-rarity="${card.rarity}" data-action="${action}" data-id="${card.id}" aria-label="${textSafe(card.name)} · ${missing?t("missing"):rarities[card.rarity][lang()]}">
     ${missing?"":artSprite(card)}
     ${count>1?`<em>×${count}</em>`:""}<span><small>${card.id} · ${missing?t("missing"):rarities[card.rarity][lang()]}</small><strong>${textSafe(card.name)}</strong></span>
   </button>`;
@@ -127,6 +129,7 @@ function renderPacks(){
   const panel=el("packs-view").querySelector(".stage");
   panel.style.setProperty("--series",set.color);
   panel.dataset.phase=phase;
+  panel.dataset.rarity=phase==="reveal"&&pack?cardMap[pack.picks[pack.index].id].rarity:"";
   foley.focus(phase!=="library"&&phase!=="summary");
   panel.style.setProperty("--reveal",currentRarityColor());
   panel.style.setProperty("--series-art",`url("${coverArt(set)}")`);
@@ -143,10 +146,10 @@ function renderPacks(){
     hint="";
   }else if(phase==="reveal" && pack){
     currentCard=cardMap[pack.picks[pack.index].id];
-    kicker=`${t("cardOf",{n:pack.index+1})} · ${t(pack.picks[pack.index].fresh?"newCard":"extra")}`;
+    kicker=`${t("cardOf",{n:pack.index+1})} · ${rarities[currentCard.rarity][lang()]}`;
     title=currentCard.name;
     copy=currentCard[lang()];
-    hint=t("newCardHint");
+    hint=t("newCardHintShort");
     actions=button("next",t(pack.index===4?"results":"next"),{primary:true,glyph:"right"})+button("flip",t("flip"),{glyph:"flip"})+button("skip",t("skip"));
   }else if(phase==="summary" && pack){
     kicker=t("collection");title=t("results");copy=t("placing");
@@ -159,6 +162,12 @@ function renderPacks(){
     actions=button("locked",t("remaining",{n:set.unlock-progress}),{disabled:true,glyph:"lock"});
   }
   el("stage-kicker").textContent=kicker;
+  const badge=el("card-badge");
+  badge.hidden=!currentCard||!pack;
+  if(currentCard&&pack){
+    badge.textContent=t(pack.picks[pack.index].fresh?"newCard":"extra");
+    badge.dataset.fresh=String(pack.picks[pack.index].fresh);
+  }
   el("stage-title").textContent=title;
   el("stage-description").textContent=copy;
   el("stage-actions").innerHTML=actions;
@@ -169,7 +178,8 @@ function renderPacks(){
     `${track(setProgress,bySeries[selected].length)}<p>${t("perPack")}</p><p>${t("guarantee")}</p>`}
   </div>`;
   const steps=pack&&phase!=="summary"?`<div class="pack-steps" aria-label="${t("cardOf",{n:pack.index+1})}">${Array.from({length:5},(_,i)=>`<i class="${phase==="reveal"?(i<pack.index?"seen":i===pack.index?"current":""):""}"></i>`).join("")}</div>`:"";
-  el("stage-bottom").innerHTML=steps+(hint?`<span class="stage-hint">${icon("drag")}${hint}</span>`:"");
+  const switcher=phase==="library"&&!pack?`<div class="pack-switcher"><button class="switch-pack" data-action="series" data-id="${(selected+series.length-1)%series.length}" aria-label="${t("prevPack")}">${icon("left")}</button><b>${selected+1} / ${series.length}</b><button class="switch-pack" data-action="series" data-id="${(selected+1)%series.length}" aria-label="${t("nextPack")}">${icon("right")}</button></div>`:"";
+  el("stage-bottom").innerHTML=switcher+steps+(hint?`<span class="stage-hint">${icon("drag")}${hint}</span>`:"");
   let key=`${phase}:${selected}:${currentCard?.id??""}:${lang()}`;
   if(phase==="opening")key=lastStage;
   else stageModel(key,currentCard,set);
@@ -185,20 +195,39 @@ function renderPacks(){
 }
 
 function renderAlbum(){
-  const pool=bySeries[albumSet], max=Math.ceil(pool.length/8), current=slot();
+  const current=slot(), filing=cardMap[filingQueue[0]];
+  if(filing){
+    albumSet=filing.set;
+    spread=Math.floor(bySeries[albumSet].findIndex(c=>c.id===filing.id)/pageSize);
+  }
+  const pool=bySeries[albumSet], max=Math.ceil(pool.length/pageSize);
   spread=Math.min(spread,max-1);
-  const pockets=pool.slice(spread*8,spread*8+8);
-  const page=entries=>`<div class="page"><div class="card-grid">${entries.map(card=>{
-    const count=owned(current,card.id);
-    const filed=count&&current.files[card.id];
-    return `<div class="album-slot">${cardArt(card,!filed,count)}
-      ${count&&!filed?`<button class="slot-action" data-action="file" data-id="${card.id}" aria-label="${t("file")} · ${textSafe(card.name)}" title="${t("unfixed")}">+</button>`:""}</div>`;
-  }).join("")}</div></div>`;
-  el("content-view").innerHTML=header(t("album"),t("albumCopy"),`<label class="cover-label">${t("albumCover")} <select id="theme">${Object.keys(themes).map(theme=>`<option value="${theme}" ${theme===current.theme?"selected":""}>${t(theme)}</option>`).join("")}</select></label>`)
-    +`<div class="tabs">${series.map(set=>`<button class="button" data-action="albumSet" data-id="${set.id}" aria-pressed="${albumSet===set.id}">${set.name} · ${setCount(current,set.id)}/${bySeries[set.id].length}</button>`).join("")}</div>
-    <div class="book" style="--cover:${themes[current.theme]??themes.wine}"><div class="book-spread ${motion()?direction:""}">${page(pockets.slice(0,4))}${page(pockets.slice(4))}</div></div>
-    <div class="pager">${button("prevPage",t("prev"),{disabled:spread===0,glyph:"left"})}<span>${t("spread",{n:spread+1,total:max})}</span>${button("nextPage",t("nextPage"),{disabled:spread===max-1,glyph:"right"})}</div>`;
+  const pockets=pool.slice(spread*pageSize,spread*pageSize+pageSize);
+  const arranged=pool.filter(c=>current.files[c.id]&&owned(current,c.id)).length;
+  const filled=pockets.filter(c=>current.files[c.id]&&owned(current,c.id)).length;
+  const page=pockets.map((card,i)=>{
+    const count=owned(current,card.id),filed=count&&current.files[card.id];
+    const target=filing?.id===card.id;
+    return `<div class="album-slot${target?" filing-target":""}" data-pocket-id="${card.id}" style="--pocket:'${String(spread*pageSize+i+1).padStart(2,"0")}'">${cardArt(card,!filed,count,0,target?"placeFiling":"inspect")}
+      ${count&&!filed&&!filingQueue.includes(card.id)?`<button class="slot-action" data-action="file" data-id="${card.id}" aria-label="${t("file")} · ${textSafe(card.name)}" title="${t("unfixed")}">+</button>`:""}</div>`;
+  }).join("")+Array.from({length:pageSize-pockets.length},()=>`<div class="album-slot empty-pocket" aria-hidden="true"></div>`).join("");
+  el("content-view").innerHTML=`<div class="binder-room">
+    <div class="binder-heading"><div><span class="eyebrow">${t("collection")}</span><h1>${t("album")}</h1><p>${arranged} / ${pool.length} · ${series[albumSet].name}</p></div><label class="cover-label">${t("albumCover")} <select id="theme">${Object.keys(themes).map(theme=>`<option value="${theme}" ${theme===current.theme?"selected":""}>${t(theme)}</option>`).join("")}</select></label></div>
+    <div class="tabs album-tabs">${series.map(set=>`<button class="button" data-action="albumSet" data-id="${set.id}" aria-pressed="${albumSet===set.id}" ${filing?"disabled":""}>${set.name} · ${setCount(current,set.id)}/${bySeries[set.id].length}</button>`).join("")}</div>
+    <div class="binder-layout"><div class="binder-info"><span class="eyebrow">${t("collection")}</span><h2>${series[albumSet].name}</h2><span>${arranged}/${pool.length}</span>${track(arranged,pool.length)}<p>${t("albumCopy")}</p><a class="button" href="#packs">${icon("packs")} ${t("packs")}</a></div>
+      <div class="binder-main"><div class="binder-page-label"><b>${t("albumPage",{n:spread+1,total:max})}</b><span>${filled}/${pockets.length}</span>${track(filled,pockets.length)}</div>
+      <div class="book collector-binder" style="--cover:${themes[current.theme]??themes.wine}"><div class="binder-rings" aria-hidden="true"><i></i><i></i><i></i></div><div class="book-spread ${motion()?direction:""}"><div class="page"><div class="card-grid">${page}</div></div></div></div>
+      <div class="pager">${button("prevPage",t("prev"),{disabled:spread===0||!!filing,glyph:"left"})}<span>${spread+1} / ${max}</span>${button("nextPage",t("nextPage"),{disabled:spread===max-1||!!filing,glyph:"right"})}</div></div>
+      ${filing?`<aside class="filing-tray"><div class="filing-card" data-id="${filing.id}">${cardArt(filing,false,0,0,"placeFiling")}</div><div class="filing-copy"><b>${t("fileNext",{n:filingQueue.length})}</b><p>${t("fileHint")}</p><div class="controls">${button("placeFiling",t("file"),{id:filing.id,primary:true})}${button("fileAll",t("fileAll"))}</div></div></aside>`:""}
+    </div>
+  </div>`;
   direction="";
+  if(filing&&matchMedia("(max-width:520px)").matches){
+    requestAnimationFrame(()=>{
+      const target=el("content-view").querySelector(".filing-target");
+      if(target&&view==="album")target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+    });
+  }
 }
 
 function heroBadge(card){
@@ -211,28 +240,31 @@ const currentOperation=()=>operations.find(op=>!slot().campaign.completed[op.id]
 
 function renderHome(){
   const data=slot(),done=completedCount(data),op=currentOperation();
-  const count=unique(data);
+  const count=unique(data), ready=tasks.filter(task=>!data.claimed[task.id]&&task.progress(data)>=task.target).length;
+  const packs=[0,1,3].map((id,i)=>{
+    const set=series[id],open=unlocked(data,id);
+    return `<button class="room-pack" style="--cover-art:url('${coverArt(set)}');--pack-color:${set.color};--i:${i}" data-action="roomPack" data-id="${id}" aria-label="${set.name} · ${open?t("free"):t("more",{n:set.unlock})}">
+      <span class="room-pack-print"><span class="room-pack-brand">MARVEL</span><span class="room-pack-name">${set.name}</span><small>5 CARDS</small></span><span class="room-pack-label">${open?t("free"):icon("lock")+" "+set.unlock}</span></button>`;
+  }).join("");
   el("content-view").innerHTML=`
-    <section class="command-hero">
-      <div class="command-copy"><span class="eyebrow">${t("multiverse")}</span><h1>${t("assembleTitle")}</h1>
-        <p>${t("assembleCopy")}</p>
-        <div class="controls hero-actions">${button("openOperation",t("campaign"),{primary:true,id:String(op.id),glyph:"missions"})}<a class="button" href="#packs">${icon("packs")} ${t("open")}</a></div>
-      </div>
-      <div class="hero-collage" aria-hidden="true">${[1,0,3].map((id,i)=>`<div class="hero-panel hero-${i}" style="--sprite:url('${coverArt(series[id])}');--sprite-size:cover;--sprite-pos:50% 25%"><i></i><b>${series[id].name}</b></div>`).join("")}</div>
-      <div class="command-metrics"><div><strong>${count}<small> / ${cards.length}</small></strong><span>${t("collected")}</span></div><div><strong>${done}<small> / 8</small></strong><span>${t("campaign")}</span></div><div><strong>${level(data)}</strong><span>${t("rank")}</span></div></div>
-    </section>
-    <div class="home-grid">
-      <section class="home-feature operation-feature" style="--feature:url('${coverArt(series[cardMap[op.art].set])}')">
-        <span class="eyebrow">${t(done===8?"masteryTitle":"nextOperation")}</span>
-        <h2>${op[lang()]}</h2><p>${op.location} · ${t("chapter",{n:op.id+1})}</p>
-        ${button("openOperation",t("briefing"),{primary:true,id:String(op.id),glyph:"right"})}
-      </section>
-      <section class="home-feature collection-feature">
-        <span class="eyebrow">${t("collection")}</span><h2>${t("yourVault")}</h2><p>${count} / ${cards.length} · ${t("rank")} ${level(data)}</p>
-        ${track(count,cards.length)}
-        <div class="home-feature-links"><a class="button" href="#album">${icon("album")} ${t("album")}</a><a class="button" href="#codex">${icon("codex")} ${t("codex")}</a></div>
-      </section>
-    </div>`;
+  <section class="collector-loft">
+    <div class="loft-wall-light" aria-hidden="true"></div>
+    <div class="loft-title"><span class="loft-eyebrow">CARD EMPIRE / ${t("multiverse")}</span><h1>${t("loftTitle")}</h1><p>${t("loftSubtitle")}</p></div>
+    <div class="loft-shortcuts">
+      <a href="#missions" class="loft-shortcut" aria-label="${t("missions")}">${icon("missions")}<b>${t("missions")}</b>${ready?`<i>${ready}</i>`:""}</a>
+      <a href="#profile" class="loft-shortcut" aria-label="${t("exhibit")}">${icon("foil")}<b>${t("exhibit")}</b></a>
+    </div>
+    <div class="loft-cabinet">
+      <div class="cabinet-sign"><span>CE</span><b>${t("loftPacks")}</b><small>${t("loftFree")}</small></div>
+      <div class="cabinet-glass"><div class="cabinet-packs">${packs}</div><i class="cabinet-reflection" aria-hidden="true"></i></div>
+      <div class="cabinet-foot"><span>${t("collection")}</span><b>${count} / ${cards.length}</b>${track(count,cards.length)}</div>
+    </div>
+    <div class="loft-bottom">
+      <button class="loft-activity" data-action="openOperation" data-id="${op.id}">${icon("operations")}<span><small>${t("campaign")} · ${done}/8</small><b>${op[lang()]}</b></span><i>›</i></button>
+      <a class="button loft-open primary" href="#packs">${icon("packs")} ${t("loftBrowse")}</a>
+      <a class="loft-activity loft-album" href="#album">${icon("album")}<span><small>${t("collected")} ${count}/${cards.length}</small><b>${t("album")}</b></span><i>›</i></a>
+    </div>
+  </section>`;
 }
 
 function renderOperations(){
@@ -318,6 +350,7 @@ function renderProfile(){
 
 function render(){
   renderTop();
+  el("app").dataset.view=view;
   el("packs-view").hidden=view!=="packs";
   el("content-view").hidden=view==="packs";
   if(view==="packs"){
@@ -362,7 +395,7 @@ function renderModal(){
     body=`<div class="results">${current.pending.picks.map((pick,index)=>{
       const card=cardMap[pick.id];
       return `<div>${cardArt(card,false,0,index)}<small class="subtle">${t(pick.fresh?"newCard":"extra")}</small></div>`;
-    }).join("")}</div>${button("finish",t("collect"),{primary:true})}`;
+    }).join("")}</div><div class="controls">${current.pending.picks.some(p=>p.fresh)?button("filePack",t("filePack"),{primary:true,glyph:"album"}):""}${button("finish",t("collect"),{primary:!current.pending.picks.some(p=>p.fresh)})}</div>`;
   }
   el("modal-content").innerHTML=`<div class="modal-inner">${closeButton()}<h2>${title}</h2>${body}</div>`;
   if(!modal.open)modal.showModal();
@@ -455,12 +488,53 @@ function resetVisual(){
   selected=slot().pending?.set??0;
   phase=slot().pending?(slot().pending.done?"summary":"reveal"):"library";
   spread=0;
-  albumSet=0;
+  albumSet=0;filingQueue=[];filingBusy=false;
   activeOperation=currentOperation().id;activeLane=0;showAllHeroes=false;operationResult=null;
 }
 
 let pendingPicture=null;
+let filingDrag=null,ignoreFileClickUntil=0;
 const actions={
+  roomPack:id=>{
+    if(!slot().pending){
+      selected=Number(id);lastStage="";
+      phase=unlocked(slot(),selected)?"sealed":"library";
+    }
+    location.hash="packs";foley.play("slide");
+  },
+  filePack:()=>{
+    const pack=slot().pending;
+    if(!pack?.done)return;
+    filingQueue=pack.picks.filter(p=>p.fresh).map(p=>p.id);
+    for(const id of filingQueue)slot().files[id]=false;
+    slot().pending=null;phase="library";lastStage="";
+    commit();dismissModal();location.hash="album";
+    if(!filingQueue.length)render();
+  },
+  placeFiling:id=>{
+    if(filingBusy||id!==filingQueue[0])return;
+    const target=el("content-view").querySelector(`[data-pocket-id="${id}"]`);
+    const source=el("content-view").querySelector(".filing-card .card-preview");
+    const saveSlot=slot();
+    const place=()=>{
+      if(slot()!==saveSlot){filingBusy=false;return;}
+      slot().files[id]=true;filingQueue.shift();filingBusy=false;
+      commit();foley.play("file");render();
+    };
+    if(!motion()||!target||!source){place();return;}
+    filingBusy=true;
+    const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+    const clone=source.cloneNode(true);clone.classList.add("filing-flight");
+    Object.assign(clone.style,{position:"fixed",left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",margin:0,zIndex:30,pointerEvents:"none"});
+    document.body.append(clone);
+    source.style.opacity="0";
+    clone.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width},${b.height/a.height})`}],{duration:420,easing:"cubic-bezier(.2,.72,.22,1)",fill:"forwards"}).finished.catch(()=>{}).then(()=>{clone.remove();if(filingQueue[0]===id)place();else filingBusy=false;});
+  },
+  fileAll:()=>{
+    if(filingBusy)return;
+    for(const id of filingQueue)slot().files[id]=true;
+    filingQueue=[];commit();foley.play("file");render();
+  },
   choosePicture:id=>{
     pendingPicture=id;
     el("art-file").click();
@@ -503,8 +577,7 @@ const actions={
   series:id=>{
     if(slot().pending)return;
     selected=Number(id);phase="library";render();
-    const tile=el("shelf").querySelector('[aria-pressed="true"]');
-    tile?.focus({preventScroll:true});
+    
   },
   cancel:()=>{phase="library";render();},
   tear,
@@ -531,7 +604,7 @@ const actions={
   close:dismissModal,
   albumSet:id=>{albumSet=Number(id);spread=0;direction="turn-next";renderAlbum();foley.play("page");},
   prevPage:()=>{if(spread>0){spread--;direction="turn-prev";renderAlbum();foley.play("page");}},
-  nextPage:()=>{if(spread+1<Math.ceil(bySeries[albumSet].length/8)){spread++;direction="turn-next";renderAlbum();foley.play("page");}},
+  nextPage:()=>{if(spread+1<Math.ceil(bySeries[albumSet].length/pageSize)){spread++;direction="turn-next";renderAlbum();foley.play("page");}},
   inspect:id=>{inspected=cardMap[id];if(inspected)renderInspect();},
   file:id=>{
     if(!owned(slot(),id))return;
@@ -656,12 +729,40 @@ function updateSetting(target){
   renderModal();
 }
 
+document.addEventListener("dragstart",event=>{if(event.target.closest(".filing-card"))event.preventDefault();});
+document.addEventListener("pointerdown",event=>{
+  const tray=event.target.closest(".filing-card");
+  if(!tray||!event.isPrimary||event.button!==0||filingBusy)return;
+  const card=tray.querySelector(".card-preview"),r=card.getBoundingClientRect();
+  filingDrag={id:tray.dataset.id,pointer:event.pointerId,x:event.clientX,y:event.clientY,card,r,ghost:null};
+  try{card.setPointerCapture(event.pointerId);}catch{}
+});
+document.addEventListener("pointermove",event=>{
+  const d=filingDrag;if(!d||d.pointer!==event.pointerId)return;
+  if(!d.ghost&&Math.hypot(event.clientX-d.x,event.clientY-d.y)>8){
+    const ghost=d.card.cloneNode(true);
+    ghost.classList.add("filing-flight");
+    Object.assign(ghost.style,{position:"fixed",left:d.r.left+"px",top:d.r.top+"px",width:d.r.width+"px",height:d.r.height+"px",zIndex:40,pointerEvents:"none",margin:0});
+    document.body.append(ghost);d.ghost=ghost;d.card.style.opacity=".3";
+  }
+  if(d.ghost){event.preventDefault();d.ghost.style.transform=`translate(${event.clientX-d.x}px,${event.clientY-d.y}px) rotate(-5deg)`;}
+},{passive:false});
+for(const type of ["pointerup","pointercancel"])document.addEventListener(type,event=>{
+  const d=filingDrag;if(!d||event.pointerId!==d.pointer)return;
+  filingDrag=null;
+  if(!d.ghost)return;
+  ignoreFileClickUntil=performance.now()+350;
+  d.ghost.remove();d.card.style.opacity="";
+  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-pocket-id]");
+  if(type==="pointerup"&&target?.dataset.pocketId===d.id)actions.placeFiling(d.id);
+});
 el("settings").addEventListener("click",()=>showModal("settings"));
 el("inspect-close").addEventListener("click",()=>inspectModal.close());
 inspectModal.addEventListener("close",()=>{inspected=null;inspectionTable?.clear();mainTable.suspended=false;});
 modal.addEventListener("close",()=>{activeModal=null;});
 document.addEventListener("click",event=>{
   const target=event.target.closest("[data-action]");
+  if(target?.closest(".filing-card")&&performance.now()<ignoreFileClickUntil)return;
   if(target&&!target.disabled){
     foley.play("tap");
     actions[target.dataset.action]?.(target.dataset.id);

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#be9667"/><stop offset=".44" stop-color="#9c6845"/><stop offset="1" stop-color="#6a473a"/></linearGradient>
+ <pattern id="grain" width="240" height="54" patternUnits="userSpaceOnUse"><path d="M0 0H240M0 4Q90 10 150 3T240 7M0 17Q70 6 120 14T240 16M0 35Q95 48 163 32T240 34M0 51H240" stroke="#542d26" fill="none" stroke-width="2" opacity=".2"/><path d="M0 2H240" stroke="#ffe9bc" fill="none" opacity=".19"/></pattern>
+ <linearGradient id="mat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#395e75"/><stop offset=".45" stop-color="#1d3b56"/><stop offset="1" stop-color="#10283e"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#b3e3f0" stop-opacity=".32"/><stop offset="1" stop-color="#6c98bb" stop-opacity="0"/></radialGradient>
+ <pattern id="cloth" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H5M0 0V5" stroke="#e4f4ed" stroke-width=".9" opacity=".08"/></pattern>
+ <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 0H48V48" fill="none" stroke="#baccce" stroke-width="1" opacity=".09"/></pattern>
+</defs>
+<rect width="1200" height="800" fill="url(#wood)"/><rect width="1200" height="800" fill="url(#grain)"/>
+<g transform="translate(18 14)" opacity=".6"><rect x="104" y="78" width="992" height="645" rx="48" fill="#241e20"/></g>
+<rect x="104" y="78" width="992" height="645" rx="48" fill="#16283b" stroke="#e9ca8e" stroke-width="6"/>
+<rect x="119" y="93" width="962" height="615" rx="38" fill="url(#mat)" stroke="#46647c" stroke-width="3"/>
+<rect x="119" y="93" width="962" height="615" rx="38" fill="url(#cloth)"/>
+<rect x="139" y="113" width="922" height="575" rx="30" fill="url(#grid)" stroke="#b9d2d2" stroke-opacity=".39" stroke-width="2" stroke-dasharray="4 10"/>
+<ellipse cx="600" cy="400" rx="400" ry="310" fill="url(#glow)"/>
+<circle cx="600" cy="401" r="206" stroke="#b0c4cd" stroke-width="2" stroke-dasharray="5 9" opacity=".19" fill="none"/>
+<circle cx="600" cy="401" r="174" stroke="#aabdc2" stroke-width="2" opacity=".14" fill="none"/>
+<path d="M600 192V610M391 401H809M452 253L748 549M748 253L452 549" stroke="#c4d8d6" opacity=".11" stroke-width="2"/>
+<g stroke="#e1bc78" stroke-width="4" fill="none" opacity=".8">
+<path d="M157 182V132H220M1043 182V132H980M157 620V670H220M1043 620V670H980"/>
+<path d="M168 197V143H238M1032 197V143H962M168 607V659H238M1032 607V659H962" stroke-width="1.5"/>
+</g>
+<path d="M529 371L562 328L622 328L604 350L575 350L548 388L574 430L608 430L620 449L558 449Z" fill="#d5e5df" opacity=".07"/>
+<path d="M629 328H690L673 349H642L630 371H662L650 392H620L601 422H638L624 449H565Z" fill="#d5e5df" opacity=".07"/>
+<g font-family="sans-serif" fill="#d3dacd" opacity=".37" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="5"><text x="600" y="170">CARD EMPIRE</text><text x="600" y="645">COLLECTOR'S TABLE</text></g>
+</svg>

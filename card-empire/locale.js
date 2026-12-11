@@ -1,4 +1,9 @@
 export const strings = {
+  loftTitle:["Collector’s loft","Pokój kolekcjonera"],loftSubtitle:["Your own corner of the Marvel multiverse.","Twój własny zakątek świata Marvela."],
+  loftPacks:["THE PACK CABINET","GABLOTA PACZEK"],loftFree:["All packs are free","Wszystkie paczki darmowe"],loftBrowse:["Browse packs","Wybierz paczkę"],prevPack:["Previous series","Poprzednia seria"],nextPack:["Next series","Następna seria"],
+  albumPage:["Page {n} of {total}","Strona {n} z {total}"],filePack:["Place in album","Włóż do albumu"],fileNext:["{n} cards to file","Kart do włożenia: {n}"],
+  fileHint:["Drag the card into the highlighted pocket, or tap to file it.","Przeciągnij kartę do podświetlonej kieszonki lub dotknij, aby ją włożyć."],fileAll:["File all","Włóż wszystkie"],newCardHintShort:["Tap for next · drag to inspect","Dotknij: następna · przeciągnij: obrót"],
+
   externalDisclaimer:["Unofficial fan game. External artwork belongs to the respective rights holders.","Nieoficjalna gra fanowska. Prawa do zewnętrznych ilustracji przysługują ich właścicielom."],
   artwork:["Card artwork","Grafiki kart"],localArt:["Local collection","Grafiki lokalne"],webArt:["Internet illustrations","Ilustracje z internetu"],
   webArtNote:["Online images are displayed from external character archives. They are not included in the game's published files. Availability depends on the source.","Ilustracje internetowe są wyświetlane z zewnętrznych katalogów postaci. Nie są częścią opublikowanych plików gry. Dostępność zależy od źródła."],

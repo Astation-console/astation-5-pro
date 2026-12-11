@@ -91,6 +91,12 @@ export class Foley {
   play(type){
     if(!this.settings().sfx||!this.wake())return;
     const t=this.ctx.currentTime+.008;
+    if(type==="file"){
+      if(!this.playback("place",t)){this.noise(t,.105,1450,.13,.85,480);this.note(t+.045,132,.11,.097,"sine",this.fxBus,74,.006);}
+      this.note(t+.11,659.25,.24,.033,"sine",this.fxBus,659.25,.015);
+      this.note(t+.17,880,.29,.024,"sine",this.fxBus,880,.02);
+      return;
+    }
     if(this.playback(type,t))return;
     if(type==="tear"){
       this.noise(t,.10,950,.22,.65,2800);

@@ -243,53 +243,69 @@ function printFace(card,lang){
   if(textures.has(key))return textures.get(key);
   const ctx=canvas(512,728),w=512,h=728;
   const rank=rarities[card.rarity],set=series[card.set],tex=texture(ctx);
+  const premium=card.rarity>=4,full=card.rarity>=6;
   function paint(img,artCard=card){
-    const full=card.rarity>=6;
+    ctx.clearRect(0,0,w,h);
     const foil=ctx.createLinearGradient(0,0,w,h);
-    foil.addColorStop(0,rank.color);foil.addColorStop(.46,"#fcf1ce");foil.addColorStop(.58,rank.color);foil.addColorStop(1,rank.color);
+    foil.addColorStop(0,rank.color);foil.addColorStop(.23,"#fff4d4");foil.addColorStop(.45,rank.color);foil.addColorStop(.62,premium?"#f5dca6":"#e7ebdd");foil.addColorStop(.83,rank.color);foil.addColorStop(1,"#b1a591");
     ctx.fillStyle=foil;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle="#17283d";ctx.fillRect(13,13,w-26,h-26);
-    ctx.fillStyle="#fff7df";ctx.fillRect(19,19,w-38,h-38);
-    const artX=full?19:25,artY=full?20:62,artW=w-artX*2,artH=full?689:485;
-    ctx.fillStyle=set.color;ctx.fillRect(artX,artY,artW,artH);
-    picture(ctx,img,artX,artY,artW,artH,.20,artCard);
-    if(full){
-      const gradient=ctx.createLinearGradient(0,440,0,710);
-      gradient.addColorStop(0,"#0d1d3000");gradient.addColorStop(.43,"#11243be0");gradient.addColorStop(1,"#12243b");
-      ctx.fillStyle=gradient;ctx.fillRect(19,440,w-38,269);
-    }else{
-      ctx.strokeStyle="#17283d";ctx.lineWidth=3;ctx.strokeRect(25,62,w-50,485);
-      ctx.fillStyle="#fff9e8";ctx.fillRect(19,536,w-38,173);
-      dots(ctx,20,539,w-40,169,"#e9d9b870",8,.8);
-      ctx.strokeStyle="#17283d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,536);ctx.lineTo(w-20,536);ctx.stroke();
+    ctx.fillStyle="#10273b";ctx.fillRect(11,11,w-22,h-22);
+    ctx.fillStyle=set.color;ctx.fillRect(18,18,w-36,h-36);
+    if(img)picture(ctx,img,18,18,w-36,h-36,.18,artCard);
+    else {
+      const shade=ctx.createRadialGradient(256,310,20,256,310,370);
+      shade.addColorStop(0,set.color);shade.addColorStop(1,"#15283e");ctx.fillStyle=shade;ctx.fillRect(18,18,w-36,h-36);
+      dots(ctx,18,18,w-36,h-36,"#ffffff25",11,1.8);
+      ctx.strokeStyle="#ffffff35";ctx.lineWidth=2;ctx.beginPath();ctx.arc(256,315,132,0,tau);ctx.stroke();
+      ctx.textAlign="center";label(ctx,"CE",256,349,'italic 800 95px "Comic Display"',"#fff0ca",220);ctx.textAlign="left";
     }
-    // Upper set label and collectible card number.
-    ctx.fillStyle=full?"#16283de8":set.color;
-    ctx.fillRect(19,19,w-38,43);
-    ctx.strokeStyle="#14253b";ctx.lineWidth=2;ctx.strokeRect(19,19,w-38,43);
-    ctx.fillStyle=rank.color;ctx.fillRect(19,19,8,43);
-    ctx.textAlign="left";
-    label(ctx,set.name.toUpperCase(),34,47,'800 23px "Comic Display"',"#fff6e3",348);
-    ctx.textAlign="right";label(ctx,card.id,480,47,'800 22px "Comic Display"',"#fff6e3",96);
-    ctx.textAlign="left";
-    const title=card.name.toUpperCase();
-    let titleFont='italic 800 43px "Comic Display"';
-    let lines=lettering(ctx,title,448,titleFont);
-    if(lines.length>1){titleFont='italic 800 34px "Comic Display"';lines=lettering(ctx,title,448,titleFont);if(lines.length>1&&!full){ctx.fillStyle="#fff9e8";ctx.fillRect(19,514,w-38,85);ctx.strokeStyle="#17283d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(20,514);ctx.lineTo(w-20,514);ctx.stroke();}}
-    const titleY=full?573:582;
-    lines.slice(0,2).forEach((line,i)=>label(ctx,line,30,titleY-(Math.min(2,lines.length)-1-i)*36,titleFont,full?"#fff9e9":"#15283f",450));
-    const strip=full?"#f8d68c":"#1a2e46";
-    ctx.fillStyle=strip;ctx.fillRect(26,599,w-52,31);
-    ctx.textAlign="left";
-    ctx.fillStyle=rank.color;ctx.fillRect(33,608,13,13);
-    label(ctx,rank[lang].toUpperCase(),54,622,'800 20px "Comic Display"',full?"#192a40":"#fff4dd",320);
-    ctx.textAlign="right";
-    for(let i=0;i<Math.min(5,card.rarity+1);i++){ctx.strokeStyle=full?"#23364a":"#fff4dd";ctx.lineWidth=2;diamond(ctx,475-i*16,614,5);}
-    ctx.textAlign="left";
-    const lore=lettering(ctx,card[lang],451,"16px system-ui");
-    lore.slice(0,3).forEach((line,i)=>label(ctx,line,30,654+i*18,"16px system-ui",full?"#fff7e6":"#253a53",452));
-    ctx.strokeStyle=full?rank.color:"#192a3d";ctx.lineWidth=2;
+    // Art extends almost to the edge. Warm metallic strokes frame the print.
+    ctx.save();ctx.strokeStyle=premium?"#ffdd94":"#e6e8e0";ctx.lineWidth=2.5;
     ctx.strokeRect(19,19,w-38,h-38);
+    if(premium){
+      ctx.strokeStyle="#ffecae";ctx.lineWidth=4;
+      for(const [x,y,sx,sy] of [[24,24,1,1],[w-24,24,-1,1],[24,h-24,1,-1],[w-24,h-24,-1,-1]]){
+        ctx.beginPath();ctx.moveTo(x+sx*52,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*52);ctx.stroke();
+        ctx.strokeStyle="#e7c778";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+sx*58,y+sy*8);ctx.lineTo(x+sx*8,y+sy*8);ctx.lineTo(x+sx*8,y+sy*58);ctx.stroke();ctx.strokeStyle="#ffeaae";ctx.lineWidth=4;
+      }
+    }
+    ctx.restore();
+    // Collector number and edition flag form a small printed masthead.
+    const head=ctx.createLinearGradient(0,20,w,80);
+    head.addColorStop(0,"#11283eea");head.addColorStop(.76,"#1e334bdc");head.addColorStop(1,"#14293fbb");
+    ctx.fillStyle=head;ctx.beginPath();ctx.moveTo(19,19);ctx.lineTo(w-19,19);ctx.lineTo(w-19,61);ctx.lineTo(19,72);ctx.closePath();ctx.fill();
+    ctx.fillStyle=rank.color;ctx.fillRect(19,19,6,52);
+    ctx.textAlign="left";label(ctx,set.name.toUpperCase(),33,48,'800 24px "Comic Display"',"#fff0cd",341);
+    ctx.textAlign="right";label(ctx,card.id,481,47,'800 23px "Comic Display"',"#fff0cd",100);
+    // Hero art stays unobstructed until the angled bottom caption.
+    const fade=ctx.createLinearGradient(0,460,0,700);
+    fade.addColorStop(0,"#0d213600");fade.addColorStop(.48,"#11253b91");fade.addColorStop(1,"#10243dea");
+    ctx.fillStyle=fade;ctx.fillRect(19,460,w-38,250);
+    const plate=ctx.createLinearGradient(0,560,w,705);
+    plate.addColorStop(0,"#142e47");plate.addColorStop(.6,premium?set.color:"#234359");plate.addColorStop(1,"#14273e");
+    ctx.beginPath();ctx.moveTo(19,588);ctx.lineTo(w-19,535);ctx.lineTo(w-19,709);ctx.lineTo(19,709);ctx.closePath();ctx.fillStyle=plate;ctx.fill();
+    ctx.strokeStyle=premium?"#f8d587":"#d8ddd5";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(19,588);ctx.lineTo(w-19,535);ctx.stroke();
+    const title=card.name.toUpperCase();
+    let titleFont='italic 800 53px "Comic Display"';
+    let lines=lettering(ctx,title,442,titleFont);
+    if(lines.length>1){titleFont='italic 800 41px "Comic Display"';lines=lettering(ctx,title,442,titleFont);}
+    ctx.textAlign="left";
+    const titleY=lines.length>1?643:642;
+    if(lines.length>1){
+      ctx.fillStyle="#142b40e6";ctx.fillRect(24,563,w-48,84);
+    }
+    lines.slice(0,2).forEach((line,i)=>label(ctx,line,33,titleY-(Math.min(2,lines.length)-1-i)*38,titleFont,"#fff7dc",445));
+    const rarity=rank[lang].toUpperCase();
+    ctx.fillStyle=rank.color;ctx.beginPath();ctx.moveTo(25,657);ctx.lineTo(258,657);ctx.lineTo(244,693);ctx.lineTo(25,693);ctx.closePath();ctx.fill();
+    label(ctx,rarity,36,683,'800 23px "Comic Display"',"#13293e",198);
+    ctx.textAlign="right";
+    if(full)label(ctx,"FULL PRINT",478,681,'800 18px "Comic Display"',"#ffedb3",146);
+    else for(let i=0;i<Math.min(5,card.rarity+1);i++){
+      ctx.strokeStyle="#ffe7a5";ctx.lineWidth=2.4;diamond(ctx,475-i*21,675,7);
+    }
+    ctx.textAlign="left";
+    ctx.strokeStyle=premium?"#eecb83":"#b1c7ca";ctx.lineWidth=2;ctx.strokeRect(19,19,w-38,h-38);
     tex.needsUpdate=true;
   }
   paint(null);loadCardArt(card).then(({img,card:source})=>paint(img,source));textures.set(key,tex);
@@ -638,7 +654,7 @@ export class Table {
     if(animate&&this.motion){
       this.card.rotation.y=-Math.PI;
       this.card.position.set(previous?.18:0,0,0);
-      this.sequence={start:performance.now(),length:790,type:"flip",fromPrevious:!!previous};
+      this.sequence={start:performance.now(),length:720,type:"flip",fromPrevious:!!previous};
     }
   }
   showCollection(picks,lang){
@@ -744,7 +760,7 @@ export class Table {
     const float = this.motion ? Math.sin(now*.0018)*(this.mode==="card"?.035:.055) : 0;
     const entry=this.motion?ease(clamp((now-this.enter)/390,0,1)):1;
     this.anchor.position.y=float-(1-entry)*.19;
-    this.anchor.scale.setScalar(scale*(packMode?1.04:this.mode==="collection"?.84:1.34)*(.89+entry*.11));
+    this.anchor.scale.setScalar(scale*(packMode?1.04:this.mode==="collection"?.84:1.66)*(.89+entry*.11));
     this.camera.position.z=lerp(this.camera.position.z,this.mode==="reveal"?9.75:this.mode==="collection"?10.1:8.95,.075);
     this.rotation.x=lerp(this.rotation.x,this.goal.x,.2);
     this.rotation.y=lerp(this.rotation.y,this.goal.y,.2);
