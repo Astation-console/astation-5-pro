@@ -1,4 +1,4 @@
-import {cardMap} from "./catalog.js";
+import {cardMap} from "./catalog.js?v=220";
 
 export const roles = {
   tech:["Technology","Technologia","⌘"],

@@ -2,6 +2,7 @@ export class Foley {
   constructor(settings){
     this.settings=settings;
     this.active=false;
+    this.opening=false;
   }
   wake(){
     if(!this.ctx){
@@ -33,6 +34,10 @@ export class Foley {
       const data=this.buffer.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
       this.update();
+      fetch("sfx/tabletop.mp3?v=220").then(response=>{
+        if(!response.ok)throw new Error("Audio unavailable");
+        return response.arrayBuffer();
+      }).then(bytes=>this.ctx.decodeAudioData(bytes)).then(buffer=>{this.tabletop=buffer;}).catch(()=>{});
     }
     if(this.ctx.state==="suspended"||this.ctx.state==="interrupted"){
       this.ctx.resume().then(()=>{if(this.active)this.setMenu(true);}).catch(()=>{});
@@ -44,7 +49,11 @@ export class Foley {
     const {sfx,music}=this.settings();
     const at=this.ctx.currentTime;
     this.fxBus.gain.setTargetAtTime(sfx,at,.025);
-    this.musicBus.gain.setTargetAtTime(this.active?music:0,at,.19);
+    this.musicBus.gain.setTargetAtTime(this.active?music*(this.opening?.35:1):0,at,.19);
+  }
+  focus(active){
+    this.opening=active;
+    this.update();
   }
   noise(at,duration,frequency,volume,q=.8,ending=frequency,bus=this.fxBus){
     const s=this.ctx.createBufferSource(), filter=this.ctx.createBiquadFilter(),g=this.ctx.createGain();
@@ -67,9 +76,22 @@ export class Foley {
     osc.connect(gain).connect(bus);
     osc.start(at);osc.stop(at+duration+.01);
   }
+  playback(type,time){
+    const names=["tear","crinkle","slide","flip","place","fan"];
+    const name=type==="reveal"?"flip":type==="page"?"slide":type;
+    const index=names.indexOf(name);
+    if(!this.tabletop||index<0)return false;
+    const source=this.ctx.createBufferSource(),gain=this.ctx.createGain();
+    source.buffer=this.tabletop;
+    gain.gain.value=type==="crinkle"?.34:.70;
+    source.connect(gain).connect(this.fxBus);
+    source.start(time,index,.86);
+    return true;
+  }
   play(type){
     if(!this.settings().sfx||!this.wake())return;
     const t=this.ctx.currentTime+.008;
+    if(this.playback(type,t))return;
     if(type==="tear"){
       this.noise(t,.10,950,.22,.65,2800);
       for(let i=0;i<23;i++){

@@ -160,10 +160,12 @@ const ranks = [
   [7,3,4,5,4,2,0,0,6,2,1,1,2,0,0,1],
   [2,3,2,4,6,7,5,0,0,0,0,4,1,2,1,1]
 ];
+const rendered = new Set(["AV-01", "AV-02", "AV-03", "AV-04", "AV-07", "AV-10", "AV-11", "SV-01", "SV-02", "SV-03", "SV-04", "SV-13", "XM-01", "XM-13", "IS-01", "IS-03", "IS-06", "IS-12", "SY-01", "GG-03", "MV-04", "MV-01", "FF-01"]);
 export const cards = catalog.flatMap((entries,set) => entries.split("\n").map((line,slot) => {
   const [name,en,pl] = line.split("|");
   const id = `${series[set].code}-${String(slot+1).padStart(2,"0")}`;
-  const art = `art/${slot<16?series[set].code:"extras"}.webp`;
+  if(rendered.has(id))return {id,name,en,pl,set,slot,rarity:ranks[set][slot],art:`art/render-${id}.webp?v=220`,cell:0,cols:1,rows:1};
+  const art = `art/${slot<16?series[set].code:"extras"}.webp?v=220`;
   const cell = slot<16?slot:slot-16;
   return {id,name,en,pl,set,slot,rarity:ranks[set][slot],art,cell,cols:slot<16?4:2,rows:slot<16?4:1};
 }));

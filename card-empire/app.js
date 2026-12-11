@@ -1,9 +1,9 @@
-import {series,cards,cardMap,bySeries,rarities} from "./catalog.js";
-import {themes,freshSlot,load,save,owned,unique,setCount,xp,level,unlocked,openPack,salvage,craft,tasks} from "./state.js?v=210";
-import {roles,roleOf,operations,canPlay,matches,completedCount,masteryCount,recruit,selectHero,evaluate,complete} from "./campaign.js?v=210";
-import {strings} from "./locale.js?v=210";
-import {Table} from "./visuals.js?v=210";
-import {Foley} from "./audio.js?v=210";
+import {series,cards,cardMap,bySeries,rarities} from "./catalog.js?v=220";
+import {themes,freshSlot,load,save,owned,unique,setCount,xp,level,unlocked,openPack,salvage,craft,tasks} from "./state.js?v=220";
+import {roles,roleOf,operations,canPlay,matches,completedCount,masteryCount,recruit,selectHero,evaluate,complete} from "./campaign.js?v=220";
+import {strings} from "./locale.js?v=220";
+import {Table} from "./visuals.js?v=220";
+import {Foley} from "./audio.js?v=220";
 
 const el=id=>document.getElementById(id);
 const game=load();
@@ -45,8 +45,8 @@ const button=(action,label,{primary=false,disabled=false,id="",glyph="",title=""
   `<button type="button" class="button${primary?" primary":""}" data-action="${action}"${id?` data-id="${id}"`:""}${disabled?" disabled":""}${title?` title="${textSafe(title)}"`:""}>${glyph?icon(glyph):""}${textSafe(label)}</button>`;
 const track=(n,max)=>`<div class="track" role="progressbar" aria-valuenow="${Math.min(n,max)}" aria-valuemin="0" aria-valuemax="${max}"><span style="width:${Math.min(100,n/max*100)}%"></span></div>`;
 const closeButton=()=>`<button class="icon-button close" type="button" data-action="close" aria-label="${t("close")}">${icon("close")}</button>`;
-const artSprite=card=>`<i class="art-sprite" style="--sprite:url('${card.art}');--cols:${card.cols*100}%;--rows:${card.rows*100}%;--sx:${(card.cell%card.cols)/(card.cols-1)*100}%;--sy:${card.rows>1?Math.floor(card.cell/card.cols)/(card.rows-1)*100:0}%" aria-hidden="true"></i>`;
-const coverArt=set=>`art/cover-${set.code}.webp`;
+const artSprite=card=>`<i class="art-sprite" style="--sprite:url('${card.art}');--cols:${card.cols*100}%;--rows:${card.rows*100}%;--sx:${(card.cols>1?(card.cell%card.cols)/(card.cols-1)*100:0)}%;--sy:${card.rows>1?Math.floor(card.cell/card.cols)/(card.rows-1)*100:0}%" aria-hidden="true"></i>`;
+const coverArt=set=>`art/cover-${set.code}.webp?v=220`;
 const cardArt=(card,missing=false,count=0,index=0)=>`
   <button class="card-preview${missing?" missing":""}" type="button" style="--foil:${rarities[card.rarity].color};--n:${index}" data-action="inspect" data-id="${card.id}" aria-label="${textSafe(card.name)} · ${missing?t("missing"):rarities[card.rarity][lang()]}">
     ${missing?"":artSprite(card)}
@@ -83,10 +83,16 @@ function renderTop(){
 function stageModel(key,card,set){
   if(key===lastStage)return;
   lastStage=key;
+  if(motion()){
+    const box=el("packs-view").querySelector(".stage-copy");
+    for(const animation of box.getAnimations())animation.cancel();
+    box.animate([{opacity:0,transform:"translateY(7px)"},{opacity:1,transform:"translateY(0)"}],{duration:280,delay:card?300:0,easing:"cubic-bezier(.22,.75,.24,1)",fill:"backwards"});
+  }
   const flat=el("flat-scene");
   flat.hidden=mainTable.valid;
   if(mainTable.valid){
-    if(card)mainTable.showCard(card,lang(),motion());
+    if(card)mainTable.showCard(card,lang(),motion(),4-(slot().pending?.index??4));
+    else if(phase==="summary"&&slot().pending)mainTable.showCollection(slot().pending.picks.map(p=>cardMap[p.id]),lang());
     else mainTable.showPack(set,phase!=="sealed");
   } else {
     flat.innerHTML=card?`<div class="fallback-portrait">${artSprite(card)}</div>`:`<img src="${coverArt(set)}" alt="">`;
@@ -106,6 +112,7 @@ function renderPacks(){
   const panel=el("packs-view").querySelector(".stage");
   panel.style.setProperty("--series",set.color);
   panel.dataset.phase=phase;
+  foley.focus(phase!=="library"&&phase!=="summary");
   panel.style.setProperty("--reveal",currentRarityColor());
   panel.style.setProperty("--series-art",`url("${coverArt(set)}")`);
   let title=set.name, copy=set[lang()], kicker=t("collection"),hint=t("libraryHint"),actions="";
@@ -124,10 +131,10 @@ function renderPacks(){
     kicker=`${t("cardOf",{n:pack.index+1})} · ${t(pack.picks[pack.index].fresh?"newCard":"extra")}`;
     title=currentCard.name;
     copy=currentCard[lang()];
-    hint=t("cardHint");
+    hint=t("newCardHint");
     actions=button("next",t(pack.index===4?"results":"next"),{primary:true,glyph:"right"})+button("flip",t("flip"),{glyph:"flip"})+button("skip",t("skip"));
   }else if(phase==="summary" && pack){
-    kicker=t("collection");copy=t("placing");
+    kicker=t("collection");title=t("results");copy=t("placing");
     actions=button("summary",t("results"),{primary:true})+button("finish",t("collect"));
   }else if(pack){
     actions=button("resume",t("resume"),{primary:true});
@@ -146,7 +153,8 @@ function renderPacks(){
     ${currentCard?`<p>${t("owned",{n:owned(slot(),currentCard.id)})}</p>`:
     `${track(setProgress,bySeries[selected].length)}<p>${t("perPack")}</p><p>${t("guarantee")}</p>`}
   </div>`;
-  el("stage-bottom").innerHTML=hint?`<span class="stage-hint">${icon("drag")}${hint}</span>`:"";
+  const steps=pack&&phase!=="summary"?`<div class="pack-steps" aria-label="${t("cardOf",{n:pack.index+1})}">${Array.from({length:5},(_,i)=>`<i class="${phase==="reveal"?(i<pack.index?"seen":i===pack.index?"current":""):""}"></i>`).join("")}</div>`:"";
+  el("stage-bottom").innerHTML=steps+(hint?`<span class="stage-hint">${icon("drag")}${hint}</span>`:"");
   let key=`${phase}:${selected}:${currentCard?.id??""}:${lang()}`;
   if(phase==="opening")key=lastStage;
   else stageModel(key,currentCard,set);
@@ -158,6 +166,7 @@ function renderPacks(){
     return `<button type="button" class="pack-tile" data-action="series" data-id="${item.id}" aria-pressed="${selected===item.id}" style="--tile:url('${coverArt(item)}')" title="${open?t("free"):t("more",{n:item.unlock})}"><small>${open?`${setCount(slot(),item.id)} / ${bySeries[item.id].length}`:`◇ ${item.unlock}`}</small><strong>${item.name}</strong></button>`;
   }).join("")}</div>`;
   el("shelf").querySelector(".pack-shelf").scrollLeft=x;
+  el("shelf").hidden=phase!=="library";
 }
 
 function renderAlbum(){
@@ -183,7 +192,7 @@ function heroBadge(card){
 }
 const bilingual=value=>value[lang()==="pl"?1:0];
 const currentOperation=()=>operations.find(op=>!slot().campaign.completed[op.id])??operations.at(-1);
-const imageStyle=card=>`--sprite:url('${card.art}');--cols:${card.cols*100}%;--rows:${card.rows*100}%;--sx:${(card.cell%card.cols)/(card.cols-1)*100}%;--sy:${card.rows>1?Math.floor(card.cell/card.cols)/(card.rows-1)*100:0}%`;
+const imageStyle=card=>`--sprite:url('${card.art}');--cols:${card.cols*100}%;--rows:${card.rows*100}%;--sx:${(card.cols>1?(card.cell%card.cols)/(card.cols-1)*100:0)}%;--sy:${card.rows>1?Math.floor(card.cell/card.cols)/(card.rows-1)*100:0}%`;
 
 function renderHome(){
   const data=slot(),done=completedCount(data),op=currentOperation();
@@ -299,7 +308,7 @@ function render(){
   if(view==="packs"){
     renderPacks();
     mainTable.resize();
-  }else({home:renderHome,operations:renderOperations,album:renderAlbum,missions:renderMissions,codex:renderCodex,profile:renderProfile}[view])();
+  }else{foley.focus(false);({home:renderHome,operations:renderOperations,album:renderAlbum,missions:renderMissions,codex:renderCodex,profile:renderProfile}[view])();}
 }
 
 function renderModal(){
@@ -383,7 +392,7 @@ function completeOpening(){
   phase="summary";
   commit();
   render();
-  foley.play("place");
+  foley.play("fan");
   showModal("summary");
 }
 
@@ -404,8 +413,8 @@ function tear(){
   mainTable.reveal();
   timer=setTimeout(()=>{
     foley.play("slide");
-    timer=setTimeout(revealCard,556);
-  },580);
+    timer=setTimeout(revealCard,1090);
+  },640);
 }
 
 function changeView(){
@@ -456,6 +465,7 @@ const actions={
     if(!unlocked(slot(),selected)||slot().pending)return;
     phase="sealed";
     render();
+    window.scrollTo(0,0);
     foley.play("slide");
   },
   series:id=>{
@@ -541,7 +551,7 @@ function bindDrag(container,getTable,main){
     const table=getTable();
     if(!table?.valid || (main && phase==="opening"))return;
     const canTear=main&&phase==="sealed"&&table.tearHit(event.clientY);
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:event.clientX,canTear,moved:false};
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:event.clientX,startY:event.clientY,time:performance.now(),canTear,moved:false};
     if(canTear)table.gestureTear(0);
     container.setPointerCapture(event.pointerId);
   });
@@ -552,7 +562,7 @@ function bindDrag(container,getTable,main){
     if(Math.abs(event.clientX-drag.start)>5||Math.abs(dy)>4)drag.moved=true;
     if(drag.canTear){
       const frac=Math.abs(event.clientX-drag.start)/Math.max(75,container.clientWidth*.29);
-      table.gestureTear(frac);
+      table.gestureTear(frac,event.clientX>=drag.start?1:-1);
       if(frac>.05&&performance.now()-lastCrinkle>63){
         foley.play("crinkle");lastCrinkle=performance.now();
       }
@@ -563,6 +573,11 @@ function bindDrag(container,getTable,main){
   const end=event=>{
     if(!drag||drag.id!==event.pointerId)return;
     if(drag.canTear)getTable().gestureTear(0);
+    if(event.type==="pointerup"&&main&&phase==="reveal"&&drag.moved&&!drag.canTear){
+      const dx=event.clientX-drag.start,dy=event.clientY-drag.startY;
+      const duration=performance.now()-drag.time;
+      if(dx<-Math.max(65,container.clientWidth*.19)&&Math.abs(dx)>2*Math.abs(dy)&&duration<450)actions.next();
+    }
     if(event.type==="pointerup" && !drag.moved && main){
       if(phase==="reveal")actions.next();
       else if(phase==="library"){

@@ -15,6 +15,7 @@ export const strings = {
   open:["Open pack","Otwórz paczkę"], cancel:["Cancel","Anuluj"], tear:["Tear the seal","Rozerwij folię"], tearing:["Opening…","Otwieranie…"], skip:["Skip animation","Pomiń animację"],
   resume:["Resume opening","Wróć do otwierania"], next:["Next card","Następna karta"], results:["Pack contents","Zawartość paczki"], collect:["Back to packs","Wróć do paczek"],
   libraryHint:["Drag to rotate the pack","Przeciągnij, aby obrócić paczkę"],sealHint:["Drag across the seal to tear • drag lower to rotate","Przeciągnij wzdłuż zgrzewu • niżej obrócisz paczkę"],
+  newCardHint:["Tap or swipe left for the next card · drag slowly to inspect","Dotknij lub przesuń w lewo · przeciągaj powoli, by obejrzeć kartę"],
   cardHint:["Drag to tilt and rotate","Przeciągnij, aby przechylić i obrócić"],flip:["Flip card","Odwróć kartę"], rotatePack:["Flip pack","Odwróć paczkę"],
   perPack:["5 cards per pack","5 kart w paczce"],guarantee:["At least one Rare or higher","Co najmniej jedna karta Rare lub wyższa"],
   more:["Unlocks at {n} unique cards","Odblokujesz po zdobyciu {n} różnych kart"], remaining:["{n} more to unlock","Jeszcze {n} do odblokowania"],

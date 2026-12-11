@@ -1,5 +1,5 @@
-import { completedCount, masteryCount } from "./campaign.js?v=210";
-import { cards, cardMap, series, bySeries, rarities, legacyIds } from "./catalog.js";
+import { completedCount, masteryCount } from "./campaign.js?v=220";
+import { cards, cardMap, series, bySeries, rarities, legacyIds } from "./catalog.js?v=220";
 
 const key = "card-empire-collector-v2";
 export const themes = {wine:"#4a2d32",navy:"#1d394a",forest:"#254238",cognac:"#66452c"};

@@ -1,5 +1,5 @@
 import * as T from "./vendor/three.module.min.js";
-import {series,bySeries,rarities} from "./catalog.js";
+import {series,bySeries,rarities} from "./catalog.js?v=220";
 
 const images = new Map();
 const textures = new Map();
@@ -10,7 +10,7 @@ const smooth = t=>t*t*(3-2*t);
 const tau = Math.PI*2;
 const width = 2.45;
 const height = 3.78;
-const seam = .855;
+const seam = .881;
 const cardW = 2.02;
 const cardH = 2.87;
 const cardRadius = .105;
@@ -103,150 +103,149 @@ function ornament(ctx,x,y,r,color){
 }
 
 function printPack(set,back=false){
-  const ctx=canvas(512,800), w=512,h=800;
+  const ctx=canvas(640,1000),w=640,h=1000;
   const tex=texture(ctx);
   function paint(img){
     ctx.clearRect(0,0,w,h);
     ctx.textAlign="center";
     ctx.fillStyle=set.color;
     ctx.fillRect(0,0,w,h);
-    if (!back) picture(ctx,img,0,85,w,604,.38,bySeries[set.id][set.cover]);
-    shaded(ctx,h,"#0c1420b0","#0c142030",.07,.42);
-    ctx.fillRect(0,0,w,h*.48);
-    const grad=ctx.createLinearGradient(0,240,0,740);
-    grad.addColorStop(0,"#0c142000");grad.addColorStop(.67,"#111929b0");grad.addColorStop(1,"#111827");
-    ctx.fillStyle=grad;
-    ctx.fillRect(0,240,w,560);
+    // Printed foil, leaving the crimped top and bottom clear of the artwork.
+    if(!back)picture(ctx,img,28,154,584,630,.43,bySeries[set.id][set.cover]);
+    const fade=ctx.createLinearGradient(0,95,0,950);
+    fade.addColorStop(0,"#101827");
+    fade.addColorStop(.16,"#101827a0");
+    fade.addColorStop(.47,"#10182700");
+    fade.addColorStop(.72,"#10182712");
+    fade.addColorStop(.94,"#080d17f5");
+    ctx.fillStyle=fade;ctx.fillRect(0,70,w,h-130);
+    // Subtle diagonal microprint on the foil.
+    ctx.save();
+    ctx.beginPath();ctx.rect(0,75,640,855);ctx.clip();
+    ctx.strokeStyle="#ffffff0b";ctx.lineWidth=1;
+    for(let x=-860;x<w;x+=19){ctx.beginPath();ctx.moveTo(x,98);ctx.lineTo(x+860,958);ctx.stroke();}
+    ctx.restore();
+    // Foil borders and reflective embossed crimp.
     const edge=ctx.createLinearGradient(0,0,w,0);
-    for(const [at,color] of [[0,"#0009"],[.07,"#fff2"],[.17,"#0000"],[.55,"#fff0"],[.9,"#fff2"],[1,"#0009"]])edge.addColorStop(at,color);
-    ctx.fillStyle=edge;
-    ctx.fillRect(0,0,w,h);
-    for(const y of [0,744]){
-      ctx.fillStyle=set.color;
-      ctx.fillRect(0,y,w,56);
-      shaded(ctx,56,"#f6c88b55","#0b050780");
-      ctx.fillRect(0,y,w,56);
-      for(let x=3;x<w;x+=7) {
-        ctx.fillStyle=x%3?"#ffdbb633":"#160b1677";
-        ctx.fillRect(x,y+3,1,48);
+    for(const [at,color] of [[0,"#060915b0"],[.03,"#c5d7f477"],[.085,"#ffffff00"],[.92,"#ffffff00"],[.975,"#dbe6fa66"],[1,"#080d16a0"]])edge.addColorStop(at,color);
+    ctx.fillStyle=edge;ctx.fillRect(0,0,w,h);
+    for(const y of [0,923]){
+      const sealGradient=ctx.createLinearGradient(0,y,0,y+77);
+      for(const [at,color] of [[0,"#070d1a"],[.17,"#c7d4e0"],[.29,set.color],[.48,"#dfe6f1"],[.66,set.color],[1,"#080e17"]])sealGradient.addColorStop(at,color);
+      ctx.fillStyle=sealGradient;ctx.fillRect(0,y,w,77);
+      for(let x=1;x<w;x+=7){
+        ctx.fillStyle="#090d1e73";ctx.fillRect(x,y+3,2,71);
+        ctx.fillStyle="#ffffff48";ctx.fillRect(x+2,y+3,1,71);
       }
     }
     ctx.lineWidth=2;
-    ctx.strokeStyle="#ebf3ffaf";
-    ctx.strokeRect(21,62,w-42,h-124);
-    ctx.strokeStyle="#eaf2ff55";
-    ctx.strokeRect(29,70,w-58,h-140);
-    ctx.fillStyle="#eaf2ff85";
-    for(let x=32;x<480;x+=12)ctx.fillRect(x,116,7,1);
-    ctx.fillStyle="#c7283c";
-    ctx.fillRect(30,75,452,42);
-    label(ctx,"CARD EMPIRE  /  MULTIVERSE",256,102,"900 20px system-ui","#f9faff");
-    if (back) {
-      ornament(ctx,256,320,111,"#e9b27b");
-      label(ctx,"CE",252,350,"94px Georgia");
-      label(ctx,"CARD EMPIRE",256,493,"34px Georgia");
-      label(ctx,set.name,256,550,"700 24px system-ui");
-      for(let x=165;x<347;x+=5){
-        ctx.fillStyle="#eed0a6";
-        ctx.fillRect(x,589,(x%3)+1,49);
+    ctx.strokeStyle="#ecf4fd80";
+    ctx.strokeRect(24,91,592,813);
+    ctx.strokeStyle="#edf4ff32";
+    ctx.strokeRect(33,100,574,795);
+    ctx.fillStyle="#0b111bd9";ctx.fillRect(165,106,310,67);
+    ctx.fillStyle="#dc283d";ctx.fillRect(165,106,12,67);
+    label(ctx,"CARD EMPIRE",320,136,"italic 900 33px system-ui","#ffffff",292);
+    label(ctx,"M U L T I V E R S E",320,156,"800 12px system-ui","#d7e6fb");
+    if(back){
+      ornament(ctx,320,426,147,"#d7eaff");
+      label(ctx,"CE",318,469,"italic 900 112px system-ui","#f4f7fb");
+      label(ctx,"MULTIVERSE COLLECTION",320,635,"900 27px system-ui","#f7f8fa",520);
+      label(ctx,set.name.toUpperCase(),320,681,"800 24px system-ui","#d9e6f7",520);
+      for(let x=235;x<405;x+=5){
+        ctx.fillStyle="#c6d5e6";ctx.fillRect(x,743,(x%3)+1,55);
       }
-      label(ctx,set.code+"  /  5 CARDS",256,680,"700 15px system-ui");
+      label(ctx,set.code+" · 5 COLLECTIBLE CARDS",320,863,"800 15px system-ui","#e1e7ed");
     } else {
-      label(ctx,"M A R V E L   •   F A N   S E R I E S",256,553,"700 13px system-ui","#f9d3a9");
-      const lines=lettering(ctx,set.name,422,"italic 900 53px system-ui");
-      lines.forEach((line,i)=>label(ctx,line,256,626-(lines.length-1-i)*48,"italic 900 53px system-ui","#ffffff"));
-      label(ctx,"5  T R A D I N G  C A R D S",256,672,"700 15px system-ui","#dfe9fa");
-      label(ctx,set.code+"  •  CARD EMPIRE",256,712,"700 12px system-ui");
+      ctx.fillStyle=set.color;
+      ctx.beginPath();ctx.moveTo(0,715);ctx.lineTo(w,655);ctx.lineTo(w,850);ctx.lineTo(0,890);ctx.closePath();ctx.fill();
+      const banner=ctx.createLinearGradient(0,690,w,900);
+      banner.addColorStop(0,"#0c1225b8");banner.addColorStop(.55,"#17273d38");banner.addColorStop(1,"#070b14b8");ctx.fillStyle=banner;ctx.fill();
+      ctx.fillStyle="#f1f5fa";ctx.fillRect(42,711,95,3);
+      label(ctx,"MARVEL  /  FAN COLLECTION",320,719,"800 17px system-ui","#dce7fa");
+      const upper=set.name.toUpperCase();
+      let font="italic 900 64px system-ui";
+      let lines=lettering(ctx,upper,535,font);
+      if(lines.length>2){font="italic 900 51px system-ui";lines=lettering(ctx,upper,550,font);}
+      const baseline=lines.length>1?808:794;
+      lines.forEach((line,i)=>label(ctx,line,320,baseline-(lines.length-1-i)*53,font,"#ffffff",550));
+      label(ctx,"5 COLLECTIBLE CARDS",320,842,"800 19px system-ui","#e4edf9");
+      label(ctx,set.code+"  /  MULTIVERSE SERIES",320,879,"800 12px system-ui","#c2d1e7");
     }
     tex.needsUpdate=true;
   }
   paint(null);
-  if (!back) portrait(bySeries[set.id][set.cover].art).then(paint);
+  if(!back)portrait(bySeries[set.id][set.cover].art).then(paint);
   return tex;
 }
 
 function printBack(){
-  const ctx=canvas(424,602);
-  ctx.fillStyle="#101725";
-  ctx.fillRect(0,0,424,602);
-  for (let x=22;x<402;x+=17) {
-    for(let y=22;y<585;y+=17){
-      ctx.strokeStyle="#82a2db32";
-      diamond(ctx,x,y,9);
-    }
+  const ctx=canvas(512,728);
+  const w=512,h=728;
+  const gradient=ctx.createLinearGradient(0,0,w,h);
+  gradient.addColorStop(0,"#1d3046");gradient.addColorStop(.58,"#111b2e");gradient.addColorStop(1,"#361b2b");
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+  for(let x=12;x<w;x+=18){
+    for(let y=10;y<h;y+=18){ctx.strokeStyle="#8da4c313";diamond(ctx,x,y,9);}
   }
-  ctx.strokeStyle="#e8effa";
-  ctx.lineWidth=2.5;
-  ctx.strokeRect(14,14,396,574);
-  ctx.lineWidth=1;
-  ctx.strokeRect(21,21,382,560);
-  ctx.fillStyle="#b9243b";
-  ctx.beginPath();
-  ctx.arc(212,294,91,0,tau);
-  ctx.fill();
-  ornament(ctx,212,294,95,"#ffffff");
-  ctx.textAlign="center";
-  label(ctx,"CE",209,325,"italic 900 82px system-ui");
-  label(ctx,"C A R D   E M P I R E",212,460,"700 16px system-ui");
-  label(ctx,"C O L L E C T O R ’ S   E D I T I O N",212,80,"600 11px system-ui");
+  ctx.strokeStyle="#c3d3e5";ctx.lineWidth=3.5;ctx.strokeRect(13,13,w-26,h-26);
+  ctx.strokeStyle="#c3d3e566";ctx.lineWidth=1;ctx.strokeRect(23,23,w-46,h-46);
+  ornament(ctx,256,354,166,"#b0c7e865");
+  ctx.save();ctx.translate(256,354);ctx.transform(1,0,-.18,1,0,0);
+  ctx.fillStyle="#ba253b";ctx.fillRect(-99,-89,198,178);
+  ctx.strokeStyle="#ff7b88";ctx.lineWidth=2;ctx.strokeRect(-99,-89,198,178);
+  ctx.textAlign="center";label(ctx,"CE",0,27,"italic 900 79px system-ui","#fff");
+  ctx.restore();ctx.textAlign="center";
+  label(ctx,"CARD EMPIRE",256,584,"italic 900 32px system-ui","#e9f2ff");
+  label(ctx,"M U L T I V E R S E",256,73,"800 16px system-ui","#d5e5f7");
   return texture(ctx);
 }
 
 function printFace(card,lang){
   const key=card.id+lang;
-  if (textures.has(key)) return textures.get(key);
-  const ctx=canvas(424,602), w=424,h=602;
-  const rank=rarities[card.rarity], set=series[card.set];
-  const tex=texture(ctx);
+  if(textures.has(key))return textures.get(key);
+  const ctx=canvas(512,728),w=512,h=728;
+  const rank=rarities[card.rarity],set=series[card.set],tex=texture(ctx);
   function paint(img){
-    ctx.fillStyle="#121827";
-    ctx.fillRect(0,0,w,h);
-    const full=card.rarity===7;
-    const frame=[22,16,13,9][card.slot%4];
-    picture(ctx,img,full?0:frame,full?0:40,full?w:w-frame*2,full?h:446,.36,card);
-    let g=ctx.createLinearGradient(0,306,0,590);
-    g.addColorStop(0,"#09111d00");
-    g.addColorStop(.8,"#0d1422ef");
-    g.addColorStop(1,"#0f1522");
-    ctx.fillStyle=g;
-    ctx.fillRect(0,306,w,296);
-    ctx.strokeStyle=rank.color;
-    ctx.lineWidth=full?3:2;
-    ctx.strokeRect(9,9,w-18,h-18);
-    ctx.strokeStyle=rank.color+"74";
-    if(card.rarity>=2)ctx.strokeRect(15,15,w-30,h-30);
-    ctx.fillStyle="#101827df";
-    ctx.fillRect(17,17,w-34,34);
+    const foil=ctx.createLinearGradient(0,20,w,h-20);
+    for(const [n,color] of [[0,rank.color],[.22,"#35405b"],[.49,rank.color],[.72,"#121c2c"],[1,rank.color]])foil.addColorStop(n,color);
+    ctx.fillStyle=foil;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle="#0e1928";ctx.fillRect(10,10,w-20,h-20);
+    const full=card.rarity>=6;
+    const inset=full?10:18;
+    picture(ctx,img,inset,full?10:67,w-inset*2,full?646:489,.39,card);
+    const fade=ctx.createLinearGradient(0,400,0,715);
+    fade.addColorStop(0,"#0b122000");fade.addColorStop(.42,"#0b12208e");fade.addColorStop(.80,"#07111df9");fade.addColorStop(1,"#090f1c");
+    ctx.fillStyle=fade;ctx.fillRect(10,400,w-20,318);
+    ctx.save();
+    ctx.strokeStyle=rank.color+"ad";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(22,135);ctx.lineTo(22,64);ctx.lineTo(82,22);ctx.lineTo(375,22);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(489,594);ctx.lineTo(489,664);ctx.lineTo(437,706);ctx.lineTo(170,706);ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="#09101dec";ctx.fillRect(18,18,476,45);
+    ctx.fillStyle=rank.color;ctx.fillRect(18,18,5,45);
+    ctx.textAlign="left";label(ctx,set.name.toUpperCase(),32,46,"900 16px system-ui","#ecf4ff",340);
+    ctx.textAlign="right";label(ctx,card.id,480,46,"800 15px system-ui",rank.color);
     ctx.textAlign="left";
-    label(ctx,set.name.toUpperCase(),27,39,"700 13px system-ui",rank.color,285);
+    const title=card.name.toUpperCase();
+    const font="italic 900 40px system-ui",lines=lettering(ctx,title,450,font);
+    lines.forEach((line,i)=>label(ctx,line,27,568-(lines.length-1-i)*39,font,"#fff",455));
+    ctx.strokeStyle=rank.color+"91";ctx.lineWidth=1.25;
+    ctx.beginPath();ctx.moveTo(27,586);ctx.lineTo(482,586);ctx.stroke();
+    ctx.fillStyle=rank.color;
+    ctx.fillRect(27,604,12,12);
+    label(ctx,rank[lang].toUpperCase(),46,615,"900 15px system-ui",rank.color);
+    const lore=lettering(ctx,card[lang],445,"16px system-ui");
+    lore.slice(0,3).forEach((line,i)=>label(ctx,line,27,639+i*19,"16px system-ui","#d8e5f5",453));
     ctx.textAlign="right";
-    label(ctx,card.id,397,39,"700 14px system-ui",rank.color);
-    ctx.textAlign="left";
-    const lines=lettering(ctx,card.name,366,"900 31px system-ui");
-    lines.forEach((line,i)=>label(ctx,line,26,487-(lines.length-1-i)*32,"900 31px system-ui","#ffffff",372));
-    ctx.strokeStyle=rank.color+"80";
-    ctx.beginPath();
-    ctx.moveTo(26,506);
-    ctx.lineTo(397,506);
-    ctx.stroke();
-    label(ctx,rank[lang].toUpperCase(),26,531,"700 13px system-ui",rank.color);
-    const lore=lettering(ctx,card[lang],367,"15px system-ui");
-    lore.slice(0,2).forEach((line,i)=>label(ctx,line,26,552+i*17,"15px system-ui","#dce8f6",371));
-    ctx.textAlign="right";
-    for(let i=0;i<Math.min(5,card.rarity+1);i++){
-      ctx.strokeStyle=rank.color;
-      diamond(ctx,396-i*11,527,3.8);
-    }
+    for(let i=0;i<Math.min(5,card.rarity+1);i++){ctx.strokeStyle=rank.color;diamond(ctx,478-i*14,611,5);}
     tex.needsUpdate=true;
   }
-  paint(null);
-  portrait(card.art).then(paint);
-  textures.set(key,tex);
-  if(textures.size>14){
+  paint(null); portrait(card.art).then(paint); textures.set(key,tex);
+  // Bound the texture cache; currently shown meshes retain their canvas sources.
+  if(textures.size>18){
     const oldest=textures.keys().next().value;
-    const value=textures.get(oldest);
-    textures.delete(oldest);
-    value.dispose();
+    const value=textures.get(oldest);textures.delete(oldest);value.dispose();
   }
   return tex;
 }
@@ -267,28 +266,28 @@ function rounded(w,h,r){
 }
 
 const cardShape=rounded(cardW,cardH,cardRadius);
-const faceGeometry=new T.ShapeGeometry(cardShape,8);
+const faceGeometry=new T.ShapeGeometry(cardShape,16);
 const facePositions=faceGeometry.getAttribute("position");
 for(let i=0;i<facePositions.count;i++){
   faceGeometry.getAttribute("uv").setXY(i,facePositions.getX(i)/cardW+.5,facePositions.getY(i)/cardH+.5);
 }
-const edgeGeometry=new T.ExtrudeGeometry(cardShape,{depth:.027,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.014,bevelThickness:.012,curveSegments:8});
-edgeGeometry.translate(0,0,-.0135);
+const edgeGeometry=new T.ExtrudeGeometry(cardShape,{depth:.021,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.009,bevelThickness:.008,curveSegments:16});
+edgeGeometry.translate(0,0,-.0105);
 let backTexture;
 function cardMesh(card,lang){
   backTexture??=printBack();
   const mesh=new T.Group();
   const rank=card?rarities[card.rarity]:rarities[0];
-  const edge=new T.Mesh(edgeGeometry,new T.MeshStandardMaterial({color:rank.color,roughness:.62,metalness:.18}));
-  const front=new T.Mesh(faceGeometry,new T.MeshStandardMaterial({color:"#ffffff",map:card?printFace(card,lang):backTexture,metalness:.07,roughness:.59}));
-  front.position.z=.026;
+  const edge=new T.Mesh(edgeGeometry,new T.MeshStandardMaterial({color:rank.color,roughness:.48,metalness:.23}));
+  const front=new T.Mesh(faceGeometry,new T.MeshPhysicalMaterial({color:"#ffffff",map:card?printFace(card,lang):backTexture,metalness:.04,roughness:.47,clearcoat:.27,clearcoatRoughness:.25,envMapIntensity:.78}));
+  front.position.z=.0195;
   const back=new T.Mesh(faceGeometry,new T.MeshStandardMaterial({map:backTexture,roughness:.7,metalness:.06}));
-  back.position.z=-.026;
+  back.position.z=-.0195;
   back.rotation.y=Math.PI;
   mesh.add(edge,front,back);
   if(card && card.rarity>=2){
     const holo=new T.Mesh(faceGeometry,new T.ShaderMaterial({
-      uniforms:{power:{value:card.rarity>=5?.57:.28}},
+      uniforms:{power:{value:card.rarity>=5?.42:.18}},
       vertexShader:`
         varying vec2 vUV;
         varying vec3 vNormalView;
@@ -318,25 +317,27 @@ function cardMesh(card,lang){
         }`,
       transparent:true,depthWrite:false,blending:T.AdditiveBlending
     }));
-    holo.position.z=.029;
+    holo.position.z=.022;
     holo.renderOrder=5;
     mesh.add(holo);
   }
   return mesh;
 }
 
-const segments=36,rows=21;
+const segments=64,rows=30;
 function wrapperPoint(x,t,back,tear){
-  const seamWave=(Math.sin(x*34)*.006+Math.cos(x*83)*.003);
-  const belly=Math.max(0,Math.sin(t*Math.PI))**.63;
-  const lip=Math.max(0,(t-.82)/.18);
-  const corrugation=Math.sin(x*103)*.018*(t<.071||t>.925?1:0);
-  const folds=(Math.sin(x*27+t*6)*.025+Math.sin(x*67+t*15)*.01)*(.26+Math.abs(x*2)**3);
-  const thickness=(back?-.1:.145)*belly*(1-Math.abs(x*2)**4);
+  const edge=Math.pow(Math.abs(x*2),7);
+  const end=Math.pow(Math.sin(Math.PI*t),.48);
+  const crimp=Math.max(0,1-Math.min(t,1-t)/.075);
+  const ripple=(Math.sin(x*190)*.012+Math.sin(x*335)*.004)*crimp;
+  const fold=(Math.sin(x*29+t*6)*.026+Math.sin(x*62-t*11)*.013)*(0.24+edge*.76)*end;
+  const thickness=(back?-.105:.145)*end*(1-edge);
+  const lip=Math.max(0,1-Math.abs(t-seam)/.145);
+  const side=back?-1:1;
   return [
-    x*width*(.97+.026*Math.cos(t*tau)),
-    (t-.5)*height+seamWave*(.29+lip),
-    thickness+folds+corrugation+(back?-.016:.016)+(back?-1:1)*lip*tear*.25
+    x*width*(.975+.031*end)+Math.sin(t*12+x*5)*.015*edge,
+    (t-.5)*height+Math.sin(x*90)*.007*crimp,
+    thickness+fold+ripple+side*(.003+.15*lip*lip*tear*(1-edge))
   ];
 }
 
@@ -348,30 +349,36 @@ function wrapperSurface(top,back,material){
   for(let row=0;row<rows;row++){
     for(let col=0;col<segments;col++){
       const i=row*(segments+1)+col;
-      index.push(i,i+1,i+segments+1,i+1,i+segments+2,i+segments+1);
+      if(back)index.push(i,i+segments+1,i+1,i+1,i+segments+1,i+segments+2);
+      else index.push(i,i+1,i+segments+1,i+1,i+segments+2,i+segments+1);
     }
   }
   geometry.setIndex(index);
   geometry.setAttribute("position",new T.BufferAttribute(coords,3).setUsage(T.DynamicDrawUsage));
   geometry.setAttribute("uv",new T.BufferAttribute(uv,2));
-  function update(tear,bend){
+  function update(tear,bend,direction=1){
     for(let row=0;row<=rows;row++){
       const s=row/rows;
       for(let col=0;col<=segments;col++){
         const u=col/segments, x=u-.5;
-        const t=top?lerp(seam,1,s):seam*s;
-        const [px,py,pz]=wrapperPoint(x,t,back,tear);
-        const q=clamp((tear-u)*6.5,0,1);
+        const path=direction>0?u:1-u;
+        const fracture=clamp((tear-path)*11,0,1);
+        const jagged=(Math.sin(x*57)*.004+Math.cos(x*107)*.003+Math.sin(x*233)*.0012);
+        const cut=seam+jagged*fracture;
+        const t=top?lerp(cut,1,s):cut*s;
+        const [px,py,pz]=wrapperPoint(x,t,back,tear*fracture);
         const i=row*(segments+1)+col;
-        const lift=top ? q*(1-s*.45) : 0;
-        coords[i*3]=px-bend*lift*.37;
-        coords[i*3+1]=py+bend*lift*(.29+(1-u)*.13);
-        coords[i*3+2]=pz+bend*lift*.44;
+        const lift=top ? fracture*bend : 0;
+        const curl=lift*(1-s*.60);
+        coords[i*3]=px-direction*curl*.21;
+        coords[i*3+1]=py+curl*(.18+.25*(1-path));
+        coords[i*3+2]=pz+curl*.31+(top?lift*Math.sin(s*Math.PI)*.09:0);
         uv[i*2]=back?1-u:u;
         uv[i*2+1]=t;
       }
     }
     geometry.attributes.position.needsUpdate=true;
+    geometry.attributes.uv.needsUpdate=true;
     geometry.computeVertexNormals();
   }
   update(0,0);
@@ -381,27 +388,29 @@ function wrapperSurface(top,back,material){
 }
 
 function packMesh(set){
-  const root=new T.Group(), body=new T.Group(), strip=new T.Group();
-  const material=[false,true].map(back=>new T.MeshStandardMaterial({
-    map:printPack(set,back), roughness:.37, metalness:.26, side:T.DoubleSide, envMapIntensity:1.04,
+  const root=new T.Group(),body=new T.Group(),strip=new T.Group();
+  const material=[false,true].map(back=>new T.MeshPhysicalMaterial({
+    map:printPack(set,back),roughness:.29,metalness:.34,
+    clearcoat:.23,clearcoatRoughness:.23,side:T.DoubleSide,envMapIntensity:1.08,
     color:"#ffffff",polygonOffset:back,polygonOffsetFactor:back?1:0,polygonOffsetUnits:back?1:0
   }));
   const lower=[wrapperSurface(false,false,material[0]),wrapperSurface(false,true,material[1])];
   const upper=[wrapperSurface(true,false,material[0]),wrapperSurface(true,true,material[1])];
-  body.add(...lower.map(s=>s.mesh));
-  strip.add(...upper.map(s=>s.mesh));
+  body.add(...lower.map(s=>s.mesh));strip.add(...upper.map(s=>s.mesh));
   root.add(body,strip);
   return {root,body,strip,lower,upper,materials:material};
 }
 
 function studioTexture(){
-  const ctx=canvas(256,128);
-  ctx.fillStyle="#77717a";ctx.fillRect(0,0,256,128);
-  const panels=[[38,30,44,12,"#fff1da"],[128,43,24,64,"#f9dfd4"],[203,27,40,36,"#dae3ff"],[7,75,31,37,"#c8af97"]];
-  for(const [x,y,w,h,c] of panels){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
-  const tex=texture(ctx);
-  tex.mapping=T.EquirectangularReflectionMapping;
-  return tex;
+  const ctx=canvas(384,192);
+  ctx.fillStyle="#566075";ctx.fillRect(0,0,384,192);
+  for(const [x,y,rx,ry,c] of [[64,42,65,32,"#fbf3e7"],[194,65,34,86,"#f6fafc"],[310,36,58,48,"#cee5ff"],[14,128,47,38,"#7688a5"]]){
+    ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+    const soft=ctx.createRadialGradient(0,0,.2,0,0,1);
+    soft.addColorStop(0,c);soft.addColorStop(.5,c);soft.addColorStop(1,"#7c859500");
+    ctx.fillStyle=soft;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  const tex=texture(ctx);tex.mapping=T.EquirectangularReflectionMapping;return tex;
 }
 
 function disposeGroup(group,disposeMaps=false){
@@ -438,17 +447,17 @@ export class Table {
     } catch { return; }
     this.renderer.outputColorSpace=T.SRGBColorSpace;
     this.renderer.toneMapping=T.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure=1.19;
+    this.renderer.toneMappingExposure=1.24;
     this.scene=new T.Scene();
     this.environment=studioTexture();
     this.scene.environment=this.environment;
     this.camera=new T.PerspectiveCamera(36,1,.1,60);
     this.camera.position.set(0,.15,9);
-    const key=new T.DirectionalLight("#ffe6cd",2.0);
+    const key=new T.DirectionalLight("#fff3e3",2.35);
     key.position.set(-5,7,7);
-    const rim=new T.DirectionalLight("#efc7e9",1.3);
+    const rim=new T.DirectionalLight("#c6e6ff",1.9);
     rim.position.set(4,1,-5);
-    this.scene.add(key,rim,new T.HemisphereLight("#fef0db","#643f52",1.0));
+    this.scene.add(key,rim,new T.HemisphereLight("#ebf1ff","#34425e",1.2));
     this.anchor=new T.Group();
     this.scene.add(this.anchor);
     this.shadow=softShadow();
@@ -491,6 +500,8 @@ export class Table {
     this.anchor.rotation.set(0,0,0);
     this.anchor.position.set(0,0,0);
     this.tear=0;
+    this.tearDirection=1;
+    this.guideLast=null;this.guideTear=-1;
     this.lastTear=-1;
     this.sequence=null;
     this.enter=performance.now();
@@ -513,6 +524,9 @@ export class Table {
       disposeGroup(this.card);
       this.anchor.remove(this.card);
       this.card=null;
+    }
+    if(this.outgoing){
+      disposeGroup(this.outgoing);this.anchor.remove(this.outgoing);this.outgoing=null;
     }
     if(this.stack){
       disposeGroup(this.stack);
@@ -543,35 +557,73 @@ export class Table {
     this.rotation.y=library?-.45:0;
     this.goal.y=library?-.20:0;
   }
-  showCard(card,lang,animate=false){
+  showCard(card,lang,animate=false,remaining=0){
     if(!this.valid)return;
+    let previous=null;
+    if(this.mode==="card" && this.card && animate && this.motion){
+      previous=this.card;
+      previous.rotation.x=this.rotation.x;
+      previous.rotation.y=this.rotation.y;
+      this.anchor.remove(previous);
+      this.card=null;
+    }
     this.clear();
     this.mode="card";
     this.card=cardMesh(card,lang);
     this.anchor.add(this.card);
-    if(animate&&this.motion)this.sequence={start:performance.now(),length:690,type:"flip"};
+    if(remaining>0){
+      this.stack=new T.Group();
+      for(let i=remaining-1;i>=0;i--){
+        const hidden=cardMesh();
+        hidden.position.set(.053*(i+1),-.034*(i+1),-.064*(i+1));
+        hidden.rotation.y=Math.PI;
+        this.stack.add(hidden);
+      }
+      this.anchor.add(this.stack);
+    }
+    if(previous){
+      this.outgoing=previous;this.anchor.add(previous);
+    }
+    if(animate&&this.motion){
+      this.card.rotation.y=-Math.PI;
+      this.card.position.set(previous?.18:0,0,0);
+      this.sequence={start:performance.now(),length:790,type:"flip",fromPrevious:!!previous};
+    }
+  }
+  showCollection(picks,lang){
+    if(!this.valid)return;
+    this.clear();this.mode="collection";this.stack=new T.Group();
+    picks.forEach((card,i)=>{
+      const piece=cardMesh(card,lang);
+      piece.position.set(0,0,.045*i);
+      piece.userData.fanIndex=i;
+      this.stack.add(piece);
+    });
+    this.anchor.add(this.stack);
+    this.sequence={start:performance.now(),length:670,type:"fan"};
   }
   reveal(){
     if(!this.valid||!this.pack)return;
     this.stack=new T.Group();
-    for(let i=0;i<4;i++){
+    for(let i=0;i<5;i++){
       const card=cardMesh();
-      card.position.set(.03*i,-.028*i,.035*i);
+      card.position.set(.024*i,-.022*i,.046*i);
       card.rotation.y=Math.PI;
       this.stack.add(card);
     }
     this.anchor.add(this.stack);
+    this.stack.position.set(0,-.55,-.04);
     this.mode="reveal";
     this.goal.x=0;this.goal.y=0;
     this.tear=1;
-    this.sequence={start:performance.now(),length:1140,type:"open"};
+    this.sequence={start:performance.now(),length:1730,type:"open"};
   }
   drag(dx,dy){
     this.goal.y=clamp(this.goal.y+dx*.012,-tau*50,tau*50);
     this.goal.x=clamp(this.goal.x+dy*.01,-Math.PI,Math.PI);
   }
   flip(){this.goal.y+=Math.PI;}
-  gestureTear(value){this.tear=clamp(value,0,1);if(value>0){this.goal.x=0;this.goal.y=0;}}
+  gestureTear(value,direction=1){this.tear=clamp(value,0,1);this.tearDirection=direction;if(value>0){this.goal.x=0;this.goal.y=0;}}
   pickPack(clientX,clientY){
     if(this.mode!=="library"||!this.valid)return null;
     const rect=this.container.getBoundingClientRect();
@@ -587,7 +639,31 @@ export class Table {
   tearHit(clientY){
     const rect=this.container.getBoundingClientRect();
     const above=(clientY-rect.top)/rect.height;
-    return above>.03 && above<.38;
+    return Math.abs(above-(this.seamY??.23))<.115;
+  }
+  updateGuide(){
+    if(this.mode!=="pack"||!this.pack)return;
+    this.anchor.updateMatrixWorld(true);
+    const y=(seam-.5)*height;
+    this.guideVectors??=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
+    const [center,left,right]=this.guideVectors;
+    this.pack.root.localToWorld(center.set(0,y,.12)).project(this.camera);
+    this.pack.root.localToWorld(left.set(-width*.46,y,.06)).project(this.camera);
+    this.pack.root.localToWorld(right.set(width*.46,y,.06)).project(this.camera);
+    const x1=(Math.min(left.x,right.x)+1)*.5;
+    const x2=(Math.max(left.x,right.x)+1)*.5;
+    this.seamY=clamp((1-center.y)*.5,.05,.75);
+    const guide=this.container.querySelector(".tear-guide");
+    const positions=[this.seamY,clamp(x1,0,.95),clamp(x2-x1,.08,1)];
+    if(guide&&(!this.guideLast||positions.some((value,i)=>Math.abs(value-this.guideLast[i])>.003))){
+      this.guideLast=positions;
+      ["--tear-y","--tear-x","--tear-w"].forEach((name,i)=>guide.style.setProperty(name,`${positions[i]*100}%`));
+    }
+    if(guide&&this.guideTear!==this.tear){
+      this.guideTear=this.tear;
+      guide.style.setProperty("--tear-progress",`${this.tear*100}%`);
+      guide.dataset.direction=this.tearDirection===1?"left":"right";
+    }
   }
   redraw(now){
     if(this.paused)return;
@@ -606,7 +682,7 @@ export class Table {
     }
     this.last=now;
     const scale=this.camera.aspect<.8 ? Math.max(.69,this.camera.aspect/.8) : 1;
-    const packMode=this.mode!=="card";
+    const packMode=this.mode==="pack"||this.mode==="library"||this.mode==="reveal";
     const library=this.mode==="library";
     for(const [index,neighbor] of (this.neighbors??[]).entries()){
       const sign=index===0?-1:1;
@@ -614,11 +690,11 @@ export class Table {
       neighbor.root.position.x=sign*Math.min(2.23,this.camera.aspect*1.93);
       if(this.motion)neighbor.root.position.y=-.43+Math.sin(now*.0014+sign)*.047;
     }
-    const float = this.motion ? Math.sin(now*.0018)*.075 : 0;
+    const float = this.motion ? Math.sin(now*.0018)*(this.mode==="card"?.035:.055) : 0;
     const entry=this.motion?ease(clamp((now-this.enter)/390,0,1)):1;
     this.anchor.position.y=float-(1-entry)*.19;
-    this.anchor.scale.setScalar(scale*(packMode?.96:1.15)*(.89+entry*.11));
-    this.camera.position.z=lerp(this.camera.position.z,this.mode==="reveal"?8.5:8.95,.075);
+    this.anchor.scale.setScalar(scale*(packMode?1.04:this.mode==="collection"?.84:1.34)*(.89+entry*.11));
+    this.camera.position.z=lerp(this.camera.position.z,this.mode==="reveal"?9.75:this.mode==="collection"?10.1:8.95,.075);
     this.rotation.x=lerp(this.rotation.x,this.goal.x,.2);
     this.rotation.y=lerp(this.rotation.y,this.goal.y,.2);
     const drift=this.motion?Math.sin(now*.0014)*(library?.105:.024):0;
@@ -626,29 +702,55 @@ export class Table {
     this.shadow.visible=true;
     if(this.pack && Math.abs(this.tear-this.lastTear)>.008){
       this.lastTear=this.tear;
-      for(const s of this.pack.lower)s.update(this.tear,0);
-      for(const s of this.pack.upper)s.update(this.tear,this.tear);
+      for(const s of this.pack.lower)s.update(this.tear,0,this.tearDirection);
+      for(const s of this.pack.upper)s.update(this.tear,this.tear,this.tearDirection);
     }
     if(this.sequence?.type==="open" && this.pack && this.stack){
       const t=clamp((now-this.sequence.start)/this.sequence.length,0,1);
-      const rip=ease(clamp(t*2.35,0,1));
-      const exit=smooth(clamp((t-.18)*1.48,0,1));
-      const lower=smooth(clamp((t-.39)*1.66,0,1));
-      this.pack.strip.position.set(-rip*2.1,rip*1.48,rip*.24);
-      this.pack.strip.rotation.set(-rip*.96,-rip*.35,rip*.95);
-      this.pack.body.position.set(lower*.48,-lower*3.05,-lower*.28);
-      this.pack.body.rotation.set(lower*.26,lower*.5,lower*.24);
-      this.stack.position.set(0,lerp(-.52,1.18,exit)-lower*.88,lerp(-.01,.86,exit));
-      this.stack.rotation.set(-.12*exit,exit*.16,-exit*.13);
+      const sign=this.tearDirection;
+      const rip=ease(clamp(t*3.05,0,1));
+      const exit=smooth(clamp((t-.15)*1.95,0,1));
+      const lower=smooth(clamp((t-.43)*1.9,0,1));
+      this.pack.strip.position.set(-sign*rip*2.5,rip*1.21,rip*.44);
+      this.pack.strip.rotation.set(-rip*.95,-sign*rip*.48,sign*rip*1.25);
+      this.pack.body.position.set(lower*.46,-lower*4.05,-lower*.46);
+      this.pack.body.rotation.set(lower*.29,lower*.62,lower*.25);
+      this.stack.position.set(0,lerp(-.55,1.30,exit)-lower*1.27,lerp(-.04,.65,exit)-lower*.55);
+      this.stack.rotation.set(-.12*exit*(1-lower),exit*.12*(1-lower),-exit*.11*(1-lower));
+      const spread=smooth(clamp((t-.63)*3.0,0,1));
+      this.stack.children.forEach((piece,i)=>{
+        piece.position.x=.024*i+(i-2)*.12*spread;
+        piece.position.y=-.022*i+Math.sin(i*Math.PI/4)*.10*spread;
+        piece.rotation.z=(i-2)*.045*spread;
+      });
     }
     if(this.sequence?.type==="flip" && this.card){
       const t=clamp((now-this.sequence.start)/this.sequence.length,0,1);
-      const q=ease(t);
-      this.card.rotation.y=(1-q)*-Math.PI;
-      this.card.rotation.z=(1-q)*.15;
-      this.card.position.set((1-q)*-.63,Math.sin(t*Math.PI)*.17,Math.sin(t*Math.PI)*.6);
+      const hadPrevious=this.sequence.fromPrevious;
+      const delay=hadPrevious?.21:.04;
+      const q=smooth(clamp((t-delay)/(1-delay),0,1));
+      this.card.rotation.y=-(1-q)*Math.PI;
+      this.card.rotation.z=(1-q)*-.045;
+      this.card.position.set((1-q)*(hadPrevious?.28:0),Math.sin(q*Math.PI)*.11,Math.sin(q*Math.PI)*.31);
+      if(this.outgoing){
+        const exit=ease(clamp(t/.52,0,1));
+        this.outgoing.position.set(-exit*3.65,exit*.18,exit*.43);
+        this.outgoing.rotation.z=exit*.24;
+        if(exit===1){disposeGroup(this.outgoing);this.anchor.remove(this.outgoing);this.outgoing=null;}
+      }
+      if(t===1)this.sequence=null;
+    }
+    if(this.sequence?.type==="fan" && this.stack){
+      const t=this.motion?ease(clamp((now-this.sequence.start)/this.sequence.length,0,1)):1;
+      this.stack.children.forEach((piece,i)=>{
+        const j=i-2;
+        piece.position.set(j*.89*t,-Math.abs(j)*.13*t,i*.065);
+        piece.rotation.z=-j*.18*t;
+        piece.scale.setScalar(.87);
+      });
       if(t===1)this.sequence=null;
     }
     this.renderer.render(this.scene,this.camera);
+    this.updateGuide();
   }
 }
