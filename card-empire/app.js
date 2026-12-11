@@ -2,7 +2,7 @@ import {series,cards,cardMap,bySeries,rarities} from "./catalog.js?v=230";
 import {themes,freshSlot,load,save,owned,unique,setCount,xp,level,unlocked,openPack,salvage,craft,tasks} from "./state.js?v=230";
 import {roles,roleOf,operations,canPlay,matches,completedCount,masteryCount,recruit,selectHero,evaluate,complete} from "./campaign.js?v=230";
 import {strings} from "./locale.js?v=230";
-import {Table} from "./visuals.js?v=230";
+import {Table} from "./visuals.js?v=240";
 import {applyArtwork,restoreArtwork,hasCustomArtwork,importPicture,removePicture} from "./artwork.js?v=230";
 import {Foley} from "./audio.js?v=230";
 
@@ -63,7 +63,7 @@ const artSprite=card=>card.pictureSource?.url?
   `<i class="art-sprite" style="${textSafe(artVars(card))}" aria-hidden="true"></i>`;
 const coverArt=set=>["AV","SV","IS"].includes(set.code)?`art/ref-pack-${set.code}.webp?v=230`:game.settings.artwork==="web"?bySeries[set.id][set.cover].art:`art/cover-${set.code}.webp?v=230`;
 const cardArt=(card,missing=false,count=0,index=0)=>`
-  <button class="card-preview${missing?" missing":""}" type="button" style="--foil:${rarities[card.rarity].color};--n:${index}" data-action="inspect" data-id="${card.id}" aria-label="${textSafe(card.name)} · ${missing?t("missing"):rarities[card.rarity][lang()]}">
+  <button class="card-preview${missing?" missing":""}" type="button" style="--foil:${rarities[card.rarity].color};--n:${index}" data-rarity="${card.rarity}" data-action="inspect" data-id="${card.id}" aria-label="${textSafe(card.name)} · ${missing?t("missing"):rarities[card.rarity][lang()]}">
     ${missing?"":artSprite(card)}
     ${count>1?`<em>×${count}</em>`:""}<span><small>${card.id} · ${missing?t("missing"):rarities[card.rarity][lang()]}</small><strong>${textSafe(card.name)}</strong></span>
   </button>`;
@@ -207,7 +207,7 @@ function heroBadge(card){
 }
 const bilingual=value=>value[lang()==="pl"?1:0];
 const currentOperation=()=>operations.find(op=>!slot().campaign.completed[op.id])??operations.at(-1);
-const imageStyle=artVars;
+
 
 function renderHome(){
   const data=slot(),done=completedCount(data),op=currentOperation();
@@ -218,7 +218,7 @@ function renderHome(){
         <p>${t("assembleCopy")}</p>
         <div class="controls hero-actions">${button("openOperation",t("campaign"),{primary:true,id:String(op.id),glyph:"missions"})}<a class="button" href="#packs">${icon("packs")} ${t("open")}</a></div>
       </div>
-      <div class="hero-collage" aria-hidden="true">${["SV-01","AV-01","XM-01"].map((id,i)=>`<div class="hero-panel hero-${i}" style="${textSafe(imageStyle(cardMap[id]))}"><i></i><b>${cardMap[id].name}</b></div>`).join("")}</div>
+      <div class="hero-collage" aria-hidden="true">${[1,0,3].map((id,i)=>`<div class="hero-panel hero-${i}" style="--sprite:url('${coverArt(series[id])}');--sprite-size:cover;--sprite-pos:50% 25%"><i></i><b>${series[id].name}</b></div>`).join("")}</div>
       <div class="command-metrics"><div><strong>${count}<small> / ${cards.length}</small></strong><span>${t("collected")}</span></div><div><strong>${done}<small> / 8</small></strong><span>${t("campaign")}</span></div><div><strong>${level(data)}</strong><span>${t("rank")}</span></div></div>
     </section>
     <div class="home-grid">
@@ -708,7 +708,11 @@ for(const event of ["tableunavailable","tableavailable"]){
   });
   el("inspect-stage").addEventListener(event,()=>renderInspect());
 }
-await restoreArtwork();
+await Promise.allSettled([
+  restoreArtwork(),
+  document.fonts.load('italic 800 42px "Comic Display"'),
+  document.fonts.load('800 42px "Comic Display"')
+]);
 applyArtwork(game.settings.artwork);
 commit();
 render();

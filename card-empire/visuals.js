@@ -126,6 +126,8 @@ function printPack(set,back=false){
       if(reference){
         picture(ctx,images[0]?.img,0,248,640,554,.36);
       }else{
+        dots(ctx,0,250,w,500,"#ffffff35",12,1.6);
+        ctx.save();ctx.strokeStyle="#ffffff30";ctx.lineWidth=3;for(let i=0;i<18;i++){let a=i*Math.PI/9;ctx.beginPath();ctx.moveTo(320+90*Math.cos(a),500+90*Math.sin(a));ctx.lineTo(320+420*Math.cos(a),500+420*Math.sin(a));ctx.stroke();}ctx.restore();
         const panels=[{x:0,w:260,tilt:62},{x:192,w:285,tilt:35},{x:421,w:219,tilt:-40}];
         images.forEach((entry,i)=>{
           const pane=panels[i]??panels[1],left=pane.x,right=pane.x+pane.w;
@@ -174,8 +176,8 @@ function printPack(set,back=false){
       ctx.fillStyle=banner;ctx.fillRect(0,727,w,185);
       ctx.restore();
       ctx.strokeStyle="#ddbba0";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,793);ctx.lineTo(640,728);ctx.stroke();
-      let font="900 57px system-ui",lines=lettering(ctx,set.name.toUpperCase(),560,font);
-      if(lines.length>2){font="900 47px system-ui";lines=lettering(ctx,set.name.toUpperCase(),565,font);}
+      let font='800 62px "Comic Display"',lines=lettering(ctx,set.name.toUpperCase(),560,font);
+      if(lines.length>2){font='800 53px "Comic Display"';lines=lettering(ctx,set.name.toUpperCase(),565,font);}
       const base=lines.length>1?824:812;
       lines.forEach((line,i)=>label(ctx,line,320,base-(lines.length-1-i)*48,font,"#fff",570));
       label(ctx,"BOOSTER PACK",320,860,"900 27px system-ui","#fff",550);
@@ -186,30 +188,53 @@ function printPack(set,back=false){
   paint();
   if(!back){
     if(reference)portrait(`art/ref-pack-${set.code}.webp?v=230`).then(img=>paint([{img}]));
-    else Promise.all(cast.map(loadCardArt)).then(paint);
+    else {const loaded=cast.map(()=>null);cast.forEach((card,i)=>loadCardArt(card).then(entry=>{loaded[i]=entry;paint(loaded);}));}
   }
   return tex;
 }
 
-function printBack(){
-  const ctx=canvas(512,728);
-  const w=512,h=728;
-  const gradient=ctx.createLinearGradient(0,0,w,h);
-  gradient.addColorStop(0,"#1d3046");gradient.addColorStop(.58,"#111b2e");gradient.addColorStop(1,"#361b2b");
-  ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
-  for(let x=12;x<w;x+=18){
-    for(let y=10;y<h;y+=18){ctx.strokeStyle="#8da4c313";diamond(ctx,x,y,9);}
+function dots(ctx,x,y,w,h,color,spacing=8,radius=1){
+  ctx.save();
+  ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  ctx.fillStyle=color;
+  for(let yy=y+spacing/2;yy<y+h;yy+=spacing){
+    for(let xx=x+spacing/2;xx<x+w;xx+=spacing){
+      ctx.beginPath();ctx.arc(xx,yy,radius,0,Math.PI*2);ctx.fill();
+    }
   }
-  ctx.strokeStyle="#c3d3e5";ctx.lineWidth=3.5;ctx.strokeRect(13,13,w-26,h-26);
-  ctx.strokeStyle="#c3d3e566";ctx.lineWidth=1;ctx.strokeRect(23,23,w-46,h-46);
-  ornament(ctx,256,354,166,"#b0c7e865");
-  ctx.save();ctx.translate(256,354);ctx.transform(1,0,-.18,1,0,0);
-  ctx.fillStyle="#ba253b";ctx.fillRect(-99,-89,198,178);
-  ctx.strokeStyle="#ff7b88";ctx.lineWidth=2;ctx.strokeRect(-99,-89,198,178);
-  ctx.textAlign="center";label(ctx,"CE",0,27,"italic 900 79px system-ui","#fff");
-  ctx.restore();ctx.textAlign="center";
-  label(ctx,"CARD EMPIRE",256,584,"italic 900 32px system-ui","#e9f2ff");
-  label(ctx,"M U L T I V E R S E",256,73,"800 16px system-ui","#d5e5f7");
+  ctx.restore();
+}
+
+function printBack(){
+  const ctx=canvas(512,728),w=512,h=728;
+  ctx.fillStyle="#f6e7c2";ctx.fillRect(0,0,w,h);
+  ctx.fillStyle="#152944";ctx.fillRect(12,12,w-24,h-24);
+  const shade=ctx.createRadialGradient(256,355,20,256,355,370);
+  shade.addColorStop(0,"#426eaa");shade.addColorStop(.6,"#26558a");shade.addColorStop(1,"#12243d");
+  ctx.fillStyle=shade;ctx.fillRect(28,28,w-56,h-56);
+  ctx.save();
+  ctx.beginPath();ctx.rect(28,28,w-56,h-56);ctx.clip();
+  for(let i=0;i<28;i++){
+    const a=i*Math.PI*2/28;
+    ctx.fillStyle=i%2?"#0d22342b":"#d7eafb26";
+    ctx.beginPath();ctx.moveTo(256,354);
+    ctx.lineTo(256+800*Math.cos(a),354+800*Math.sin(a));
+    ctx.lineTo(256+800*Math.cos(a+.085),354+800*Math.sin(a+.085));ctx.closePath();ctx.fill();
+  }
+  dots(ctx,28,28,w-56,h-56,"#13283b4a",10,1.4);
+  ctx.restore();
+  ctx.strokeStyle="#ffebba";ctx.lineWidth=3;ctx.strokeRect(28,28,w-56,h-56);
+  ctx.strokeStyle="#13253b";ctx.lineWidth=4;ctx.strokeRect(9,9,w-18,h-18);
+  ctx.save();ctx.translate(256,352);ctx.transform(1,0,-.17,1,0,0);
+  ctx.fillStyle="#13283d";ctx.fillRect(-116,-101,232,202);
+  ctx.fillStyle="#d62c40";ctx.fillRect(-110,-99,220,184);
+  ctx.strokeStyle="#ffedbd";ctx.lineWidth=4;ctx.strokeRect(-110,-99,220,184);
+  ctx.textAlign="center";
+  label(ctx,"CE",0,40,'italic 800 142px "Comic Display"',"#fff9e7");
+  ctx.restore();
+  ctx.textAlign="center";
+  label(ctx,"CARD EMPIRE",256,592,'italic 800 53px "Comic Display"',"#ffedba",440);
+  label(ctx,"MULTIVERSE COLLECTION",256,640,'800 23px "Comic Display"',"#fff",430);
   return texture(ctx);
 }
 
@@ -219,42 +244,55 @@ function printFace(card,lang){
   const ctx=canvas(512,728),w=512,h=728;
   const rank=rarities[card.rarity],set=series[card.set],tex=texture(ctx);
   function paint(img,artCard=card){
-    const foil=ctx.createLinearGradient(0,20,w,h-20);
-    for(const [n,color] of [[0,rank.color],[.22,"#35405b"],[.49,rank.color],[.72,"#121c2c"],[1,rank.color]])foil.addColorStop(n,color);
-    ctx.fillStyle=foil;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle=card.rarity===0?"#e2e0d8":"#0e1928";ctx.fillRect(10,10,w-20,h-20);
     const full=card.rarity>=6;
-    const inset=full?10:18;
-    picture(ctx,img,inset,full?10:67,w-inset*2,full?646:489,.28,artCard);
-    const fade=ctx.createLinearGradient(0,400,0,715);
-    fade.addColorStop(0,"#0b122000");fade.addColorStop(.42,"#0b12208e");fade.addColorStop(.80,"#07111df9");fade.addColorStop(1,"#090f1c");
-    ctx.fillStyle=fade;ctx.fillRect(10,400,w-20,318);
-    ctx.save();
-    ctx.strokeStyle=rank.color+"ad";ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.moveTo(22,135);ctx.lineTo(22,64);ctx.lineTo(82,22);ctx.lineTo(375,22);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(489,594);ctx.lineTo(489,664);ctx.lineTo(437,706);ctx.lineTo(170,706);ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle=set.color;ctx.fillRect(18,18,476,45);
-    ctx.fillStyle=rank.color;ctx.fillRect(18,18,7,45);
-    ctx.textAlign="left";label(ctx,set.name.toUpperCase(),32,46,"900 16px system-ui","#ecf4ff",340);
-    ctx.textAlign="right";label(ctx,card.id,480,46,"800 15px system-ui",rank.color);
+    const foil=ctx.createLinearGradient(0,0,w,h);
+    foil.addColorStop(0,rank.color);foil.addColorStop(.46,"#fcf1ce");foil.addColorStop(.58,rank.color);foil.addColorStop(1,rank.color);
+    ctx.fillStyle=foil;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle="#17283d";ctx.fillRect(13,13,w-26,h-26);
+    ctx.fillStyle="#fff7df";ctx.fillRect(19,19,w-38,h-38);
+    const artX=full?19:25,artY=full?20:62,artW=w-artX*2,artH=full?689:485;
+    ctx.fillStyle=set.color;ctx.fillRect(artX,artY,artW,artH);
+    picture(ctx,img,artX,artY,artW,artH,.20,artCard);
+    if(full){
+      const gradient=ctx.createLinearGradient(0,440,0,710);
+      gradient.addColorStop(0,"#0d1d3000");gradient.addColorStop(.43,"#11243be0");gradient.addColorStop(1,"#12243b");
+      ctx.fillStyle=gradient;ctx.fillRect(19,440,w-38,269);
+    }else{
+      ctx.strokeStyle="#17283d";ctx.lineWidth=3;ctx.strokeRect(25,62,w-50,485);
+      ctx.fillStyle="#fff9e8";ctx.fillRect(19,536,w-38,173);
+      dots(ctx,20,539,w-40,169,"#e9d9b870",8,.8);
+      ctx.strokeStyle="#17283d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,536);ctx.lineTo(w-20,536);ctx.stroke();
+    }
+    // Upper set label and collectible card number.
+    ctx.fillStyle=full?"#16283de8":set.color;
+    ctx.fillRect(19,19,w-38,43);
+    ctx.strokeStyle="#14253b";ctx.lineWidth=2;ctx.strokeRect(19,19,w-38,43);
+    ctx.fillStyle=rank.color;ctx.fillRect(19,19,8,43);
+    ctx.textAlign="left";
+    label(ctx,set.name.toUpperCase(),34,47,'800 23px "Comic Display"',"#fff6e3",348);
+    ctx.textAlign="right";label(ctx,card.id,480,47,'800 22px "Comic Display"',"#fff6e3",96);
     ctx.textAlign="left";
     const title=card.name.toUpperCase();
-    const font="italic 900 40px system-ui",lines=lettering(ctx,title,450,font);
-    lines.forEach((line,i)=>label(ctx,line,27,568-(lines.length-1-i)*39,font,"#fff",455));
-    ctx.strokeStyle=rank.color+"b1";ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(27,586);ctx.lineTo(482,586);ctx.stroke();
-    ctx.fillStyle=rank.color;
-    ctx.fillRect(27,604,12,12);
-    label(ctx,rank[lang].toUpperCase(),46,615,"900 15px system-ui",rank.color);
-    const lore=lettering(ctx,card[lang],445,"16px system-ui");
-    lore.slice(0,3).forEach((line,i)=>label(ctx,line,27,639+i*19,"16px system-ui","#d8e5f5",453));
+    let titleFont='italic 800 43px "Comic Display"';
+    let lines=lettering(ctx,title,448,titleFont);
+    if(lines.length>1){titleFont='italic 800 34px "Comic Display"';lines=lettering(ctx,title,448,titleFont);if(lines.length>1&&!full){ctx.fillStyle="#fff9e8";ctx.fillRect(19,514,w-38,85);ctx.strokeStyle="#17283d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(20,514);ctx.lineTo(w-20,514);ctx.stroke();}}
+    const titleY=full?573:582;
+    lines.slice(0,2).forEach((line,i)=>label(ctx,line,30,titleY-(Math.min(2,lines.length)-1-i)*36,titleFont,full?"#fff9e9":"#15283f",450));
+    const strip=full?"#f8d68c":"#1a2e46";
+    ctx.fillStyle=strip;ctx.fillRect(26,599,w-52,31);
+    ctx.textAlign="left";
+    ctx.fillStyle=rank.color;ctx.fillRect(33,608,13,13);
+    label(ctx,rank[lang].toUpperCase(),54,622,'800 20px "Comic Display"',full?"#192a40":"#fff4dd",320);
     ctx.textAlign="right";
-    for(let i=0;i<Math.min(5,card.rarity+1);i++){ctx.strokeStyle=rank.color;diamond(ctx,478-i*14,611,5);}
+    for(let i=0;i<Math.min(5,card.rarity+1);i++){ctx.strokeStyle=full?"#23364a":"#fff4dd";ctx.lineWidth=2;diamond(ctx,475-i*16,614,5);}
+    ctx.textAlign="left";
+    const lore=lettering(ctx,card[lang],451,"16px system-ui");
+    lore.slice(0,3).forEach((line,i)=>label(ctx,line,30,654+i*18,"16px system-ui",full?"#fff7e6":"#253a53",452));
+    ctx.strokeStyle=full?rank.color:"#192a3d";ctx.lineWidth=2;
+    ctx.strokeRect(19,19,w-38,h-38);
     tex.needsUpdate=true;
   }
-  paint(null); loadCardArt(card).then(({img,card:source})=>paint(img,source)); textures.set(key,tex);
-  // Bound the texture cache; currently shown meshes retain their canvas sources.
+  paint(null);loadCardArt(card).then(({img,card:source})=>paint(img,source));textures.set(key,tex);
   if(textures.size>18){
     const oldest=textures.keys().next().value;
     const value=textures.get(oldest);textures.delete(oldest);value.dispose();
