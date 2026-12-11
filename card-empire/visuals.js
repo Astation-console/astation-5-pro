@@ -1,5 +1,5 @@
 import * as T from "./vendor/three.module.min.js";
-import {series,bySeries,rarities} from "./catalog.js?v=220";
+import {series,bySeries,rarities,cardMap} from "./catalog.js?v=230";
 
 const images = new Map();
 const textures = new Map();
@@ -32,6 +32,7 @@ function texture(ctx){
 function portrait(url){
   if (!images.has(url)) {
     const img = new Image();
+    if(/^https?:\/\//.test(url))img.crossOrigin="anonymous";
     const promise = new Promise(resolve=>{
       img.onload=()=>resolve(img);
       img.onerror=()=>resolve(null);
@@ -40,6 +41,13 @@ function portrait(url){
     images.set(url,promise);
   }
   return images.get(url);
+}
+
+async function loadCardArt(card){
+  const img=await portrait(card.art);
+  if(img)return {img,card};
+  const local=card.fallback??card;
+  return {img:await portrait(local.art),card:local};
 }
 
 function picture(ctx,img,x,y,w,h,top=.44,card){
@@ -105,77 +113,81 @@ function ornament(ctx,x,y,r,color){
 function printPack(set,back=false){
   const ctx=canvas(640,1000),w=640,h=1000;
   const tex=texture(ctx);
-  function paint(img){
+  const reference=["AV","SV","IS"].includes(set.code);
+  const castIds={XM:["XM-01","XM-02","XM-03"],SY:["SY-01","SY-02","SY-04"],GG:["GG-01","GG-03","GG-04"],MV:["MV-04","MV-01","MV-05"],FF:["FF-01","FF-02","FF-04"]};
+  const cast=(castIds[set.code]??[bySeries[set.id][set.cover].id]).map(id=>cardMap[id]);
+  function paint(images=[]){
     ctx.clearRect(0,0,w,h);
-    ctx.textAlign="center";
-    ctx.fillStyle=set.color;
-    ctx.fillRect(0,0,w,h);
-    // Printed foil, leaving the crimped top and bottom clear of the artwork.
-    if(!back)picture(ctx,img,28,154,584,630,.43,bySeries[set.id][set.cover]);
-    const fade=ctx.createLinearGradient(0,95,0,950);
-    fade.addColorStop(0,"#101827");
-    fade.addColorStop(.16,"#101827a0");
-    fade.addColorStop(.47,"#10182700");
-    fade.addColorStop(.72,"#10182712");
-    fade.addColorStop(.94,"#080d17f5");
-    ctx.fillStyle=fade;ctx.fillRect(0,70,w,h-130);
-    // Subtle diagonal microprint on the foil.
-    ctx.save();
-    ctx.beginPath();ctx.rect(0,75,640,855);ctx.clip();
-    ctx.strokeStyle="#ffffff0b";ctx.lineWidth=1;
-    for(let x=-860;x<w;x+=19){ctx.beginPath();ctx.moveTo(x,98);ctx.lineTo(x+860,958);ctx.stroke();}
-    ctx.restore();
-    // Foil borders and reflective embossed crimp.
-    const edge=ctx.createLinearGradient(0,0,w,0);
-    for(const [at,color] of [[0,"#060915b0"],[.03,"#c5d7f477"],[.085,"#ffffff00"],[.92,"#ffffff00"],[.975,"#dbe6fa66"],[1,"#080d16a0"]])edge.addColorStop(at,color);
-    ctx.fillStyle=edge;ctx.fillRect(0,0,w,h);
-    for(const y of [0,923]){
-      const sealGradient=ctx.createLinearGradient(0,y,0,y+77);
-      for(const [at,color] of [[0,"#070d1a"],[.17,"#c7d4e0"],[.29,set.color],[.48,"#dfe6f1"],[.66,set.color],[1,"#080e17"]])sealGradient.addColorStop(at,color);
-      ctx.fillStyle=sealGradient;ctx.fillRect(0,y,w,77);
-      for(let x=1;x<w;x+=7){
-        ctx.fillStyle="#090d1e73";ctx.fillRect(x,y+3,2,71);
-        ctx.fillStyle="#ffffff48";ctx.fillRect(x+2,y+3,1,71);
+    const print=ctx.createLinearGradient(0,80,640,920);
+    if(set.code==="AV"){print.addColorStop(0,"#f7f0d9");print.addColorStop(.55,"#d4d9d3");print.addColorStop(1,"#a3a2a1");}
+    else {print.addColorStop(0,"#e5e9f5");print.addColorStop(.25,set.color);print.addColorStop(.66,"#152538");print.addColorStop(1,"#090e19");}
+    ctx.fillStyle=print;ctx.fillRect(0,0,w,h);
+    if(!back){
+      if(reference){
+        picture(ctx,images[0]?.img,0,248,640,554,.36);
+      }else{
+        const panels=[{x:0,w:260,tilt:62},{x:192,w:285,tilt:35},{x:421,w:219,tilt:-40}];
+        images.forEach((entry,i)=>{
+          const pane=panels[i]??panels[1],left=pane.x,right=pane.x+pane.w;
+          ctx.save();ctx.beginPath();ctx.moveTo(left-pane.tilt,210);ctx.lineTo(right-pane.tilt,210);ctx.lineTo(right,805);ctx.lineTo(left,805);ctx.closePath();ctx.clip();
+          picture(ctx,entry?.img,left-55,207,pane.w+100,600,.30,entry?.card);
+          ctx.restore();
+          ctx.strokeStyle="#f7e4b65b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left-pane.tilt,210);ctx.lineTo(left,804);ctx.stroke();
+        });
+      }
+      const wash=ctx.createLinearGradient(0,200,0,850);
+      wash.addColorStop(0,"#151b2d18");wash.addColorStop(.17,"#00000000");wash.addColorStop(.72,"#00000000");wash.addColorStop(1,"#101726cc");ctx.fillStyle=wash;ctx.fillRect(0,200,w,700);
+    }
+    // Silver heat-sealed foil at both ends.
+    for(const y of [0,916]){
+      const seal=ctx.createLinearGradient(0,y,0,y+84);
+      for(const [at,color] of [[0,"#5b5e64"],[.09,"#e4ded1"],[.21,"#9b9ba1"],[.36,"#fff8e5"],[.54,"#c4c5cb"],[.76,"#f5f0dd"],[.91,"#777a80"],[1,"#e1d7c6"]])seal.addColorStop(at,color);
+      ctx.fillStyle=seal;ctx.fillRect(0,y,w,84);
+      for(let x=2;x<w;x+=8){ctx.fillStyle="#33333a76";ctx.fillRect(x,y+3,2,77);ctx.fillStyle="#ffffff7b";ctx.fillRect(x+2,y+3,2,77);}
+      for(let k=0;k<22;k++){
+        const x=(k*47)%640;ctx.strokeStyle=k%2?"#ffffff84":"#32343c64";ctx.lineWidth=k%3+1;
+        ctx.beginPath();ctx.moveTo(x,y+((k*17)%75));ctx.quadraticCurveTo(x+13,y+((k*37)%80),x+25,y+((k*23)%77));ctx.stroke();
       }
     }
-    ctx.lineWidth=2;
-    ctx.strokeStyle="#ecf4fd80";
-    ctx.strokeRect(24,91,592,813);
-    ctx.strokeStyle="#edf4ff32";
-    ctx.strokeRect(33,100,574,795);
-    ctx.fillStyle="#0b111bd9";ctx.fillRect(165,106,310,67);
-    ctx.fillStyle="#dc283d";ctx.fillRect(165,106,12,67);
-    label(ctx,"CARD EMPIRE",320,136,"italic 900 33px system-ui","#ffffff",292);
-    label(ctx,"M U L T I V E R S E",320,156,"800 12px system-ui","#d7e6fb");
+    const edge=ctx.createLinearGradient(0,0,w,0);
+    for(const [at,color] of [[0,"#35374088"],[.025,"#ffffffa0"],[.065,"#ffffff00"],[.94,"#fffff000"],[.978,"#f4f3e995"],[1,"#43434da0"]])edge.addColorStop(at,color);
+    ctx.fillStyle=edge;ctx.fillRect(0,83,w,833);
+    ctx.textAlign="center";
+    ctx.fillStyle="#cf2534";ctx.fillRect(102,111,436,103);
+    ctx.strokeStyle="#f8ddca";ctx.lineWidth=4;ctx.strokeRect(102,111,436,103);
+    label(ctx,"MARVEL",320,188,"900 90px system-ui","#fff",408);
+    // Clear fan-game label keeps the original package concept distinct.
+    ctx.fillStyle=set.code==="AV"?"#ece9e0":"#142339";ctx.fillRect(101,214,438,35);
+    label(ctx,"CARD EMPIRE • FAN COLLECTION",320,239,"900 17px system-ui",set.code==="AV"?"#1b2431":"#f7f8fb",415);
     if(back){
-      ornament(ctx,320,426,147,"#d7eaff");
-      label(ctx,"CE",318,469,"italic 900 112px system-ui","#f4f7fb");
-      label(ctx,"MULTIVERSE COLLECTION",320,635,"900 27px system-ui","#f7f8fa",520);
-      label(ctx,set.name.toUpperCase(),320,681,"800 24px system-ui","#d9e6f7",520);
-      for(let x=235;x<405;x+=5){
-        ctx.fillStyle="#c6d5e6";ctx.fillRect(x,743,(x%3)+1,55);
-      }
-      label(ctx,set.code+" · 5 COLLECTIBLE CARDS",320,863,"800 15px system-ui","#e1e7ed");
-    } else {
-      ctx.fillStyle=set.color;
-      ctx.beginPath();ctx.moveTo(0,715);ctx.lineTo(w,655);ctx.lineTo(w,850);ctx.lineTo(0,890);ctx.closePath();ctx.fill();
-      const banner=ctx.createLinearGradient(0,690,w,900);
-      banner.addColorStop(0,"#0c1225b8");banner.addColorStop(.55,"#17273d38");banner.addColorStop(1,"#070b14b8");ctx.fillStyle=banner;ctx.fill();
-      ctx.fillStyle="#f1f5fa";ctx.fillRect(42,711,95,3);
-      label(ctx,"MARVEL  /  FAN COLLECTION",320,719,"800 17px system-ui","#dce7fa");
-      const upper=set.name.toUpperCase();
-      let font="italic 900 64px system-ui";
-      let lines=lettering(ctx,upper,535,font);
-      if(lines.length>2){font="italic 900 51px system-ui";lines=lettering(ctx,upper,550,font);}
-      const baseline=lines.length>1?808:794;
-      lines.forEach((line,i)=>label(ctx,line,320,baseline-(lines.length-1-i)*53,font,"#ffffff",550));
-      label(ctx,"5 COLLECTIBLE CARDS",320,842,"800 19px system-ui","#e4edf9");
-      label(ctx,set.code+"  /  MULTIVERSE SERIES",320,879,"800 12px system-ui","#c2d1e7");
+      ornament(ctx,320,430,142,"#e5e5e8");
+      label(ctx,"CE",320,479,"italic 900 112px system-ui","#ffffff");
+      label(ctx,set.name.toUpperCase(),320,615,"900 40px system-ui","#fff",540);
+      label(ctx,"FAN TRADING CARDS",320,676,"900 22px system-ui","#efedf4");
+      for(let x=232;x<408;x+=5){ctx.fillStyle="#e5e7ed";ctx.fillRect(x,745,(x%3)+1,54);}
+      label(ctx,set.code+"  •  5 CARDS",320,863,"800 20px system-ui","#efedf4");
+    }else{
+      ctx.save();
+      ctx.beginPath();ctx.moveTo(0,793);ctx.lineTo(640,728);ctx.lineTo(640,903);ctx.lineTo(0,903);ctx.closePath();ctx.clip();
+      const banner=ctx.createLinearGradient(0,748,w,900);
+      banner.addColorStop(0,"#142638");banner.addColorStop(.5,set.color);banner.addColorStop(1,"#0b1321");
+      ctx.fillStyle=banner;ctx.fillRect(0,727,w,185);
+      ctx.restore();
+      ctx.strokeStyle="#ddbba0";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,793);ctx.lineTo(640,728);ctx.stroke();
+      let font="900 57px system-ui",lines=lettering(ctx,set.name.toUpperCase(),560,font);
+      if(lines.length>2){font="900 47px system-ui";lines=lettering(ctx,set.name.toUpperCase(),565,font);}
+      const base=lines.length>1?824:812;
+      lines.forEach((line,i)=>label(ctx,line,320,base-(lines.length-1-i)*48,font,"#fff",570));
+      label(ctx,"BOOSTER PACK",320,860,"900 27px system-ui","#fff",550);
+      label(ctx,"5 CARDS  •  "+set.code,320,889,"800 16px system-ui","#e5e7ed");
     }
     tex.needsUpdate=true;
   }
-  paint(null);
-  if(!back)portrait(bySeries[set.id][set.cover].art).then(paint);
+  paint();
+  if(!back){
+    if(reference)portrait(`art/ref-pack-${set.code}.webp?v=230`).then(img=>paint([{img}]));
+    else Promise.all(cast.map(loadCardArt)).then(paint);
+  }
   return tex;
 }
 
@@ -202,18 +214,18 @@ function printBack(){
 }
 
 function printFace(card,lang){
-  const key=card.id+lang;
+  const key=card.id+lang+card.art;
   if(textures.has(key))return textures.get(key);
   const ctx=canvas(512,728),w=512,h=728;
   const rank=rarities[card.rarity],set=series[card.set],tex=texture(ctx);
-  function paint(img){
+  function paint(img,artCard=card){
     const foil=ctx.createLinearGradient(0,20,w,h-20);
     for(const [n,color] of [[0,rank.color],[.22,"#35405b"],[.49,rank.color],[.72,"#121c2c"],[1,rank.color]])foil.addColorStop(n,color);
     ctx.fillStyle=foil;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle="#0e1928";ctx.fillRect(10,10,w-20,h-20);
+    ctx.fillStyle=card.rarity===0?"#e2e0d8":"#0e1928";ctx.fillRect(10,10,w-20,h-20);
     const full=card.rarity>=6;
     const inset=full?10:18;
-    picture(ctx,img,inset,full?10:67,w-inset*2,full?646:489,.39,card);
+    picture(ctx,img,inset,full?10:67,w-inset*2,full?646:489,.28,artCard);
     const fade=ctx.createLinearGradient(0,400,0,715);
     fade.addColorStop(0,"#0b122000");fade.addColorStop(.42,"#0b12208e");fade.addColorStop(.80,"#07111df9");fade.addColorStop(1,"#090f1c");
     ctx.fillStyle=fade;ctx.fillRect(10,400,w-20,318);
@@ -222,15 +234,15 @@ function printFace(card,lang){
     ctx.beginPath();ctx.moveTo(22,135);ctx.lineTo(22,64);ctx.lineTo(82,22);ctx.lineTo(375,22);ctx.stroke();
     ctx.beginPath();ctx.moveTo(489,594);ctx.lineTo(489,664);ctx.lineTo(437,706);ctx.lineTo(170,706);ctx.stroke();
     ctx.restore();
-    ctx.fillStyle="#09101dec";ctx.fillRect(18,18,476,45);
-    ctx.fillStyle=rank.color;ctx.fillRect(18,18,5,45);
+    ctx.fillStyle=set.color;ctx.fillRect(18,18,476,45);
+    ctx.fillStyle=rank.color;ctx.fillRect(18,18,7,45);
     ctx.textAlign="left";label(ctx,set.name.toUpperCase(),32,46,"900 16px system-ui","#ecf4ff",340);
     ctx.textAlign="right";label(ctx,card.id,480,46,"800 15px system-ui",rank.color);
     ctx.textAlign="left";
     const title=card.name.toUpperCase();
     const font="italic 900 40px system-ui",lines=lettering(ctx,title,450,font);
     lines.forEach((line,i)=>label(ctx,line,27,568-(lines.length-1-i)*39,font,"#fff",455));
-    ctx.strokeStyle=rank.color+"91";ctx.lineWidth=1.25;
+    ctx.strokeStyle=rank.color+"b1";ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(27,586);ctx.lineTo(482,586);ctx.stroke();
     ctx.fillStyle=rank.color;
     ctx.fillRect(27,604,12,12);
@@ -241,7 +253,7 @@ function printFace(card,lang){
     for(let i=0;i<Math.min(5,card.rarity+1);i++){ctx.strokeStyle=rank.color;diamond(ctx,478-i*14,611,5);}
     tex.needsUpdate=true;
   }
-  paint(null); portrait(card.art).then(paint); textures.set(key,tex);
+  paint(null); loadCardArt(card).then(({img,card:source})=>paint(img,source)); textures.set(key,tex);
   // Bound the texture cache; currently shown meshes retain their canvas sources.
   if(textures.size>18){
     const oldest=textures.keys().next().value;
@@ -557,6 +569,7 @@ export class Table {
     this.rotation.y=library?-.45:0;
     this.goal.y=library?-.20:0;
   }
+  preloadCards(picks){for(const card of picks)loadCardArt(card);}
   showCard(card,lang,animate=false,remaining=0){
     if(!this.valid)return;
     let previous=null;

@@ -164,8 +164,8 @@ const rendered = new Set(["AV-01", "AV-02", "AV-03", "AV-04", "AV-07", "AV-10", 
 export const cards = catalog.flatMap((entries,set) => entries.split("\n").map((line,slot) => {
   const [name,en,pl] = line.split("|");
   const id = `${series[set].code}-${String(slot+1).padStart(2,"0")}`;
-  if(rendered.has(id))return {id,name,en,pl,set,slot,rarity:ranks[set][slot],art:`art/render-${id}.webp?v=220`,cell:0,cols:1,rows:1};
-  const art = `art/${slot<16?series[set].code:"extras"}.webp?v=220`;
+  if(rendered.has(id))return {id,name,en,pl,set,slot,rarity:ranks[set][slot],art:`art/render-${id}.webp?v=230`,cell:0,cols:1,rows:1};
+  const art = `art/${slot<16?series[set].code:"extras"}.webp?v=230`;
   const cell = slot<16?slot:slot-16;
   return {id,name,en,pl,set,slot,rarity:ranks[set][slot],art,cell,cols:slot<16?4:2,rows:slot<16?4:1};
 }));

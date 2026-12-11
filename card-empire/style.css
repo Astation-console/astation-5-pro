@@ -520,3 +520,18 @@ footer { color:#8993a7 }
 
 .tear-guide i::after {content:"";display:block;width:var(--tear-progress,0%);height:2px;background:#e94853;margin-top:-2px;margin-left:auto;}
 .tear-guide[data-direction="left"] i::after {margin-left:0;margin-right:auto;}
+
+/* Licensed/user-provided or remotely displayed artwork, cropped to fit the card instead of stretched. */
+.art-sprite,.hero-panel i {
+  background-image:var(--sprite),var(--fallback-art);
+  background-size:var(--sprite-size,cover),var(--fallback-size,cover);
+  background-position:var(--sprite-pos,center),var(--fallback-pos,center);
+  background-repeat:no-repeat;
+}
+.art-credit { display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;color:#abb9ce;font-size:11px;margin:12px 0 4px; }
+.art-credit a { color:#cce4ff;text-decoration:underline;text-underline-offset:3px; }
+#inspect-content .controls { gap:7px; }
+#inspect-content .controls .button { min-height:37px;padding:7px 9px;font-size:12px; }
+
+.art-sprite.external-art { background-image:var(--fallback-art);background-size:var(--fallback-size,cover);background-position:var(--fallback-pos,center);overflow:hidden; }
+.external-art img { display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%; }

@@ -1,10 +1,10 @@
-import { completedCount, masteryCount } from "./campaign.js?v=220";
-import { cards, cardMap, series, bySeries, rarities, legacyIds } from "./catalog.js?v=220";
+import { completedCount, masteryCount } from "./campaign.js?v=230";
+import { cards, cardMap, series, bySeries, rarities, legacyIds } from "./catalog.js?v=230";
 
 const key = "card-empire-collector-v2";
 export const themes = {wine:"#4a2d32",navy:"#1d394a",forest:"#254238",cognac:"#66452c"};
 export const freshSlot = () => ({owned:{},files:{},opened:0,crafted:0,salvaged:0,foil:0,claimed:{},showcase:[],showName:"",theme:"wine",pending:null,campaign:{recruited:false,completed:{},mastered:{},teams:{}}});
-const defaults = {lang:"en",quality:"auto",sfx:.78,music:.38,motion:"system"};
+const defaults = {lang:"en",quality:"auto",sfx:.78,music:.38,motion:"system",artwork:"reference"};
 export const owned = (slot,id) => slot.owned[id] || 0;
 export const unique = slot => cards.reduce((sum,c)=>sum+Number(owned(slot,c.id)>0),0);
 export const setCount = (slot,id) => bySeries[id].filter(c=>owned(slot,c.id)).length;

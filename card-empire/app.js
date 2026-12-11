@@ -1,12 +1,15 @@
-import {series,cards,cardMap,bySeries,rarities} from "./catalog.js?v=220";
-import {themes,freshSlot,load,save,owned,unique,setCount,xp,level,unlocked,openPack,salvage,craft,tasks} from "./state.js?v=220";
-import {roles,roleOf,operations,canPlay,matches,completedCount,masteryCount,recruit,selectHero,evaluate,complete} from "./campaign.js?v=220";
-import {strings} from "./locale.js?v=220";
-import {Table} from "./visuals.js?v=220";
-import {Foley} from "./audio.js?v=220";
+import {series,cards,cardMap,bySeries,rarities} from "./catalog.js?v=230";
+import {themes,freshSlot,load,save,owned,unique,setCount,xp,level,unlocked,openPack,salvage,craft,tasks} from "./state.js?v=230";
+import {roles,roleOf,operations,canPlay,matches,completedCount,masteryCount,recruit,selectHero,evaluate,complete} from "./campaign.js?v=230";
+import {strings} from "./locale.js?v=230";
+import {Table} from "./visuals.js?v=230";
+import {applyArtwork,restoreArtwork,hasCustomArtwork,importPicture,removePicture} from "./artwork.js?v=230";
+import {Foley} from "./audio.js?v=230";
 
 const el=id=>document.getElementById(id);
 const game=load();
+if(new URLSearchParams(location.search).get("art")==="web")game.settings.artwork="web";
+applyArtwork(game.settings.artwork);
 const slot=()=>game.slots[game.slot];
 const lang=()=>game.settings.lang==="pl"?"pl":"en";
 const t=(key,values={})=>(strings[key]?.[lang()==="pl"?1:0]??key).replace(/\{(\w+)\}/g,(_,name)=>values[name]??"");
@@ -45,8 +48,20 @@ const button=(action,label,{primary=false,disabled=false,id="",glyph="",title=""
   `<button type="button" class="button${primary?" primary":""}" data-action="${action}"${id?` data-id="${id}"`:""}${disabled?" disabled":""}${title?` title="${textSafe(title)}"`:""}>${glyph?icon(glyph):""}${textSafe(label)}</button>`;
 const track=(n,max)=>`<div class="track" role="progressbar" aria-valuenow="${Math.min(n,max)}" aria-valuemin="0" aria-valuemax="${max}"><span style="width:${Math.min(100,n/max*100)}%"></span></div>`;
 const closeButton=()=>`<button class="icon-button close" type="button" data-action="close" aria-label="${t("close")}">${icon("close")}</button>`;
-const artSprite=card=>`<i class="art-sprite" style="--sprite:url('${card.art}');--cols:${card.cols*100}%;--rows:${card.rows*100}%;--sx:${(card.cols>1?(card.cell%card.cols)/(card.cols-1)*100:0)}%;--sy:${card.rows>1?Math.floor(card.cell/card.cols)/(card.rows-1)*100:0}%" aria-hidden="true"></i>`;
-const coverArt=set=>`art/cover-${set.code}.webp?v=220`;
+const artVars=card=>{
+  const vars=entry=>{
+    const x=entry.cols>1?(entry.cell%entry.cols)/(entry.cols-1)*100:50;
+    const y=entry.rows>1?Math.floor(entry.cell/entry.cols)/(entry.rows-1)*100:27;
+    return {size:entry.cols===1&&entry.rows===1?"cover":`${entry.cols*100}% ${entry.rows*100}%`,pos:`${x}% ${y}%`};
+  };
+  const current=vars(card),fallback=vars(card.fallback??card);
+  const local=card.fallback??card;
+  return `--sprite:url('${card.art}');--sprite-size:${current.size};--sprite-pos:${current.pos};--fallback-art:url('${local.art}');--fallback-size:${fallback.size};--fallback-pos:${fallback.pos}`;
+};
+const artSprite=card=>card.pictureSource?.url?
+  `<i class="art-sprite external-art" style="${textSafe(artVars(card))}" aria-hidden="true"><img src="${textSafe(card.art)}" loading="lazy" decoding="async" alt=""></i>`:
+  `<i class="art-sprite" style="${textSafe(artVars(card))}" aria-hidden="true"></i>`;
+const coverArt=set=>["AV","SV","IS"].includes(set.code)?`art/ref-pack-${set.code}.webp?v=230`:game.settings.artwork==="web"?bySeries[set.id][set.cover].art:`art/cover-${set.code}.webp?v=230`;
 const cardArt=(card,missing=false,count=0,index=0)=>`
   <button class="card-preview${missing?" missing":""}" type="button" style="--foil:${rarities[card.rarity].color};--n:${index}" data-action="inspect" data-id="${card.id}" aria-label="${textSafe(card.name)} · ${missing?t("missing"):rarities[card.rarity][lang()]}">
     ${missing?"":artSprite(card)}
@@ -77,7 +92,7 @@ function renderTop(){
   el("settings").setAttribute("aria-label",t("settings"));
   el("inspect-close").innerHTML=icon("close");
   el("inspect-close").setAttribute("aria-label",t("close"));
-  el("fan-note").textContent=t("unofficial");
+  el("fan-note").textContent=t(game.settings.artwork==="web"?"externalDisclaimer":"unofficial");
 }
 
 function stageModel(key,card,set){
@@ -192,7 +207,7 @@ function heroBadge(card){
 }
 const bilingual=value=>value[lang()==="pl"?1:0];
 const currentOperation=()=>operations.find(op=>!slot().campaign.completed[op.id])??operations.at(-1);
-const imageStyle=card=>`--sprite:url('${card.art}');--cols:${card.cols*100}%;--rows:${card.rows*100}%;--sx:${(card.cols>1?(card.cell%card.cols)/(card.cols-1)*100:0)}%;--sy:${card.rows>1?Math.floor(card.cell/card.cols)/(card.rows-1)*100:0}%`;
+const imageStyle=artVars;
 
 function renderHome(){
   const data=slot(),done=completedCount(data),op=currentOperation();
@@ -203,7 +218,7 @@ function renderHome(){
         <p>${t("assembleCopy")}</p>
         <div class="controls hero-actions">${button("openOperation",t("campaign"),{primary:true,id:String(op.id),glyph:"missions"})}<a class="button" href="#packs">${icon("packs")} ${t("open")}</a></div>
       </div>
-      <div class="hero-collage" aria-hidden="true">${["SV-01","AV-01","XM-01"].map((id,i)=>`<div class="hero-panel hero-${i}" style="${imageStyle(cardMap[id])}"><i></i><b>${cardMap[id].name}</b></div>`).join("")}</div>
+      <div class="hero-collage" aria-hidden="true">${["SV-01","AV-01","XM-01"].map((id,i)=>`<div class="hero-panel hero-${i}" style="${textSafe(imageStyle(cardMap[id]))}"><i></i><b>${cardMap[id].name}</b></div>`).join("")}</div>
       <div class="command-metrics"><div><strong>${count}<small> / ${cards.length}</small></strong><span>${t("collected")}</span></div><div><strong>${done}<small> / 8</small></strong><span>${t("campaign")}</span></div><div><strong>${level(data)}</strong><span>${t("rank")}</span></div></div>
     </section>
     <div class="home-grid">
@@ -323,6 +338,7 @@ function renderModal(){
     ${select("lang",[["en","English"],["pl","Polski"]])}
     ${select("quality",["auto","low","medium","high"].map(k=>[k,t(k)]))}
     ${select("motion",["system","full","reduced"].map(k=>[k,t(k)]))}
+    ${select("artwork",["reference","web"].map(k=>[k,t(k==="reference"?"localArt":"webArt")]))}<p class="subtle">${t("webArtNote")}</p>
     ${range("sfx")}${range("music")}</div>
     <h3 class="section-label">${t("slots")}</h3><div class="settings-slots">${game.slots.map((data,index)=>`<div class="panel slot-row"><div><strong>${t("slot",{n:index+1})}</strong><p class="subtle">${t("unique",{n:unique(data)})} ${index===game.slot?`· ${t("active")}`:""}</p></div>
     <div class="controls">${button("switch",t("switch"),{id:index+1,disabled:index===game.slot})}${button("reset",t("reset"),{id:index+1,disabled:!unique(data)&&!data.opened&&!data.showName&&data.theme==="wine"&&!data.campaign.recruited})}</div></div>`).join("")}</div>
@@ -370,6 +386,12 @@ function renderInspect(keep=false){
   }
   el("inspect-content").innerHTML=`<p class="rarity" style="--foil:${rank.color}">${card.id} · ${rank[lang()]}</p><h2>${textSafe(card.name)}</h2>
   <p>${card[lang()]}</p><div style="margin-top:8px">${heroBadge(card)}</div><p class="subtle" style="margin-top:10px">${series[card.set].name} · ${count?t("owned",{n:count}):t("missing")}</p>
+  <div class="art-credit">
+    ${card.pictureSource?.source?`<a href="${textSafe(card.pictureSource.source)}" target="_blank" rel="noopener noreferrer">${t("pictureSource")} · ${textSafe(card.pictureSource.provider)} ↗</a>`:card.pictureSource?.provider==="local"?`<span>${t("customPicture")}</span>`:""}
+    <a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(card.name+" Marvel comic illustration")}" target="_blank" rel="noopener noreferrer">${t("findArt")} ↗</a>
+  </div>
+  <div class="controls">${button("choosePicture",t("changeArt"),{id:card.id})}${hasCustomArtwork(card.id)?button("removePicture",t("restoreArt"),{id:card.id}):""}</div>
+  <input id="art-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="controls">${button("inspectFlip",t("flip"),{glyph:"flip"})}
   ${count?button("file",t(current.files[card.id]?"unfile":"file"),{id:card.id})+button("exhibit",t(current.showcase.includes(card.id)?"removeExhibit":"addExhibit"),{id:card.id}):""}
   ${count>1?button("salvage",t("salvage"),{id:card.id}):""}
@@ -406,6 +428,7 @@ function revealCard(){
 function tear(){
   if(phase!=="sealed"||!openPack(slot(),selected))return;
   phase="opening";
+  mainTable.preloadCards(slot().pending.picks.map(pick=>cardMap[pick.id]));
   commit();
   foley.play("tear");
   render();
@@ -436,7 +459,16 @@ function resetVisual(){
   activeOperation=currentOperation().id;activeLane=0;showAllHeroes=false;operationResult=null;
 }
 
+let pendingPicture=null;
 const actions={
+  choosePicture:id=>{
+    pendingPicture=id;
+    el("art-file").click();
+  },
+  removePicture:async id=>{
+    try{await removePicture(id);applyArtwork(game.settings.artwork);lastStage="";render();renderInspect(false);foley.play("place");}
+    catch{toast(t("pictureError"));}
+  },
   openOperation:id=>{
     activeOperation=Number(id);activeLane=0;showAllHeroes=false;
     if(view==="operations"){renderOperations();window.scrollTo(0,0);}
@@ -607,6 +639,12 @@ function updateSetting(target){
   const name=target.dataset.setting;
   if(!name)return;
   game.settings[name]=target.type==="range"?Number(target.value):target.value;
+  if(name==="artwork"){
+    applyArtwork(game.settings.artwork);lastStage="";
+    const url=new URL(location.href);
+    url.searchParams.delete("art");
+    history.replaceState(history.state,"",url);
+  }
   commit();
   if(name==="sfx"||name==="music"){
     foley.wake();foley.update();foley.setMenu(true);
@@ -637,6 +675,12 @@ document.addEventListener("input",event=>{
 });
 document.addEventListener("change",event=>{
   const target=event.target;
+  if(target.id==="art-file"&&target.files?.[0]&&pendingPicture){
+    const id=pendingPicture;pendingPicture=null;
+    importPicture(id,target.files[0]).then(()=>{
+      applyArtwork(game.settings.artwork);lastStage="";render();renderInspect(false);toast(t("pictureSaved"));
+    }).catch(()=>toast(t("pictureError")));
+  }
   if(target.id==="theme"){slot().theme=target.value;commit();renderAlbum();}
   if(target.id==="catalog-series"){catalogSet=target.value;filterCatalog();}
   if(target.id==="rarity-filter"){rarityFilter=target.value;filterCatalog();}
@@ -664,6 +708,8 @@ for(const event of ["tableunavailable","tableavailable"]){
   });
   el("inspect-stage").addEventListener(event,()=>renderInspect());
 }
+await restoreArtwork();
+applyArtwork(game.settings.artwork);
 commit();
 render();
 requestAnimationFrame(()=>{

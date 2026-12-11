@@ -1,4 +1,11 @@
 export const strings = {
+  externalDisclaimer:["Unofficial fan game. External artwork belongs to the respective rights holders.","Nieoficjalna gra fanowska. Prawa do zewnętrznych ilustracji przysługują ich właścicielom."],
+  artwork:["Card artwork","Grafiki kart"],localArt:["Local collection","Grafiki lokalne"],webArt:["Internet illustrations","Ilustracje z internetu"],
+  webArtNote:["Online images are displayed from external character archives. They are not included in the game's published files. Availability depends on the source.","Ilustracje internetowe są wyświetlane z zewnętrznych katalogów postaci. Nie są częścią opublikowanych plików gry. Dostępność zależy od źródła."],
+  pictureSource:["Artwork source","Źródło grafiki"],customPicture:["Your imported picture","Twoja wczytana grafika"],
+  findArt:["Find an image","Znajdź grafikę"],changeArt:["Import image","Wczytaj grafikę"],restoreArt:["Restore artwork","Przywróć grafikę"],
+  pictureError:["Could not save this picture.","Nie udało się zapisać grafiki."],pictureSaved:["Artwork saved on this device.","Grafika zapisana na tym urządzeniu."],
+
   home:["Home","Start"],operations:["Operations","Operacje"],campaign:["Campaign","Kampania"],multiverse:["Marvel universe","Uniwersum Marvela"],
   assembleTitle:["ASSEMBLE YOUR UNIVERSE.","ZBUDUJ SWOJE UNIWERSUM."],assembleCopy:["Collect your favorite heroes, assemble a squad, and restore the fractured multiverse.","Zbieraj ulubionych bohaterów, twórz drużynę i przywróć równowagę w multiwersum."],
   nextOperation:["Next operation","Następna operacja"],briefing:["Mission briefing","Odprawa"],chapter:["Chapter {n}","Rozdział {n}"],rank:["Level","Poziom"],
