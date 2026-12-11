@@ -111,10 +111,10 @@ function printPack(set,back=false){
     ctx.fillStyle=set.color;
     ctx.fillRect(0,0,w,h);
     if (!back) picture(ctx,img,0,85,w,604,.38,bySeries[set.id][set.cover]);
-    shaded(ctx,h,"#171016c9","#1b11143d",.07,.42);
+    shaded(ctx,h,"#0c1420b0","#0c142030",.07,.42);
     ctx.fillRect(0,0,w,h*.48);
     const grad=ctx.createLinearGradient(0,240,0,740);
-    grad.addColorStop(0,"#17101600");grad.addColorStop(.67,"#21141bb0");grad.addColorStop(1,"#1c1117");
+    grad.addColorStop(0,"#0c142000");grad.addColorStop(.67,"#111929b0");grad.addColorStop(1,"#111827");
     ctx.fillStyle=grad;
     ctx.fillRect(0,240,w,560);
     const edge=ctx.createLinearGradient(0,0,w,0);
@@ -132,13 +132,15 @@ function printPack(set,back=false){
       }
     }
     ctx.lineWidth=2;
-    ctx.strokeStyle="#f1c68e9c";
+    ctx.strokeStyle="#ebf3ffaf";
     ctx.strokeRect(21,62,w-42,h-124);
-    ctx.strokeStyle="#f1c68e4d";
+    ctx.strokeStyle="#eaf2ff55";
     ctx.strokeRect(29,70,w-58,h-140);
-    ctx.fillStyle="#f1c68e85";
+    ctx.fillStyle="#eaf2ff85";
     for(let x=32;x<480;x+=12)ctx.fillRect(x,116,7,1);
-    label(ctx,"C O L L E C T O R ’ S   E D I T I O N",256,99,"700 13px system-ui","#ffdfbb");
+    ctx.fillStyle="#c7283c";
+    ctx.fillRect(30,75,452,42);
+    label(ctx,"CARD EMPIRE  /  MULTIVERSE",256,102,"900 20px system-ui","#f9faff");
     if (back) {
       ornament(ctx,256,320,111,"#e9b27b");
       label(ctx,"CE",252,350,"94px Georgia");
@@ -150,10 +152,10 @@ function printPack(set,back=false){
       }
       label(ctx,set.code+"  /  5 CARDS",256,680,"700 15px system-ui");
     } else {
-      label(ctx,"M A R V E L   •   F A N   C O L L E C T I O N",256,553,"700 13px system-ui","#f9d3a9");
-      const lines=lettering(ctx,set.name,422,"56px Georgia");
-      lines.forEach((line,i)=>label(ctx,line,256,626-(lines.length-1-i)*48,"56px Georgia","#fff0de"));
-      label(ctx,"5  T R A D I N G  C A R D S",256,672,"700 15px system-ui","#f4cd9d");
+      label(ctx,"M A R V E L   •   F A N   S E R I E S",256,553,"700 13px system-ui","#f9d3a9");
+      const lines=lettering(ctx,set.name,422,"italic 900 53px system-ui");
+      lines.forEach((line,i)=>label(ctx,line,256,626-(lines.length-1-i)*48,"italic 900 53px system-ui","#ffffff"));
+      label(ctx,"5  T R A D I N G  C A R D S",256,672,"700 15px system-ui","#dfe9fa");
       label(ctx,set.code+"  •  CARD EMPIRE",256,712,"700 12px system-ui");
     }
     tex.needsUpdate=true;
@@ -165,26 +167,26 @@ function printPack(set,back=false){
 
 function printBack(){
   const ctx=canvas(424,602);
-  ctx.fillStyle="#251a20";
+  ctx.fillStyle="#101725";
   ctx.fillRect(0,0,424,602);
   for (let x=22;x<402;x+=17) {
     for(let y=22;y<585;y+=17){
-      ctx.strokeStyle="#e1ae792b";
+      ctx.strokeStyle="#82a2db32";
       diamond(ctx,x,y,9);
     }
   }
-  ctx.strokeStyle="#d6a777";
+  ctx.strokeStyle="#e8effa";
   ctx.lineWidth=2.5;
   ctx.strokeRect(14,14,396,574);
   ctx.lineWidth=1;
   ctx.strokeRect(21,21,382,560);
-  ctx.fillStyle="#342029";
+  ctx.fillStyle="#b9243b";
   ctx.beginPath();
   ctx.arc(212,294,91,0,tau);
   ctx.fill();
-  ornament(ctx,212,294,95,"#eac196");
+  ornament(ctx,212,294,95,"#ffffff");
   ctx.textAlign="center";
-  label(ctx,"CE",209,325,"88px Georgia");
+  label(ctx,"CE",209,325,"italic 900 82px system-ui");
   label(ctx,"C A R D   E M P I R E",212,460,"700 16px system-ui");
   label(ctx,"C O L L E C T O R ’ S   E D I T I O N",212,80,"600 11px system-ui");
   return texture(ctx);
@@ -197,15 +199,15 @@ function printFace(card,lang){
   const rank=rarities[card.rarity], set=series[card.set];
   const tex=texture(ctx);
   function paint(img){
-    ctx.fillStyle="#201620";
+    ctx.fillStyle="#121827";
     ctx.fillRect(0,0,w,h);
     const full=card.rarity===7;
     const frame=[22,16,13,9][card.slot%4];
     picture(ctx,img,full?0:frame,full?0:40,full?w:w-frame*2,full?h:446,.36,card);
     let g=ctx.createLinearGradient(0,306,0,590);
-    g.addColorStop(0,"#17101800");
-    g.addColorStop(.8,"#1b111aef");
-    g.addColorStop(1,"#160f16");
+    g.addColorStop(0,"#09111d00");
+    g.addColorStop(.8,"#0d1422ef");
+    g.addColorStop(1,"#0f1522");
     ctx.fillStyle=g;
     ctx.fillRect(0,306,w,296);
     ctx.strokeStyle=rank.color;
@@ -213,15 +215,15 @@ function printFace(card,lang){
     ctx.strokeRect(9,9,w-18,h-18);
     ctx.strokeStyle=rank.color+"74";
     if(card.rarity>=2)ctx.strokeRect(15,15,w-30,h-30);
-    ctx.fillStyle="#170e16df";
+    ctx.fillStyle="#101827df";
     ctx.fillRect(17,17,w-34,34);
     ctx.textAlign="left";
     label(ctx,set.name.toUpperCase(),27,39,"700 13px system-ui",rank.color,285);
     ctx.textAlign="right";
     label(ctx,card.id,397,39,"700 14px system-ui",rank.color);
     ctx.textAlign="left";
-    const lines=lettering(ctx,card.name,366,"bold 34px Georgia");
-    lines.forEach((line,i)=>label(ctx,line,26,487-(lines.length-1-i)*32,"bold 34px Georgia","#fff2df",372));
+    const lines=lettering(ctx,card.name,366,"900 31px system-ui");
+    lines.forEach((line,i)=>label(ctx,line,26,487-(lines.length-1-i)*32,"900 31px system-ui","#ffffff",372));
     ctx.strokeStyle=rank.color+"80";
     ctx.beginPath();
     ctx.moveTo(26,506);
@@ -229,7 +231,7 @@ function printFace(card,lang){
     ctx.stroke();
     label(ctx,rank[lang].toUpperCase(),26,531,"700 13px system-ui",rank.color);
     const lore=lettering(ctx,card[lang],367,"15px system-ui");
-    lore.slice(0,2).forEach((line,i)=>label(ctx,line,26,552+i*17,"15px system-ui","#ecd8c9",371));
+    lore.slice(0,2).forEach((line,i)=>label(ctx,line,26,552+i*17,"15px system-ui","#dce8f6",371));
     ctx.textAlign="right";
     for(let i=0;i<Math.min(5,card.rarity+1);i++){
       ctx.strokeStyle=rank.color;

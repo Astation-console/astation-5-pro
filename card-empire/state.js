@@ -1,13 +1,14 @@
+import { completedCount, masteryCount } from "./campaign.js?v=210";
 import { cards, cardMap, series, bySeries, rarities, legacyIds } from "./catalog.js";
 
 const key = "card-empire-collector-v2";
 export const themes = {wine:"#4a2d32",navy:"#1d394a",forest:"#254238",cognac:"#66452c"};
-export const freshSlot = () => ({owned:{},files:{},opened:0,crafted:0,salvaged:0,foil:0,claimed:{},showcase:[],showName:"",theme:"wine",pending:null});
+export const freshSlot = () => ({owned:{},files:{},opened:0,crafted:0,salvaged:0,foil:0,claimed:{},showcase:[],showName:"",theme:"wine",pending:null,campaign:{recruited:false,completed:{},mastered:{},teams:{}}});
 const defaults = {lang:"en",quality:"auto",sfx:.78,music:.38,motion:"system"};
 export const owned = (slot,id) => slot.owned[id] || 0;
 export const unique = slot => cards.reduce((sum,c)=>sum+Number(owned(slot,c.id)>0),0);
 export const setCount = (slot,id) => bySeries[id].filter(c=>owned(slot,c.id)).length;
-export const xp = slot => unique(slot)*12 + slot.opened*3 + slot.crafted*5;
+export const xp = slot => unique(slot)*12 + slot.opened*3 + slot.crafted*5 + completedCount(slot)*30 + masteryCount(slot)*15;
 export const level = slot => 1 + Math.floor(xp(slot)/90);
 export const unlocked = (slot,set) => unique(slot)>=series[set].unlock;
 
@@ -15,7 +16,7 @@ export function load(){
   const initial = {slot:0,slots:[freshSlot(),freshSlot(),freshSlot()],settings:{...defaults}};
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    if (saved?.slots?.length===3) return {slot:[0,1,2].includes(saved.slot)?saved.slot:0,slots:saved.slots.map(slot=>({...freshSlot(),...slot})),settings:{...defaults,...saved.settings}};
+    if (saved?.slots?.length===3) return {slot:[0,1,2].includes(saved.slot)?saved.slot:0,slots:saved.slots.map(slot=>({...freshSlot(),...slot,campaign:{...freshSlot().campaign,...slot.campaign}})),settings:{...defaults,...saved.settings}};
     const old = JSON.parse(localStorage.getItem("marvel-card-empire-03"));
     if (old?.owned){
       const slot = initial.slots[0];

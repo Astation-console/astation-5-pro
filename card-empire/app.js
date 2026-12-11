@@ -1,8 +1,9 @@
 import {series,cards,cardMap,bySeries,rarities} from "./catalog.js";
-import {themes,freshSlot,load,save,owned,unique,setCount,xp,level,unlocked,openPack,salvage,craft,tasks} from "./state.js";
-import {strings} from "./locale.js";
-import {Table} from "./visuals.js";
-import {Foley} from "./audio.js";
+import {themes,freshSlot,load,save,owned,unique,setCount,xp,level,unlocked,openPack,salvage,craft,tasks} from "./state.js?v=210";
+import {roles,roleOf,operations,canPlay,matches,completedCount,masteryCount,recruit,selectHero,evaluate,complete} from "./campaign.js?v=210";
+import {strings} from "./locale.js?v=210";
+import {Table} from "./visuals.js?v=210";
+import {Foley} from "./audio.js?v=210";
 
 const el=id=>document.getElementById(id);
 const game=load();
@@ -13,15 +14,19 @@ const textSafe=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const motion=()=>game.settings.motion==="full"||(game.settings.motion==="system"&&!reduced.matches);
 const foley=new Foley(()=>game.settings);
-const sectionNames=["packs","album","missions","codex","profile"];
+const sectionNames=["home","packs","operations","album","codex","profile"];
+const validView=name=>[...sectionNames,"missions"].includes(name);
 const modal=el("modal");
 const inspectModal=el("inspect-modal");
-let view=sectionNames.includes(location.hash.slice(1))?location.hash.slice(1):"packs";
+let view=validView(location.hash.slice(1))?location.hash.slice(1):slot().pending?"packs":"home";
+let activeOperation=operations.find(op=>!slot().campaign.completed[op.id])?.id??0, activeLane=0, showAllHeroes=false, operationResult=null;
 let selected=slot().pending?.set??0, phase=slot().pending?(slot().pending.done?"summary":"reveal"):"library";
 let albumSet=0, spread=0, direction="", catalogSet="", rarityFilter="", query="", inspected=null;
 let mainTable, inspectionTable, timer=0, notice=0, activeModal=null, draftReset=null, lastStage="", lastCrinkle=0;
 let storageOk=true;
 const icons={
+  home:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',
+  operations:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
   packs:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 7h12M6 17h12m-6-8 2 3-2 3-2-3z"/>',
   album:'<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1zm0 0v15"/>',
   missions:'<circle cx="12" cy="8" r="5"/><path d="m8 12-2 8 6-3 6 3-2-8M12 6v4m-2-2h4"/>',
@@ -65,7 +70,7 @@ function commit(){
 function renderTop(){
   document.documentElement.lang=lang();
   el("nav").setAttribute("aria-label",lang()==="pl"?"Menu główne":"Main menu");
-  el("nav").innerHTML=sectionNames.map(name=>`<a class="nav-btn" href="#${name}"${name===view?' aria-current="page"':""}>${icon(name)}<span>${t(name)}</span></a>`).join("");
+  el("nav").innerHTML=sectionNames.map(name=>`<a class="nav-btn" href="#${name}"${(name===view||(name==="operations"&&view==="missions"))?' aria-current="page"':""}>${icon(name)}<span>${t(name)}</span></a>`).join("");
   el("top-progress").innerHTML=`${icon("foil")}<span>${slot().foil}</span><span>·</span><span>${t("level",{n:level(slot())})}</span>`;
   el("top-progress").setAttribute("aria-label",`${slot().foil} ${t("foil")} · ${t("level",{n:level(slot())})}`);
   el("settings").innerHTML=icon("settings");
@@ -89,11 +94,19 @@ function stageModel(key,card,set){
   }
 }
 
+function currentRarityColor(){
+  const pack=slot().pending;
+  const card=pack&&cardMap[pack.picks[pack.index].id];
+  return card?rarities[card.rarity].color:"#f04a50";
+}
+
 function renderPacks(){
   const set=series[selected], progress=unique(slot()), setProgress=setCount(slot(),selected);
   const pack=slot().pending;
   const panel=el("packs-view").querySelector(".stage");
   panel.style.setProperty("--series",set.color);
+  panel.dataset.phase=phase;
+  panel.style.setProperty("--reveal",currentRarityColor());
   panel.style.setProperty("--series-art",`url("${coverArt(set)}")`);
   let title=set.name, copy=set[lang()], kicker=t("collection"),hint=t("libraryHint"),actions="";
   let currentCard=null;
@@ -164,6 +177,76 @@ function renderAlbum(){
   direction="";
 }
 
+function heroBadge(card){
+  const person=roles[roleOf(card.id)];
+  return `<span class="role-badge role-${roleOf(card.id)}">${person[2]} ${person[lang()==="pl"?1:0]}</span>`;
+}
+const bilingual=value=>value[lang()==="pl"?1:0];
+const currentOperation=()=>operations.find(op=>!slot().campaign.completed[op.id])??operations.at(-1);
+const imageStyle=card=>`--sprite:url('${card.art}');--cols:${card.cols*100}%;--rows:${card.rows*100}%;--sx:${(card.cell%card.cols)/(card.cols-1)*100}%;--sy:${card.rows>1?Math.floor(card.cell/card.cols)/(card.rows-1)*100:0}%`;
+
+function renderHome(){
+  const data=slot(),done=completedCount(data),op=currentOperation();
+  const count=unique(data);
+  el("content-view").innerHTML=`
+    <section class="command-hero">
+      <div class="command-copy"><span class="eyebrow">${t("multiverse")}</span><h1>${t("assembleTitle")}</h1>
+        <p>${t("assembleCopy")}</p>
+        <div class="controls hero-actions">${button("openOperation",t("campaign"),{primary:true,id:String(op.id),glyph:"missions"})}<a class="button" href="#packs">${icon("packs")} ${t("open")}</a></div>
+      </div>
+      <div class="hero-collage" aria-hidden="true">${["SV-01","AV-01","XM-01"].map((id,i)=>`<div class="hero-panel hero-${i}" style="${imageStyle(cardMap[id])}"><i></i><b>${cardMap[id].name}</b></div>`).join("")}</div>
+      <div class="command-metrics"><div><strong>${count}<small> / ${cards.length}</small></strong><span>${t("collected")}</span></div><div><strong>${done}<small> / 8</small></strong><span>${t("campaign")}</span></div><div><strong>${level(data)}</strong><span>${t("rank")}</span></div></div>
+    </section>
+    <div class="home-grid">
+      <section class="home-feature operation-feature" style="--feature:url('${coverArt(series[cardMap[op.art].set])}')">
+        <span class="eyebrow">${t(done===8?"masteryTitle":"nextOperation")}</span>
+        <h2>${op[lang()]}</h2><p>${op.location} · ${t("chapter",{n:op.id+1})}</p>
+        ${button("openOperation",t("briefing"),{primary:true,id:String(op.id),glyph:"right"})}
+      </section>
+      <section class="home-feature collection-feature">
+        <span class="eyebrow">${t("collection")}</span><h2>${t("yourVault")}</h2><p>${count} / ${cards.length} · ${t("rank")} ${level(data)}</p>
+        ${track(count,cards.length)}
+        <div class="home-feature-links"><a class="button" href="#album">${icon("album")} ${t("album")}</a><a class="button" href="#codex">${icon("codex")} ${t("codex")}</a></div>
+      </section>
+    </div>`;
+}
+
+function renderOperations(){
+  const railOffset=el("content-view").querySelector(".ops-rail")?.scrollLeft??0;
+  const data=slot(), op=operations[activeOperation], team=data.campaign.teams[activeOperation]??[null,null,null];
+  const progress=completedCount(data);
+  const unlockedOp=canPlay(data,activeOperation);
+  const result=evaluate(data,activeOperation);
+  const done=data.campaign.completed[activeOperation];
+  const mastered=data.campaign.mastered[activeOperation];
+  const reward=cardMap[op.reward], lane=op.lanes[activeLane];
+  const roster=cards.filter(card=>owned(data,card.id)&&(showAllHeroes||matches(card.id,lane))).sort((a,b)=>Number(matches(b.id,lane))-Number(matches(a.id,lane))||Number(b.set===op.master)-Number(a.set===op.master)||a.name.localeCompare(b.name));
+  el("content-view").innerHTML=header(t("campaign"),t("campaignCopy"),`<div class="campaign-stat"><strong>${progress}/8</strong><span>${t("completed")}</span>${track(progress,8)}</div>`)+
+    `<div class="ops-rail">${operations.map(item=>`<button class="operation-tab ${data.campaign.completed[item.id]?"complete":""}" data-action="chooseOperation" data-id="${item.id}" aria-pressed="${item.id===activeOperation}"><span>${String(item.id+1).padStart(2,"0")}</span><strong>${item[lang()]}</strong><small>${data.campaign.mastered[item.id]?"★":data.campaign.completed[item.id]?"✓":canPlay(data,item.id)?t("available"):"◈"}</small></button>`).join("")}</div>
+    <div class="mission-brief" style="--feature:url('${coverArt(series[cardMap[op.art].set])}');--chapterColor:${series[cardMap[op.art].set].color}">
+      <div><span class="eyebrow">${t("chapter",{n:op.id+1})} • ${op.location}</span><h2>${op[lang()]}</h2><p>${bilingual(op.brief)}</p></div>
+      <div class="mission-prize"><span>${t("fixedReward")}</span><div class="prize-card">${cardArt(reward)}<div><strong>${reward.name}</strong><small>+${op.foil} ${t("foil")}</small><small>${done?t("claimed"):""}</small></div></div></div>
+    </div>
+    ${!unlockedOp?`<div class="panel locked-operation">${icon("lock")}<span>${t("unlockOperation")}</span></div>`:`
+      ${!data.campaign.recruited?`<div class="starter-bar"><div><strong>${t("starterTeam")}</strong><p>${t("starterCopy")}</p></div>${button("recruit",t("recruit"),{primary:true,glyph:"plus"})}</div>`:""}
+      <div class="squad-head"><h2>${t("yourSquad")}</h2><span>${team.filter(Boolean).length}/3</span></div>
+      <div class="squad-grid">${op.lanes.map((need,index)=>{
+        const hero=cardMap[team[index]],correct=hero&&matches(hero.id,need), role=roles[need.role];
+        return `<button class="squad-slot ${hero?correct?"matched":"mismatch":"empty"}" data-action="chooseLane" data-id="${index}" aria-pressed="${index===activeLane}"><span class="lane-task">${need[lang()]}</span><span class="role-badge role-${need.role}">${role[2]} ${role[lang()==="pl"?1:0]}</span>${need.set!==null?`<small class="lane-series">${series[need.set].name}</small>`:""}<div class="lane-portrait">${hero?artSprite(hero):icon("plus")}</div><strong>${hero?hero.name:t("selectHero")}</strong><small class="lane-state">${hero?correct?t("ready"):t("wrongRole"):t("emptySlot")}</small></button>`;
+      }).join("")}</div>
+      <div class="mission-controls"><div><b>${mastered?"★ ":""}${t("masteryTitle")}</b><p>${t("masteryCopy",{set:series[op.master].name})} · +4 ${t("foil")}</p></div>${button("deploy",done?t("replay"):t("deploy"),{primary:true,disabled:!result?.won||(done&&(mastered||!result.mastery)),glyph:"right"})}</div>
+      <div class="squad-head"><h2>${t("chooseRoster")}</h2>${button("toggleRoster",t(showAllHeroes?"showMatching":"showAllHeroes"))}</div>
+      <p class="subtle roster-help">${t("rosterHint",{n:activeLane+1})}</p>
+      <div class="roster-grid">${roster.length?roster.map(card=>`<button class="roster-card ${team.includes(card.id)?"assigned":""}" data-action="assignHero" data-id="${card.id}" aria-pressed="${team[activeLane]===card.id}"><div class="roster-art">${artSprite(card)}</div><span><strong>${card.name}</strong>${heroBadge(card)}<small>${series[card.set].name}</small></span>${team.includes(card.id)?`<i>${team.indexOf(card.id)+1}</i>`:""}</button>`).join(""):`<div class="panel"><p>${t("noRoster")}</p><a class="button primary" href="#packs">${t("packs")}</a><a class="button" href="#codex">${t("codex")}</a></div>`}</div>
+    `}
+    <div class="shelf-head"><h2>${t("milestones")}</h2><a class="button" href="#missions">${t("allMilestones")} ${icon("right")}</a></div>`;
+  const rail=el("content-view").querySelector(".ops-rail");
+  rail.scrollLeft=railOffset;
+  const active=rail.querySelector('[aria-pressed="true"]');
+  if(active.offsetLeft<rail.scrollLeft)rail.scrollLeft=active.offsetLeft;
+  else if(active.offsetLeft+active.offsetWidth>rail.scrollLeft+rail.clientWidth)rail.scrollLeft=active.offsetLeft+active.offsetWidth-rail.clientWidth;
+}
+
 function renderMissions(){
   const panels=entries=>entries.map(task=>{
     const n=task.progress(slot()), done=slot().claimed[task.id];
@@ -216,7 +299,7 @@ function render(){
   if(view==="packs"){
     renderPacks();
     mainTable.resize();
-  }else({album:renderAlbum,missions:renderMissions,codex:renderCodex,profile:renderProfile}[view])();
+  }else({home:renderHome,operations:renderOperations,album:renderAlbum,missions:renderMissions,codex:renderCodex,profile:renderProfile}[view])();
 }
 
 function renderModal(){
@@ -233,7 +316,7 @@ function renderModal(){
     ${select("motion",["system","full","reduced"].map(k=>[k,t(k)]))}
     ${range("sfx")}${range("music")}</div>
     <h3 class="section-label">${t("slots")}</h3><div class="settings-slots">${game.slots.map((data,index)=>`<div class="panel slot-row"><div><strong>${t("slot",{n:index+1})}</strong><p class="subtle">${t("unique",{n:unique(data)})} ${index===game.slot?`· ${t("active")}`:""}</p></div>
-    <div class="controls">${button("switch",t("switch"),{id:index+1,disabled:index===game.slot})}${button("reset",t("reset"),{id:index+1,disabled:!unique(data)&&!data.opened&&!data.showName&&data.theme==="wine"})}</div></div>`).join("")}</div>
+    <div class="controls">${button("switch",t("switch"),{id:index+1,disabled:index===game.slot})}${button("reset",t("reset"),{id:index+1,disabled:!unique(data)&&!data.opened&&!data.showName&&data.theme==="wine"&&!data.campaign.recruited})}</div></div>`).join("")}</div>
     <p class="subtle">${t(storageOk?"saved":"saveError")}</p>`;
   }else if(activeModal==="reset"){
     title=t("confirm");
@@ -241,6 +324,14 @@ function renderModal(){
   }else if(activeModal==="odds"){
     title=t("odds");
     body=`<p class="subtle">${t("oddsCopy")}</p><div class="controls" style="margin-top:15px">${rarities.map(rank=>`<span class="rarity" style="--foil:${rank.color}">${rank[lang()]}</span>`).join(" · ")}</div>`;
+  }else if(activeModal==="operation" && operationResult){
+    const op=operations[operationResult.id], reward=operationResult.reward&&cardMap[operationResult.reward];
+    title=t("operationComplete");
+    body=`<div class="mission-result"><div class="mission-emblem">✓</div><h3>${op[lang()]}</h3><p>${t("allObjectives")}</p>
+      <div class="resolved-objectives">${operationResult.team.map((id,i)=>`<div class="resolved-objective" style="--i:${i}"><div class="roster-art">${artSprite(cardMap[id])}</div><div><b>${op.lanes[i][lang()]}</b><small>${cardMap[id].name}</small></div><span>✓</span></div>`).join("")}</div>
+      ${reward?`<div class="operation-reward">${cardArt(reward)}<div><b>${reward.name}</b><p>${t("rewardCard")}</p></div></div>`:""}
+      <p>+${operationResult.foil} ${t("foil")} ${operationResult.mastery?" · ★ "+t("masteryTitle"):""}</p>
+      ${button("close",t("continue"),{primary:true})}${op.id<7?button("nextOperation",t("nextOperation"),{id:String(op.id+1),glyph:"right"}):""}</div>`;
   }else if(activeModal==="summary" && current.pending){
     title=t("results");
     body=`<div class="results">${current.pending.picks.map((pick,index)=>{
@@ -269,7 +360,7 @@ function renderInspect(keep=false){
     bindDrag(el("inspect-stage"),()=>inspectionTable,false);
   }
   el("inspect-content").innerHTML=`<p class="rarity" style="--foil:${rank.color}">${card.id} · ${rank[lang()]}</p><h2>${textSafe(card.name)}</h2>
-  <p>${card[lang()]}</p><p class="subtle" style="margin-top:10px">${series[card.set].name} · ${count?t("owned",{n:count}):t("missing")}</p>
+  <p>${card[lang()]}</p><div style="margin-top:8px">${heroBadge(card)}</div><p class="subtle" style="margin-top:10px">${series[card.set].name} · ${count?t("owned",{n:count}):t("missing")}</p>
   <div class="controls">${button("inspectFlip",t("flip"),{glyph:"flip"})}
   ${count?button("file",t(current.files[card.id]?"unfile":"file"),{id:card.id})+button("exhibit",t(current.showcase.includes(card.id)?"removeExhibit":"addExhibit"),{id:card.id}):""}
   ${count>1?button("salvage",t("salvage"),{id:card.id}):""}
@@ -300,8 +391,7 @@ function revealCard(){
   if(!slot().pending)return;
   phase="reveal";
   render();
-  const card=cardMap[slot().pending.picks[slot().pending.index].id];
-  foley.play(card.rarity>=4?"rare":"flip");
+  foley.play("reveal");
 }
 
 function tear(){
@@ -319,7 +409,8 @@ function tear(){
 }
 
 function changeView(){
-  view=sectionNames.includes(location.hash.slice(1))?location.hash.slice(1):"packs";
+  view=validView(location.hash.slice(1))?location.hash.slice(1):"home";
+  window.scrollTo(0,0);
   const section=el(view==="packs"?"packs-view":"content-view");
   section.classList.remove("view-in");
   render();
@@ -333,9 +424,34 @@ function resetVisual(){
   phase=slot().pending?(slot().pending.done?"summary":"reveal"):"library";
   spread=0;
   albumSet=0;
+  activeOperation=currentOperation().id;activeLane=0;showAllHeroes=false;operationResult=null;
 }
 
 const actions={
+  openOperation:id=>{
+    activeOperation=Number(id);activeLane=0;showAllHeroes=false;
+    if(view==="operations"){renderOperations();window.scrollTo(0,0);}
+    else location.hash="operations";
+  },
+  chooseOperation:id=>{activeOperation=Number(id);activeLane=0;showAllHeroes=false;renderOperations();foley.play("select");},
+  chooseLane:id=>{activeLane=Number(id);showAllHeroes=false;renderOperations();foley.play("select");},
+  toggleRoster:()=>{showAllHeroes=!showAllHeroes;renderOperations();},
+  recruit:()=>{if(recruit(slot())){commit();render();foley.play("mission");toast(t("teamRecruited"));}},
+  assignHero:id=>{
+    if(!selectHero(slot(),activeOperation,activeLane,id))return;
+    const team=slot().campaign.teams[activeOperation];
+    const next=operations[activeOperation].lanes.findIndex((lane,i)=>!matches(team[i],lane));
+    if(next>=0)activeLane=next;
+    commit();renderOperations();foley.play("place");
+  },
+  deploy:()=>{
+    const result=complete(slot(),activeOperation);
+    if(!result)return;
+    operationResult={...result,id:activeOperation,team:slot().campaign.teams[activeOperation]};
+    commit();render();foley.play("mission");showModal("operation");
+  },
+  nextOperation:id=>{dismissModal();actions.openOperation(id);},
+
   selectPack:()=>{
     if(!unlocked(slot(),selected)||slot().pending)return;
     phase="sealed";
