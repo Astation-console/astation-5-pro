@@ -14,11 +14,6 @@
     "mobile joystick movement",
     "manual orbit camera with independent heading",
     "camera-relative character movement",
-    "fixed document output and HUD rendering",
-    "vehicle driving and enter/exit",
-    "city streets and beach",
-    "traffic vehicles",
-    "minimap and in-game clock",
-    "first destination mission with reward"
+    "fixed document output and HUD rendering"
   ]
 }
