@@ -24,7 +24,7 @@ for(let x=-100;x<=100;x+=22)for(let z=-85;z<=85;z+=22){if(Math.abs(z)<10||Math.a
 const ocean=part(scene,new THREE.PlaneGeometry(520,110),new THREE.MeshStandardMaterial({color:0x2d879b,roughness:.27,metalness:.12}),0,-.12,-210);ocean.rotation.x=-Math.PI/2;box(scene,520,.15,24,0,-.02,-145,mat(0xd8c49b),false);
 const leaves=mat(0x39774d);for(let i=0;i<42;i++){const x=-118+Math.random()*236,z=60+Math.random()*78;if(Math.abs(x)<12&&z<90)continue;cyl(scene,.25,.36,4,8,x,2,z,mat(0x76513a));const crown=new THREE.Group();crown.position.set(x,4,z);scene.add(crown);for(let a=0;a<8;a++){const leaf=box(crown,.28,.13,3.8,0,0,-1.7,leaves);leaf.rotation.y=a*Math.PI/4}cyl(crown,.45,.2,.4,8,0,0,0,leaves)}
 // Character fallback loads instantly. A rigged animated GLB replaces it only after successful download.
-const player=new THREE.Group();scene.add(player);player.position.set(2,0,19);const fallback=new THREE.Group();player.add(fallback);
+const player=new THREE.Group();scene.add(player);player.position.set(2,0,12);const fallback=new THREE.Group();player.add(fallback);
 function ball(p,x,y,z,sx,sy,sz,m){const o=part(p,new THREE.SphereGeometry(1,16,12),m,x,y,z);o.scale.set(sx,sy,sz);return o}
 function capsule(p,r,len,m,x,y,z){return part(p,new THREE.CapsuleGeometry(r,len,5,10),m,x,y,z)}
 const skin=mat(0xb87956),hair=mat(0x211c1a),shirt=mat(0x233d50),pants=mat(0x252b34),shoe=mat(0xe4e1d8),dark=mat(0x12191e),limbs=[];
