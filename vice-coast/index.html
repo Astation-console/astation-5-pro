@@ -13,6 +13,7 @@
 <div id="controls"><div class="joy-base" id="joy"><div class="joy-knob" id="knob"></div></div><div class="actions"><button class="act" id="action">AKCJA</button><button class="act small" id="sound">DŹWIĘK ON</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const mount=document.querySelector('#game'),status=document.querySelector('#status'),hint=document.querySelector('#hint'),toast=document.querySelector('#toast'),action=document.querySelector('#action'),soundBtn=document.querySelector('#sound');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d7);scene.fog=new THREE.Fog(0x9bc7d7,55,190);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,350);
@@ -27,33 +28,33 @@ const buildings=[];const colors=[0xe8c9a4,0xd5a9a0,0xb7c9c4,0xe4d9bd,0x9db8c1,0x
 for(let x=-90;x<=90;x+=18)for(let z=-75;z<=75;z+=19){if(Math.abs(z)<10||Math.abs(z-42)<8||Math.abs(z+42)<8||Math.abs(x)<8)continue;const h=7+Math.random()*18,w=9+Math.random()*5,d=9+Math.random()*5;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(colors[Math.floor(Math.random()*colors.length)],.8));b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.35,d+.2),mat(0x59636a));roof.position.set(x,h,z);scene.add(roof);buildings.push(b);for(let yy=2;yy<h-1;yy+=3)for(let xx=-w/2+1.5;xx<w/2-1;xx+=2.6){const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.15,.08),mat(0x6e9eae,.3,.2));win.position.set(x+xx,yy,z+d/2+.05);scene.add(win)}}
 const water=new THREE.Mesh(new THREE.PlaneGeometry(260,55),new THREE.MeshStandardMaterial({color:0x328ba0,roughness:.35,metalness:.1}));water.rotation.x=-Math.PI/2;water.position.set(0,-.08,-110);scene.add(water);
 for(let i=0;i<35;i++){let x=(Math.random()-.5)*190,z=58+Math.random()*55;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.2,7),mat(0x70513a));trunk.position.set(x,1.1,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.7,8,7),mat(0x347a50));crown.position.set(x,3,z);crown.scale.y=1.2;crown.castShadow=true;scene.add(crown)}
-// Character: articulated, detailed streetwear human with clean pivot hierarchy.
+// Rigged GLB character with real skeletal animation clips (Idle / Walk / Run).
 const player=new THREE.Group();scene.add(player);player.position.set(2,0,18);
-const skin=mat(0xb97855,.9),skinLight=mat(0xd59a75,.85),shirt=mat(0x243b4b,.8),shirtLight=mat(0x36566a,.8),pants=mat(0x202a35,.9),shoe=mat(0xe4e0d5,.65),sole=mat(0x343b40,.9),hair=mat(0x211c1a,.95),eye=mat(0x171719,.5),white=mat(0xf1e9df,.5),gold=mat(0xd5a45a,.4,.35);
-function mesh(parent,g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function ell(parent,m,x,y,z,sx,sy,sz){const o=mesh(parent,new THREE.SphereGeometry(1,16,12),m,x,y,z);o.scale.set(sx,sy,sz);return o}
-const torso=new THREE.Group();torso.position.y=1.02;player.add(torso);
-ell(torso,shirt,0,.39,0,.32,.43,.19);ell(torso,shirtLight,0,.55,.005,.325,.24,.195);
-mesh(torso,new THREE.BoxGeometry(.13,.25,.018),gold,0,.43,.198);
-mesh(torso,new THREE.BoxGeometry(.24,.055,.025),shirtLight,0,.16,.19);
-mesh(player,new THREE.CylinderGeometry(.105,.12,.17,12),skin,0,1.53,0);
-const head=new THREE.Group();head.position.set(0,1.73,0);player.add(head);
-ell(head,skinLight,0,.12,0,.205,.27,.19);
-ell(head,hair,0,.31,-.015,.212,.12,.195);
-ell(head,hair,-.16,.19,-.015,.055,.13,.16);ell(head,hair,.16,.19,-.015,.055,.13,.16);
-ell(head,skin,0,.035,.16,.095,.07,.07);
-for(const s of [-1,1]){ell(head,white,s*.075,.145,.164,.035,.024,.012);ell(head,eye,s*.075,.145,.176,.012,.017,.008);ell(head,hair,s*.075,.19,.16,.045,.012,.012)}
-const arms=[],legs=[],feet=[];
-for(const s of [-1,1]){
- const arm=new THREE.Group();arm.position.set(s*.31,1.39,0);player.add(arm);
- ell(arm,shirt,0,-.17,0,.115,.23,.12);mesh(arm,new THREE.CapsuleGeometry(.085,.24,5,10),shirtLight,0,-.38,0);
- const fore=new THREE.Group();fore.position.y=-.49;arm.add(fore);mesh(fore,new THREE.CapsuleGeometry(.072,.24,5,10),shirt,0,-.14,0);ell(fore,skin,0,-.31,.015,.075,.09,.075);arms.push({arm,fore});
- const leg=new THREE.Group();leg.position.set(s*.145,.78,0);player.add(leg);
- mesh(leg,new THREE.CapsuleGeometry(.105,.31,5,10),pants,0,-.22,0);
- const shin=new THREE.Group();shin.position.y=-.43;leg.add(shin);mesh(shin,new THREE.CapsuleGeometry(.085,.29,5,10),pants,0,-.18,0);
- const foot=new THREE.Group();foot.position.set(0,-.37,.07);shin.add(foot);ell(foot,shoe,0,0,.045,.105,.075,.19);mesh(foot,new THREE.BoxGeometry(.2,.025,.29),sole,0,-.052,.05);legs.push({leg,shin});feet.push(foot)
+let characterMixer=null, idleAction=null, walkAction=null, runAction=null, activeAction=null, characterReady=false;
+const characterRoot=new THREE.Group();player.add(characterRoot);
+const characterLoader=new GLTFLoader();
+characterLoader.load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/Soldier.glb',gltf=>{
+ const model=gltf.scene;characterRoot.add(model);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material= o.material.clone();if(o.material.roughness!==undefined)o.material.roughness=.72;}}});
+ model.rotation.y=Math.PI;
+ const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3());
+ const scale=1.78/Math.max(size.y,.01);model.scale.setScalar(scale);
+ const scaledBox=new THREE.Box3().setFromObject(model);model.position.y=-scaledBox.min.y;
+ characterMixer=new THREE.AnimationMixer(model);
+ const findClip=(names)=>gltf.animations.find(a=>names.some(n=>a.name.toLowerCase().includes(n)));
+ const idle=findClip(['idle']), walk=findClip(['walk']), run=findClip(['run']);
+ if(idle)idleAction=characterMixer.clipAction(idle);
+ if(walk)walkAction=characterMixer.clipAction(walk);
+ if(run)runAction=characterMixer.clipAction(run);
+ activeAction=idleAction||walkAction||runAction;
+ if(activeAction)activeAction.play();
+ characterReady=true;
+},undefined,error=>{console.warn('Character model could not load:',error);say('Model postaci nie załadował się — sprawdź połączenie')});
+function setCharacterMotion(moving,running){
+ if(!characterMixer)return;
+ const next=moving?(running?(runAction||walkAction):(walkAction||runAction)):(idleAction||walkAction||runAction);
+ if(next&&next!==activeAction){next.reset().fadeIn(.22).play();if(activeAction)activeAction.fadeOut(.22);activeAction=next;}
 }
-const neckShadow=ell(torso,shirtLight,0,.73,0,.13,.08,.13);
 // Vehicle
 const car=new THREE.Group();scene.add(car);car.position.set(5,0,10);const body=mat(0xb94f42,.36,.25),glass=mat(0x203b4b,.22,.35),rubber=mat(0x171a1c);
 part(car,new THREE.BoxGeometry(2.15,.62,4.1),body,0,.68,0);part(car,new THREE.BoxGeometry(1.72,.72,1.95),glass,0,1.28,-.15);part(car,new THREE.BoxGeometry(1.78,.13,1.85),body,0,1.66,-.15);
@@ -83,19 +84,12 @@ else{
   const speed=mag>38?6.2:4.7;
   player.position.addScaledVector(desired,speed*dt);
   walking+=dt*(speed>5?11:8);
-  const swing=Math.sin(walking);
-  legs[0].leg.rotation.x=swing*.48;legs[1].leg.rotation.x=-swing*.48;
-  legs[0].shin.rotation.x=Math.max(0,-swing)*.75;legs[1].shin.rotation.x=Math.max(0,swing)*.75;
-  arms[0].arm.rotation.x=-swing*.32;arms[1].arm.rotation.x=swing*.32;
-  arms[0].fore.rotation.x=-.12;arms[1].fore.rotation.x=-.12;
+  setCharacterMotion(true,speed>5);
  }else{
-  legs.forEach(l=>{l.leg.rotation.x*=Math.pow(.08,dt);l.shin.rotation.x*=Math.pow(.08,dt)});
-  arms.forEach(a=>{a.arm.rotation.x*=Math.pow(.08,dt);a.fore.rotation.x=-.12});
-  torso.position.y=1.02+Math.sin(clock.elapsedTime*2.2)*.012;
-  head.rotation.z=Math.sin(clock.elapsedTime*1.1)*.012;
+  setCharacterMotion(false,false);
  }
 }
-const target=inCar?car.position:player.position;const yaw=inCar?car.rotation.y:heading;const behind=new THREE.Vector3(Math.sin(yaw)*8,4.7,Math.cos(yaw)*8);camera.position.lerp(new THREE.Vector3(target.x-behind.x,target.y+behind.y,target.z-behind.z),1-Math.pow(.0005,dt));camera.lookAt(target.x,target.y+1.15,target.z);
+if(characterMixer)characterMixer.update(dt);\nconst target=inCar?car.position:player.position;const yaw=inCar?car.rotation.y:heading;const behind=new THREE.Vector3(Math.sin(yaw)*8,4.7,Math.cos(yaw)*8);camera.position.lerp(new THREE.Vector3(target.x-behind.x,target.y+behind.y,target.z-behind.z),1-Math.pow(.0005,dt));camera.lookAt(target.x,target.y+1.15,target.z);
 const near=player.position.distanceTo(car.position)<4.2;hint.style.opacity=!inCar&&!near&&player.position.distanceTo(car.position)<8?'1':'0';status.textContent=(inCar?'DRIVING':'ON FOOT')+' · '+(inCar?Math.abs(carSpeed).toFixed(0)+' KM/H':'09:42');renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
