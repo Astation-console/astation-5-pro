@@ -65,4 +65,4 @@ if(!missionComplete&&activePos.distanceTo(objective.position)<5){missionComplete
 const target=inCar?myCar.position:player.position,dist=inCar?10:7.6,horizontal=dist*Math.cos(cameraPitch),vertical=dist*Math.sin(cameraPitch);camera.position.lerp(tmp.set(target.x-Math.sin(cameraYaw)*horizontal,target.y+vertical+1.0,target.z-Math.cos(cameraYaw)*horizontal),1-Math.pow(.0004,dt));camera.lookAt(target.x,target.y+1.15,target.z);
 const near=player.position.distanceTo(myCar.position);$('#hint').textContent='Naciśnij AKCJA, aby wsiąść';$('#hint').style.opacity=!inCar&&near<8?'1':'0';const hh=String(Math.floor(gameTime)).padStart(2,'0'),mm=String(Math.floor(gameTime%1*60)).padStart(2,'0');$('#status').textContent=hh+':'+mm+' · '+(inCar?Math.round(Math.abs(speed)*4)+' KM/H':'ON FOOT');drawMap();renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>+cas
+</script></body></html>
