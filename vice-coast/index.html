@@ -73,7 +73,7 @@ if(inCar){const throttle=-moveY/43,steer=moveX/43;carSpeed+=(throttle*13-carSpee
 else{
  const mag=Math.hypot(moveX,moveY);
  if(mag>4){
-  const camForward=new THREE.Vector3(-Math.sin(heading),0,-Math.cos(heading));
+  const camForward=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading));
   const camRight=new THREE.Vector3(Math.cos(heading),0,-Math.sin(heading));
   const desired=camRight.multiplyScalar(moveX/43).add(camForward.multiplyScalar(-moveY/43)).normalize();
   const targetHeading=Math.atan2(desired.x,desired.z);
