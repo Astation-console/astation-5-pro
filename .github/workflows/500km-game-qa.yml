@@ -1,0 +1,32 @@
+name: 500 KM TUNNEL — game QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - '500km-tunnel/**'
+      - '.github/workflows/500km-game-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test game in desktop and mobile viewports
+        run: node 500km-tunnel/tests/browser.mjs
+      - name: Upload mobile QA screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 500km-tunnel-mobile-qa
+          path: 500km-tunnel/mobile-qa.png
+          if-no-files-found: ignore
