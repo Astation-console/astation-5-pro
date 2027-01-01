@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101a18"><title>500 KM TUNNEL — Mountain Miner 2.3</title>
+<meta name="theme-color" content="#101a18"><title>500 KM TUNNEL — Mountain Miner 3.0</title>
 <style>
 :root{--gold:#e9bd77;--glass:rgba(9,17,17,.78);--line:#ffffff24}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a18;color:#f5f2e9;font-family:Inter,system-ui,-apple-system,Arial;touch-action:none}button{font:inherit;cursor:pointer}#scene{position:fixed;inset:0}canvas{display:block}
 #top{position:fixed;inset:0 0 auto;padding:max(12px,env(safe-area-inset-top)) 13px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 8px 30px #0005;border-radius:13px}.brand{padding:10px 13px;font-size:15px;font-weight:1000;letter-spacing:1.6px}.brand em{font-style:normal;color:var(--gold)}.sub{font-size:8px;letter-spacing:2px;color:#aab8ae;margin-top:3px}.stats{display:flex;gap:7px}.stat{padding:8px 11px;min-width:76px}.stat small,.chip small{display:block;color:#9eafa3;font-size:8px;letter-spacing:1.2px}.stat b{font-size:15px;color:#f4d18c}.stat .white{color:#fff}
@@ -16,7 +16,7 @@
 @media(min-width:760px){#joystick{display:none!important}#looktip{display:none}}@media(max-width:759px){#joystick{display:block}}@media(max-width:520px){.brand{font-size:12px;padding:9px}.stat{min-width:64px;padding:7px 8px}.stat b{font-size:13px}#mission{top:68px;font-size:10px}#bottom{padding-left:9px;padding-right:9px}.chip{min-width:76px;padding:8px}#action{min-width:118px;padding:14px 12px}}
 </style></head><body>
 <div id="scene"></div>
-<div id="top"><div class="brand glass">500 KM <em>TUNNEL</em><div class="sub">MOUNTAIN MINER · REMAKE 2.3</div></div><div class="stats"><div class="stat glass"><small>PORTFEL</small><b id="money">0 $</b></div><div class="stat glass"><small>POSTĘP</small><b class="white" id="depth">0 / 500 km</b></div></div></div>
+<div id="top"><div class="brand glass">500 KM <em>TUNNEL</em><div class="sub">MOUNTAIN MINER · REMAKE 3.0</div></div><div class="stats"><div class="stat glass"><small>PORTFEL</small><b id="money">0 $</b></div><div class="stat glass"><small>POSTĘP</small><b class="white" id="depth">0 / 500 km</b></div></div></div>
 <div id="mission">Zbierz 3 gałęzie i wykonaj drewniany kilof.<div class="missionline"><i id="progress"></i></div></div><div id="cross"></div><div id="target"></div>
 <div id="joystick"><div id="stick"></div></div><div id="looktip">PRZECIĄGNIJ, ABY ROZGLĄDAĆ SIĘ</div>
 <div id="bottom"><div class="chip glass"><small>PLECAK</small><b id="bag">0 / 5 kamieni</b></div><button id="action">ROZEJRZYJ SIĘ</button><div class="chip glass"><small>NARZĘDZIE</small><b id="tool">Brak kilofa</b></div></div><div id="toast"></div><div id="fade"></div>
@@ -33,17 +33,41 @@ function load(){try{let s=JSON.parse(localStorage.getItem('mt-save-v2')||localSt
 function mesh(g,m,x,y,z,p=scene){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
 function group(x=0,y=0,z=0,p=scene){let g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g}
 function box(p,x,y,z,w,h,d,c){let o=mesh(new THREE.BoxGeometry(w,h,d),M(c),x,y,z,p);o.castShadow=true;o.receiveShadow=true;return o}
-function rockShape(x,y,z,s,c,p=scene){let o=mesh(new THREE.DodecahedronGeometry(s,1),M(c,.98),x,y,z,p);o.scale.set(1.25,.88,1);o.rotation.set(Math.random()*.4,Math.random()*6,Math.random()*.4);o.castShadow=true;o.receiveShadow=true;return o}
-function tree(x,z,s=1){let g=group(x,0,z);mesh(new THREE.CylinderGeometry(.13*s,.2*s,1.7*s,7),M(0x513824),0,.85*s,0,g);for(let i=0;i<4;i++){let c=mesh(new THREE.ConeGeometry((.88-i*.14)*s,1.7*s,7),M(i%2?0x28513a:0x356846),0,(1.55+i*.54)*s,0,g);c.rotation.y=.3*i;c.castShadow=true}return g}
+function rockShape(x,y,z,s,c,p=scene){
+ const geo=new THREE.IcosahedronGeometry(s,2),a=geo.attributes.position;
+ for(let i=0;i<a.count;i++){const v=new THREE.Vector3().fromBufferAttribute(a,i),n=1+.11*Math.sin(v.x*13+v.y*7)*Math.cos(v.z*11)+.045*Math.sin(v.y*19);v.multiplyScalar(n);a.setXYZ(i,v.x,v.y,v.z)}geo.computeVertexNormals();
+ const mat=new THREE.MeshStandardMaterial({color:c,roughness:.94,flatShading:true}),o=mesh(geo,mat,x,y,z,p);o.scale.set(1.25,.82,1.08);o.rotation.set(Math.random()*.25,Math.random()*6,Math.random()*.25);o.castShadow=true;o.receiveShadow=true;
+ if(s>.45)for(let j=0;j<3;j++){const chip=mesh(new THREE.TetrahedronGeometry(s*.18),M(j%2?0x8e9187:0xaaa79a),x+(Math.random()-.5)*s,y+s*.42+Math.random()*.1,z+(Math.random()-.5)*s,p);chip.rotation.set(Math.random(),Math.random(),Math.random());chip.castShadow=true}
+ return o
+}
+function tree(x,z,s=1){
+ const g=group(x,0,z),bark=M(0x493321),greens=[M(0x193d2d),M(0x245039),M(0x2d6042),M(0x39734b)];
+ const trunk=mesh(new THREE.CylinderGeometry(.09*s,.2*s,2.25*s,9),bark,0,1.12*s,0,g);trunk.castShadow=true;
+ for(let tier=0;tier<5;tier++){const y=(1.05+tier*.43)*s,rad=(.88-tier*.115)*s;
+  for(let j=0;j<3;j++){const a=j*Math.PI*2/3+tier*.51,px=Math.cos(a)*rad*.2,pz=Math.sin(a)*rad*.2;
+   const branch=mesh(new THREE.ConeGeometry(rad*(.68+((tier+j)%2)*.08),(.95-tier*.075)*s,9,2),greens[(tier+j)%4],px,y,pz,g);
+   branch.rotation.z=Math.cos(a)*-.12;branch.rotation.x=Math.sin(a)*.12;branch.rotation.y=a;branch.castShadow=true;
+  }}return g
+}
 function burst(pos,color=0xc8b18b,count=10){for(let i=0;i<count;i++){let p=mesh(new THREE.DodecahedronGeometry(.025+Math.random()*.045,0),M(color),pos.x,pos.y,pos.z);p.userData.v=new THREE.Vector3((Math.random()-.5)*2,Math.random()*2,(Math.random()-.5)*2);p.userData.life=.35+Math.random()*.4;particles.push(p)}}
 function setup(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab8c0);scene.fog=new THREE.Fog(0x9ab8c0,38,125);
  camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.1,220);camera.position.set(savedX,1.68,savedZ);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;$('scene').appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xdff2ff,0x40513b,2));let sun=new THREE.DirectionalLight(0xffe2b6,3);sun.position.set(-20,32,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;scene.add(sun);
- let ground=mesh(new THREE.PlaneGeometry(150,150),M(0x526e4a),0,-.2,-17);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
- // Mountain ridges: layered rock silhouettes, snow shelves and cliff faces
- for(let i=0;i<13;i++){let x=-65+i*10.8,z=-55-(i%3)*5,h=24+(i%5)*5,r=10+(i%3)*2.5;let m=mesh(new THREE.ConeGeometry(r,h,7),M(i%2?0x526762:0x657a75),x,h/2-1,z);m.rotation.y=.22;m.castShadow=true;let cap=mesh(new THREE.ConeGeometry(r*.43,h*.25,7),M(0xe0e5df),x,h*.86-1,z);cap.rotation.y=.22}
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;$('scene').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xdff2ff,0x40513b,2));let sun=new THREE.DirectionalLight(0xffe2b6,3);sun.position.set(-20,32,14);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;scene.add(sun);
+ const terrainGeo=new THREE.PlaneGeometry(150,150,100,100);terrainGeo.rotateX(-Math.PI/2);
+ const pos=terrainGeo.attributes.position,cols=[];
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=.12*Math.sin(x*.17+z*.08)+.09*Math.cos(z*.23-x*.11)+.035*Math.sin(x*.71)*Math.cos(z*.53);pos.setY(i,h);const n=.5+.5*Math.sin(x*.31+z*.17)*Math.cos(z*.22);const c=new THREE.Color().setRGB(.18+n*.08,.27+n*.10,.15+n*.045);cols.push(c.r,c.g,c.b)}
+ terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));terrainGeo.computeVertexNormals();
+ const ground=mesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),0,-.2,-17);ground.receiveShadow=true;
+ // Jagged alpine peaks with irregular radial geometry and broken snow shelves.
+ const mountainMat=new THREE.MeshStandardMaterial({color:0x687a76,roughness:.96,flatShading:true}),snowMat=new THREE.MeshStandardMaterial({color:0xe5e9e3,roughness:.9,flatShading:true});
+ for(let i=0;i<13;i++){const x=-68+i*11.2,z=-61-(i%3)*7,h=25+(i%5)*5.5,r=11+(i%3)*2.2,segments=11,rings=7,verts=[],indices=[],phase=i*1.73;
+  for(let j=0;j<=rings;j++){const t=j/rings,rad=r*(1-t)*(.88+.12*Math.sin(t*7+phase));for(let k=0;k<segments;k++){const a=k/segments*Math.PI*2,rough=1+.13*Math.sin(a*3+phase)+.07*Math.cos(a*5-phase);verts.push(x+Math.cos(a)*rad*rough,-.5+t*h+Math.sin(a*4+phase)*.7*t,z+Math.sin(a)*rad*rough)}}
+  for(let j=0;j<rings;j++)for(let k=0;k<segments;k++){const a=j*segments+k,b=j*segments+(k+1)%segments,c=(j+1)*segments+k,d=(j+1)*segments+(k+1)%segments;indices.push(a,c,b,b,c,d)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const peak=mesh(geo,mountainMat,0,0,0);peak.castShadow=true;peak.receiveShadow=true;
+  for(let q=0;q<4;q++){const a=q*Math.PI*.5+phase*.2,rr=r*(.18+q*.035),ledge=mesh(new THREE.ConeGeometry(rr,h*.13,7,1),snowMat,x+Math.cos(a)*r*.16,h*.82+(q%2)*1.2,z+Math.sin(a)*r*.16);ledge.scale.set(1.25,.5,1.1);ledge.rotation.y=a;ledge.castShadow=true}
+ }
  for(let i=0;i<145;i++){let x=(Math.random()-.5)*95,z=-4-Math.random()*85;if(Math.abs(x)>7){if(i%3===0)tree(x,z,.65+Math.random()*.85);else{let b=rockShape(x,.15,z,.2+Math.random()*.55,[0x59645b,0x6d7169,0x7d8178][i%3]);b.scale.y*=.65}}}
  for(let i=0;i<320;i++){let x=(Math.random()-.5)*52,z=8-Math.random()*76;let b=mesh(new THREE.ConeGeometry(.025,.15+Math.random()*.13,3),M(i%2?0x77965b:0x9a9b5b),x,.02,z);b.rotation.z=(Math.random()-.5)*.6}
  let path=mesh(new THREE.PlaneGeometry(5.5,65),M(0x88785f),0,-.08,-20);path.rotation.x=-Math.PI/2;
