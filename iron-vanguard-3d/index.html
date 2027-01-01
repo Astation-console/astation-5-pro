@@ -18,13 +18,13 @@ const $=id=>document.getElementById(id),canvas=document.createElement('canvas');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07172a);scene.fog=new THREE.Fog(0x07172a,75,260);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.prepend(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9acfff,0x263344,2));
-const sun=new THREE.DirectionalLight(0xffdfbd,3.2);sun.position.set(-35,70,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffdfbd,3.2);sun.position.set(-35,70,30);sun.castShadow=false;scene.add(sun);
 const fill=new THREE.PointLight(0x167ed1,80,150);fill.position.set(0,35,-40);scene.add(fill);
 const mat=(c,m=.45,r=.34)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const red=mat(0x9e2526,.78),gold=mat(0xdba43f,.78),dark=mat(0x172b3b,.7),silver=mat(0x9cabb7,.8),glow=new THREE.MeshStandardMaterial({color:0x9ceeff,emissive:0x20caff,emissiveIntensity:2.5}),windowMat=new THREE.MeshStandardMaterial({color:0x32718c,emissive:0x16465d,emissiveIntensity:.7});
-function box(p,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function box(p,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;p.add(o);return o}
 function sphere(p,x,y,z,r,m,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),mat(0x101e2b,.2,.9));ground.rotation.x=-Math.PI/2;ground.position.y=-1;scene.add(ground);
 const grid=new THREE.GridHelper(900,180,0x24516a,0x183449);grid.position.y=-.97;scene.add(grid);
@@ -39,11 +39,11 @@ function tower(x,z,h,w,d,style){
  if(style===0){main=new THREE.Mesh(new THREE.CylinderGeometry(w*.34,w*.58,h,8,1),m);main.position.set(x,h/2+3,z);scene.add(main)}
  else if(style===1){main=new THREE.Mesh(new THREE.CylinderGeometry(w*.5,w*.5,h,12,1),m);main.position.set(x,h/2+3,z);scene.add(main)}
  else {main=box(scene,x,h/2+3,z,w,h,d,m)}
- main.castShadow=true;main.receiveShadow=true;
+ main.castShadow=false;main.receiveShadow=false;
  // Recessed-looking vertical glass strips on the visible faces.
  const faces=style===1?12:4;
- for(let yy=7;yy<h;yy+=4){
-  const count=Math.max(2,Math.floor(w/2.1));
+ for(let yy=8;yy<h;yy+=8){
+  const count=Math.max(2,Math.min(3,Math.floor(w/3.2)));
   for(let j=0;j<count;j++){
    const px=x-w*.39+(j/(count-1))*w*.78;
    if(style===1){
@@ -64,9 +64,9 @@ function tower(x,z,h,w,d,style){
  box(scene,x,4,z,w+1,2,d+1,mat(0x304657,.65,.35));
  for(const sx of [-1,1])for(const sz of [-1,1]){const lamp=sphere(scene,x+sx*(w*.48+1),2.2,z+sz*(d*.48+1),.18,glow)}
 }
-for(let x=-104;x<=104;x+=18)for(let z=-175;z<=95;z+=23){
+for(let x=-96;x<=96;x+=32)for(let z=-150;z<=80;z+=38){
  if(Math.abs(x)<17&&z>-24&&z<28)continue;
- const h=18+Math.random()*65,w=7+Math.random()*6,d=8+Math.random()*6;
+ const h=18+Math.random()*55,w=7+Math.random()*6,d=8+Math.random()*6;
  tower(x+(Math.random()-.5)*4,z+(Math.random()-.5)*4,h,w,d,Math.floor(Math.random()*3));
 }
 // Small landscaped street islands and trees add scale at ground level.
