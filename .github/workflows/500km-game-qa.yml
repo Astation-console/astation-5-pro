@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   browser-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
       - name: Install Playwright
         run: npm install --no-save --no-package-lock playwright@1.58.2
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Test game in desktop and mobile viewports
         run: node 500km-tunnel/tests/browser.mjs
       - name: Upload mobile QA screenshot
