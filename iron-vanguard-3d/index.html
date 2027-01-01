@@ -28,8 +28,54 @@ function box(p,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d
 function sphere(p,x,y,z,r,m,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),mat(0x101e2b,.2,.9));ground.rotation.x=-Math.PI/2;ground.position.y=-1;scene.add(ground);
 const grid=new THREE.GridHelper(900,180,0x24516a,0x183449);grid.position.y=-.97;scene.add(grid);
-// Dense skyline with lit window geometry.
-for(let x=-100;x<=100;x+=13)for(let z=-170;z<=100;z+=17){if(Math.abs(x)<13&&z>-30&&z<20)continue;const h=12+Math.random()*48,w=6+Math.random()*5,d=7+Math.random()*5;const b=box(scene,x,h/2-1,z,w,h,d,mat([0x142a40,0x1b344a,0x20394c,0x10253a][Math.floor(Math.random()*4)],.55,.55));if(Math.random()>.8){const roof=box(scene,x,h+1,z,2,2,2,dark);box(scene,x,h+2.2,z,1,.5,1,glow)}for(let yy=3;yy<h-2;yy+=4)for(let xx=-w/2+1;xx<w/2-1;xx+=2){if(Math.random()>.23)box(scene,x+xx,yy-1,z+d/2+.03,.75,1.1,.07,Math.random()>.15?windowMat:gold)}}
+// Rebuilt skyline: varied silhouettes, glass towers, setbacks, crowns and street-level detail.
+const towerMats=[0x132b40,0x1b3a50,0x203e52,0x10283d,0x263e50].map(c=>mat(c,.62,.3));
+const warmWin=new THREE.MeshStandardMaterial({color:0xffc96d,emissive:0x9a5a18,emissiveIntensity:.75});
+const coolWin=new THREE.MeshStandardMaterial({color:0x7edbff,emissive:0x176080,emissiveIntensity:1});
+function tower(x,z,h,w,d,style){
+ const base=box(scene,x,1.5,z,w+3,3,d+3,mat(0x26394a,.55,.5));
+ const m=towerMats[Math.floor(Math.random()*towerMats.length)];
+ let main;
+ if(style===0){main=new THREE.Mesh(new THREE.CylinderGeometry(w*.34,w*.58,h,8,1),m);main.position.set(x,h/2+3,z);scene.add(main)}
+ else if(style===1){main=new THREE.Mesh(new THREE.CylinderGeometry(w*.5,w*.5,h,12,1),m);main.position.set(x,h/2+3,z);scene.add(main)}
+ else {main=box(scene,x,h/2+3,z,w,h,d,m)}
+ main.castShadow=true;main.receiveShadow=true;
+ // Recessed-looking vertical glass strips on the visible faces.
+ const faces=style===1?12:4;
+ for(let yy=7;yy<h;yy+=4){
+  const count=Math.max(2,Math.floor(w/2.1));
+  for(let j=0;j<count;j++){
+   const px=x-w*.39+(j/(count-1))*w*.78;
+   if(style===1){
+    const a=j/count*Math.PI*2;
+    const pane=box(scene,x+Math.cos(a)*(w*.505),yy+1,z+Math.sin(a)*(w*.505),.42,1.55,.09,Math.random()>.3?coolWin:warmWin);
+    pane.rotation.y=a;
+   } else {
+    box(scene,px,yy+1,z+d/2+.025,.72,1.55,.055,Math.random()>.32?coolWin:warmWin);
+    box(scene,px,yy+1,z-d/2-.025,.72,1.55,.055,Math.random()>.32?coolWin:warmWin);
+   }
+  }
+ }
+ // Distinctive crowns and setbacks stop the skyline looking like identical cubes.
+ if(style===0){const crown=new THREE.Mesh(new THREE.ConeGeometry(w*.48,Math.min(10,h*.16),8),gold);crown.position.set(x,h+7,z);scene.add(crown)}
+ else if(style===1){const ring=new THREE.Mesh(new THREE.TorusGeometry(w*.45,.22,8,32),glow);ring.rotation.x=Math.PI/2;ring.position.set(x,h+3,z);scene.add(ring)}
+ else {box(scene,x,h+3,z,w*.68,5,d*.68,gold);box(scene,x,h+6,z,1,7,1,dark)}
+ // Lit podium and corner lights.
+ box(scene,x,4,z,w+1,2,d+1,mat(0x304657,.65,.35));
+ for(const sx of [-1,1])for(const sz of [-1,1]){const lamp=sphere(scene,x+sx*(w*.48+1),2.2,z+sz*(d*.48+1),.18,glow)}
+}
+for(let x=-104;x<=104;x+=18)for(let z=-175;z<=95;z+=23){
+ if(Math.abs(x)<17&&z>-24&&z<28)continue;
+ const h=18+Math.random()*65,w=7+Math.random()*6,d=8+Math.random()*6;
+ tower(x+(Math.random()-.5)*4,z+(Math.random()-.5)*4,h,w,d,Math.floor(Math.random()*3));
+}
+// Small landscaped street islands and trees add scale at ground level.
+const trunk=mat(0x49382b,.1,.9),foliage=mat(0x1d665f,.15,.8);
+for(let z=-160;z<80;z+=22)for(const x of [-9,9]){
+ box(scene,x,.12,z,3,.24,7,mat(0x263b45,.1,.9));
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,2,7),trunk);t.position.set(x,1.2,z);scene.add(t);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.25,10,8),foliage);crown.position.set(x,2.7,z);crown.scale.set(1,1.2,1);scene.add(crown);
+}
 for(let z=-180;z<80;z+=34){box(scene,0,-.25,z,2,.5,22,mat(0x27445a,.4));for(let s of [-1,1])box(scene,s*2.5,-.35,z,1,.15,18,mat(0xe4b64d,.5))}
 const hero=new THREE.Group();scene.add(hero);
 const body=new THREE.Group();hero.add(body);
