@@ -138,7 +138,7 @@ body.userData['leg1'].rotation.x=stride*(1-poseBlend)-poseBlend*.16;body.userDat
 body.userData.arm1.rotation.x=-stride*.42*(1-poseBlend)-poseBlend*.28;body.userData['arm-1'].rotation.x=stride*.42*(1-poseBlend)-poseBlend*.28;
 body.userData.arm1.rotation.z=-ix*.12+poseBlend*.08;body.userData['arm-1'].rotation.z=ix*.12-poseBlend*.08;
 body.userData.arm1.rotation.x-=fireKick*.55;body.userData['arm-1'].rotation.x-=fireKick*.55;
-thrusters.forEach((t,i)=>{t.visible=flightMode;t.scale.y=poseBlend*(boosting?1.5:1)+Math.sin(elapsed*18+i)*.12;t.material.opacity=.45+poseBlend*.4+(boosting?.15:0)});
+thrusters.forEach((t,i)=>{t.visible=flightMode;t.scale.y=poseBlend*(boosting?1.5:1)+Math.sin(elapsed*18+i)*.12;t.material.opacity=.45+poseBlend*.4+(boosting ? .15 : 0)});
 // Nothing to complete: fly anywhere in the city.
 if(flightMode&&fireHeld&&elapsed%0.22<dt)fire();shots.forEach(s=>{s.position.z-=75*dt;s.userData.life-=dt;if(s.userData.life<=0)scene.remove(s)});for(let i=shots.length-1;i>=0;i--)if(shots[i].userData.life<=0)shots.splice(i,1);
 particles.forEach(p=>{p.position.addScaledVector(p.userData.v,dt);p.userData.v.y-=12*dt;p.material.opacity=Math.max(0,p.material.opacity-dt*.8);p.scale.multiplyScalar(.985)});for(let i=particles.length-1;i>=0;i--)if(particles[i].material.opacity<=0){scene.remove(particles[i]);particles.splice(i,1)}
