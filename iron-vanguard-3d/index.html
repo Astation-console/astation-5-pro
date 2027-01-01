@@ -26,8 +26,8 @@ const mat=(c,m=.45,r=.34)=>new THREE.MeshStandardMaterial({color:c,metalness:m,r
 const red=mat(0x9e2526,.78),gold=mat(0xdba43f,.78),dark=mat(0x172b3b,.7),silver=mat(0x9cabb7,.8),glow=new THREE.MeshStandardMaterial({color:0x9ceeff,emissive:0x20caff,emissiveIntensity:2.5}),windowMat=new THREE.MeshStandardMaterial({color:0x32718c,emissive:0x16465d,emissiveIntensity:.7});
 function box(p,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function sphere(p,x,y,z,r,m,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x101e2b,.2,.9));ground.rotation.x=-Math.PI/2;ground.position.y=-1;scene.add(ground);
-const grid=new THREE.GridHelper(500,100,0x24516a,0x183449);grid.position.y=-.97;scene.add(grid);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),mat(0x101e2b,.2,.9));ground.rotation.x=-Math.PI/2;ground.position.y=-1;scene.add(ground);
+const grid=new THREE.GridHelper(900,180,0x24516a,0x183449);grid.position.y=-.97;scene.add(grid);
 // Dense skyline with lit window geometry.
 for(let x=-100;x<=100;x+=13)for(let z=-170;z<=100;z+=17){if(Math.abs(x)<13&&z>-30&&z<20)continue;const h=12+Math.random()*48,w=6+Math.random()*5,d=7+Math.random()*5;const b=box(scene,x,h/2-1,z,w,h,d,mat([0x142a40,0x1b344a,0x20394c,0x10253a][Math.floor(Math.random()*4)],.55,.55));if(Math.random()>.8){const roof=box(scene,x,h+1,z,2,2,2,dark);box(scene,x,h+2.2,z,1,.5,1,glow)}for(let yy=3;yy<h-2;yy+=4)for(let xx=-w/2+1;xx<w/2-1;xx+=2){if(Math.random()>.23)box(scene,x+xx,yy-1,z+d/2+.03,.75,1.1,.07,Math.random()>.15?windowMat:gold)}}
 for(let z=-180;z<80;z+=34){box(scene,0,-.25,z,2,.5,22,mat(0x27445a,.4));for(let s of [-1,1])box(scene,s*2.5,-.35,z,1,.15,18,mat(0xe4b64d,.5))}
@@ -36,6 +36,33 @@ const body=new THREE.Group();hero.add(body);
 sphere(body,0,2.38,0,.37,red,1,.95,.9);box(body,0,2.62,-.03,.39,.1,.32,gold);box(body,0,2.39,.33,.4,.08,.04,glow);
 box(body,0,1.55,0,.86,1.05,.48,red);box(body,0,1.65,.255,.56,.7,.08,gold);sphere(body,0,1.7,.32,.14,glow);
 for(const s of [-1,1]){const shoulder=sphere(body,s*.52,1.96,0,.27,gold,1,1.1,1);const arm=new THREE.Group();arm.position.set(s*.58,1.82,0);body.add(arm);sphere(arm,0,-.12,0,.24,gold);box(arm,0,-.48,0,.31,.55,.34,red);sphere(arm,0,-.78,.02,.19,gold);box(arm,0,-.8,.18,.13,.09,.04,glow);body.userData['arm'+s]=arm;const leg=new THREE.Group();leg.position.set(s*.23,1.05,0);body.add(leg);box(leg,0,-.32,0,.34,.68,.38,red);box(leg,0,-.69,.1,.39,.2,.54,gold);sphere(leg,0,-.69,.37,.075,glow);body.userData['leg'+s]=leg;}
+
+// Additional armor plating, seams and helmet details for a less blocky silhouette.
+const face=sphere(body,0,2.38,.285,.255,gold,.82,.72,.28);
+box(body,0,2.49,.355,.29,.045,.025,dark);
+for(const s of [-1,1]){
+  const eye=box(body,s*.105,2.405,.385,.105,.035,.025,glow);eye.rotation.z=s*-.08;
+  const cheek=sphere(body,s*.22,2.25,.18,.13,red,.8,1.25,.7);cheek.rotation.z=s*-.3;
+  const ear=sphere(body,s*.34,2.42,-.01,.095,gold,.65,1.15,.8);
+  const collar=sphere(body,s*.27,2.04,.02,.16,gold,1,.65,1);
+  const pec=sphere(body,s*.22,1.82,.235,.22,red,1.12,.65,.38);
+  const hip=sphere(body,s*.27,1.08,.015,.22,gold,1.2,.65,1);
+  const thigh=body.userData['leg'+s];
+  box(thigh,0,-.27,.205,.23,.36,.065,gold);
+  box(thigh,0,-.29,.245,.09,.2,.025,dark);
+  const arm=body.userData['arm'+s];
+  const bicep=sphere(arm,0,-.25,.025,.19,red,.85,1.25,.9);
+  box(arm,0,-.53,.18,.22,.28,.08,gold);
+  box(arm,0,-.55,.23,.1,.12,.025,dark);
+  const fin=box(body,s*.45,2.36,-.12,.08,.28,.12,gold);fin.rotation.z=s*.15;
+  box(body,s*.28,1.28,.24,.13,.38,.07,dark);
+}
+box(body,0,1.17,.23,.48,.18,.09,gold);
+box(body,0,1.17,.29,.2,.06,.025,glow);
+for(let i=0;i<3;i++){const seam=box(body,0,1.92-i*.13,.258,.48,.018,.018,dark)}
+const back=box(body,0,1.68,-.3,.52,.7,.22,dark);
+for(const s of [-1,1]){const pack=sphere(body,s*.2,1.72,-.44,.15,gold,.8,1.5,1);const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,.22,12),glow);nozzle.rotation.x=Math.PI/2;nozzle.position.set(s*.2,1.55,-.53);body.add(nozzle)}
+
 for(const x of [-.23,.23]){const t=sphere(body,x,.82,.16,.13,glow,1,1,.55);t.rotation.x=Math.PI/2}
 hero.position.set(0,0,8);
 const thrusters=[];for(const x of [-.22,.22]){const cone=new THREE.Mesh(new THREE.ConeGeometry(.15,1.5,16),new THREE.MeshBasicMaterial({color:0x4bdcff,transparent:true,opacity:.8}));cone.rotation.x=Math.PI;cone.position.set(x,.35,.2);body.add(cone);thrusters.push(cone)}
