@@ -41,13 +41,12 @@ function rockShape(x,y,z,s,c,p=scene){
  return o
 }
 function tree(x,z,s=1){
- const g=group(x,0,z),bark=M(0x493321),greens=[M(0x193d2d),M(0x245039),M(0x2d6042),M(0x39734b)];
- const trunk=mesh(new THREE.CylinderGeometry(.09*s,.2*s,2.25*s,9),bark,0,1.12*s,0,g);trunk.castShadow=true;
- for(let tier=0;tier<5;tier++){const y=(1.05+tier*.43)*s,rad=(.88-tier*.115)*s;
-  for(let j=0;j<3;j++){const a=j*Math.PI*2/3+tier*.51,px=Math.cos(a)*rad*.2,pz=Math.sin(a)*rad*.2;
-   const branch=mesh(new THREE.ConeGeometry(rad*(.68+((tier+j)%2)*.08),(.95-tier*.075)*s,9,2),greens[(tier+j)%4],px,y,pz,g);
-   branch.rotation.z=Math.cos(a)*-.12;branch.rotation.x=Math.sin(a)*.12;branch.rotation.y=a;branch.castShadow=true;
-  }}return g
+ const g=group(x,0,z),bark=M(0x493321),greens=[0x173b2b,0x204b34,0x2a5a3c,0x356b45].map(c=>M(c));
+ const trunk=mesh(new THREE.CylinderGeometry(.07*s,.19*s,3.35*s,9),bark,0,1.67*s,0,g);trunk.castShadow=true;
+ for(let tier=0;tier<7;tier++){const y=(.62+tier*.37)*s,rad=(1.02-tier*.105)*s;
+  for(let j=0;j<9;j++){const a=j*Math.PI*2/9+tier*.31,len=rad*(.8+((j*7+tier)%4)*.07),start=new THREE.Vector3(Math.cos(a)*.04*s,y,Math.sin(a)*.04*s),end=new THREE.Vector3(Math.cos(a)*len,y-.19*s,Math.sin(a)*len),dir=end.clone().sub(start),branch=mesh(new THREE.CylinderGeometry(.018*s,.055*s,dir.length(),5),greens[(j+tier)%4],(start.x+end.x)/2,(start.y+end.y)/2,(start.z+end.z)/2,g);branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());branch.castShadow=true}
+  const crown=mesh(new THREE.ConeGeometry(rad*.77,.82*s,9),greens[tier%4],0,y+.23*s,0,g);crown.castShadow=true
+ }return g
 }
 function burst(pos,color=0xc8b18b,count=10){for(let i=0;i<count;i++){let p=mesh(new THREE.DodecahedronGeometry(.025+Math.random()*.045,0),M(color),pos.x,pos.y,pos.z);p.userData.v=new THREE.Vector3((Math.random()-.5)*2,Math.random()*2,(Math.random()-.5)*2);p.userData.life=.35+Math.random()*.4;particles.push(p)}}
 function setup(){
@@ -55,21 +54,23 @@ function setup(){
  camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.1,220);camera.position.set(savedX,1.68,savedZ);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;$('scene').appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xdff2ff,0x40513b,2));let sun=new THREE.DirectionalLight(0xffe2b6,3);sun.position.set(-20,32,14);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;scene.add(sun);
- const terrainGeo=new THREE.PlaneGeometry(150,150,100,100);terrainGeo.rotateX(-Math.PI/2);
+ const terrainGeo=new THREE.PlaneGeometry(150,150,150,150);terrainGeo.rotateX(-Math.PI/2);
  const pos=terrainGeo.attributes.position,cols=[];
- for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=.12*Math.sin(x*.17+z*.08)+.09*Math.cos(z*.23-x*.11)+.035*Math.sin(x*.71)*Math.cos(z*.53);pos.setY(i,h);const n=.5+.5*Math.sin(x*.31+z*.17)*Math.cos(z*.22);const c=new THREE.Color().setRGB(.18+n*.08,.27+n*.10,.15+n*.045);cols.push(c.r,c.g,c.b)}
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),fade=Math.max(0,Math.min(1,(-z-12)/26)),hill=(Math.sin(x*.095+z*.055)*1.25+Math.cos(z*.13-x*.07)*.85)*fade,h=.08*Math.sin(x*.17+z*.08)+.06*Math.cos(z*.23-x*.11)+hill;pos.setY(i,h);const n=.5+.5*Math.sin(x*.31+z*.17)*Math.cos(z*.22);const c=new THREE.Color().setRGB(.16+n*.07,.23+n*.09,.13+n*.04);cols.push(c.r,c.g,c.b)}
  terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));terrainGeo.computeVertexNormals();
- const ground=mesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),0,-.2,-17);ground.receiveShadow=true;
- // Jagged alpine peaks with irregular radial geometry and broken snow shelves.
- const mountainMat=new THREE.MeshStandardMaterial({color:0x687a76,roughness:.96,flatShading:true}),snowMat=new THREE.MeshStandardMaterial({color:0xe5e9e3,roughness:.9,flatShading:true});
- for(let i=0;i<13;i++){const x=-68+i*11.2,z=-61-(i%3)*7,h=25+(i%5)*5.5,r=11+(i%3)*2.2,segments=11,rings=7,verts=[],indices=[],phase=i*1.73;
-  for(let j=0;j<=rings;j++){const t=j/rings,rad=r*(1-t)*(.88+.12*Math.sin(t*7+phase));for(let k=0;k<segments;k++){const a=k/segments*Math.PI*2,rough=1+.13*Math.sin(a*3+phase)+.07*Math.cos(a*5-phase);verts.push(x+Math.cos(a)*rad*rough,-.5+t*h+Math.sin(a*4+phase)*.7*t,z+Math.sin(a)*rad*rough)}}
-  for(let j=0;j<rings;j++)for(let k=0;k<segments;k++){const a=j*segments+k,b=j*segments+(k+1)%segments,c=(j+1)*segments+k,d=(j+1)*segments+(k+1)%segments;indices.push(a,c,b,b,c,d)}
+ const texCanvas=document.createElement('canvas');texCanvas.width=512;texCanvas.height=512;const ctx=texCanvas.getContext('2d');ctx.fillStyle='#777b54';ctx.fillRect(0,0,512,512);
+ for(let i=0;i<18000;i++){const x=Math.random()*512,y=Math.random()*512,v=Math.random(),green=v>.48;ctx.fillStyle=green?'rgba('+(35+Math.random()*35)+','+(65+Math.random()*55)+','+(27+Math.random()*24)+','+(.12+Math.random()*.25)+')':'rgba('+(75+Math.random()*55)+','+(58+Math.random()*35)+','+(37+Math.random()*25)+','+(.1+Math.random()*.22)+')';ctx.fillRect(x,y,1+Math.random()*3,1+Math.random()*3)}
+ const groundTex=new THREE.CanvasTexture(texCanvas);groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping;groundTex.repeat.set(5,5);groundTex.colorSpace=THREE.SRGBColorSpace;
+ const ground=mesh(terrainGeo,new THREE.MeshStandardMaterial({map:groundTex,vertexColors:true,roughness:1}),0,-.2,-17);ground.receiveShadow=true;
+ const mountainMat=new THREE.MeshStandardMaterial({color:0x596a65,roughness:1,flatShading:true}),snowMat=new THREE.MeshStandardMaterial({color:0xd9e1d9,roughness:.95,flatShading:true});
+ for(let i=0;i<6;i++){const x=-60+i*24,z=-75-(i%2)*5,h=27+(i%3)*5,r=21+(i%2)*5,segments=18,rings=8,verts=[],indices=[],phase=i*1.37;
+  for(let j=0;j<=rings;j++){const t=j/rings,rad=r*(1-Math.pow(t,.78))*(.91+.09*Math.sin(t*8+phase));for(let k=0;k<segments;k++){const a=k/segments*Math.PI*2,rough=1+.16*Math.sin(a*3+phase)+.08*Math.cos(a*7-phase),ridge=Math.sin(a*2+phase)*2.4*t;verts.push(x+Math.cos(a)*rad*rough,-.55+t*h+ridge,z+Math.sin(a)*rad*rough)}}
+  for(let j=0;j<rings;j++)for(let k=0;k<segments;k++){const aa=j*segments+k,bb=j*segments+(k+1)%segments,cc=(j+1)*segments+k,dd=(j+1)*segments+(k+1)%segments;indices.push(aa,cc,bb,bb,cc,dd)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const peak=mesh(geo,mountainMat,0,0,0);peak.castShadow=true;peak.receiveShadow=true;
-  for(let q=0;q<4;q++){const a=q*Math.PI*.5+phase*.2,rr=r*(.18+q*.035),ledge=mesh(new THREE.ConeGeometry(rr,h*.13,7,1),snowMat,x+Math.cos(a)*r*.16,h*.82+(q%2)*1.2,z+Math.sin(a)*r*.16);ledge.scale.set(1.25,.5,1.1);ledge.rotation.y=a;ledge.castShadow=true}
+  for(let q=0;q<5;q++){const aa=q*Math.PI*2/5+phase*.2,patch=mesh(new THREE.IcosahedronGeometry(1,1),snowMat,x+Math.cos(aa)*r*.12,h*.86+(q%2)*1.4,z+Math.sin(aa)*r*.12);patch.scale.set(r*.27,h*.075,r*.2);patch.rotation.y=aa;patch.castShadow=true}
  }
  for(let i=0;i<145;i++){let x=(Math.random()-.5)*95,z=-4-Math.random()*85;if(Math.abs(x)>7){if(i%3===0)tree(x,z,.65+Math.random()*.85);else{let b=rockShape(x,.15,z,.2+Math.random()*.55,[0x59645b,0x6d7169,0x7d8178][i%3]);b.scale.y*=.65}}}
- for(let i=0;i<320;i++){let x=(Math.random()-.5)*52,z=8-Math.random()*76;let b=mesh(new THREE.ConeGeometry(.025,.15+Math.random()*.13,3),M(i%2?0x77965b:0x9a9b5b),x,.02,z);b.rotation.z=(Math.random()-.5)*.6}
+ for(let i=0;i<1050;i++){const x=(Math.random()-.5)*58,z=8-Math.random()*83;if(Math.abs(x)<6&&z>-8)continue;const tuft=group(x,.015,z);for(let j=0;j<3;j++){const blade=mesh(new THREE.ConeGeometry(.018+Math.random()*.014,.2+Math.random()*.22,4),M(j%2?0x557b42:0x82985a),(Math.random()-.5)*.13,.1,(Math.random()-.5)*.13,tuft);blade.rotation.z=(Math.random()-.5)*.55;blade.castShadow=true}}
  let path=mesh(new THREE.PlaneGeometry(5.5,65),M(0x88785f),0,-.08,-20);path.rotation.x=-Math.PI/2;
  for(let i=0;i<36;i++){let x=(Math.random()-.5)*4.7,z=9-i*1.9;let p=rockShape(x,.02,z,.15+Math.random()*.2,0x95866f);p.scale.y=.25}
  // camp table, crates, lantern and woodpile
