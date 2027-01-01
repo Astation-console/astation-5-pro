@@ -1,82 +1,100 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101820"><title>500 KM TUNNEL — First Person Miner</title>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17251d"><title>500 KM TUNNEL — Mountain Miner</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f5f2e9;font-family:Inter,system-ui,Arial;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block}
-header{position:fixed;top:0;left:0;right:0;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}.brand{font-weight:1000;letter-spacing:1.5px;text-shadow:0 2px 12px #000}.brand span{color:#e6ad58}.stat{background:#101820c9;border:1px solid #ffffff24;border-radius:12px;padding:8px 11px;text-align:right}.stat small{display:block;color:#9eb0bd;font-size:9px;letter-spacing:1px}.stat b{font-size:16px;color:#ffd17d}
-#progress{position:fixed;top:65px;left:14px;right:14px;max-width:560px;margin:auto;background:#101820c9;border:1px solid #ffffff22;border-radius:12px;padding:9px 11px}.line{display:flex;justify-content:space-between;font-size:10px;color:#c6d0d5;margin-bottom:6px}.bar{height:6px;background:#28343d;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd7737,#ffda8b)}
-#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;opacity:.85}#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#cross:before{width:2px;height:18px;left:8px}#cross:after{height:2px;width:18px;top:8px}
-#bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 12px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:10px;background:linear-gradient(transparent,#071018d9)}.info{background:#101820dc;border:1px solid #ffffff24;border-radius:12px;padding:9px 11px;min-width:100px}.info small{display:block;color:#9eb0bd;font-size:9px;letter-spacing:1px}.info b{display:block;font-size:13px;margin-top:3px}.mine{border:1px solid #f5ca7a;background:linear-gradient(145deg,#edc276,#a9672f);color:#28180b;border-radius:16px;padding:17px 22px;font-size:15px;font-weight:1000;box-shadow:0 5px 25px #0007}.mine:active{transform:scale(.94)}#joystick{position:fixed;left:18px;bottom:105px;width:112px;height:112px;border-radius:50%;background:#c9d7e01b;border:1px solid #d5e5ee55;display:block;touch-action:none}#stick{position:absolute;width:44px;height:44px;border-radius:50%;background:#d6e5ed77;border:1px solid #fff8;left:33px;top:33px}#tip{position:fixed;left:50%;top:calc(50% + 28px);transform:translateX(-50%);font-size:10px;color:#e6e1d5;text-shadow:0 2px 4px #000;white-space:nowrap;pointer-events:none}
-#shop{position:fixed;right:12px;top:116px;width:175px;background:#101820e8;border:1px solid #ffffff26;border-radius:13px;padding:10px}#shop h3{margin:0 0 7px;font-size:10px;letter-spacing:1.5px;color:#f2c578}.upgrade{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:7px 0;border-top:1px solid #ffffff17}.upgrade b{font-size:10px}.upgrade small{display:block;color:#9eafb9;font-size:9px}.buy{border:0;border-radius:7px;background:#304653;color:#fff;padding:7px;font-weight:900;font-size:10px}.buy:disabled{opacity:.35}
-#start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 35%,#3b3428,#0b1219 70%)}.card{width:min(440px,100%);background:#101820ed;border:1px solid #b98a4f;border-radius:22px;padding:25px 20px;text-align:center;box-shadow:0 25px 90px #0009}.logo{font-size:40px;font-weight:1000;line-height:.95;letter-spacing:-2px}.logo span{color:#e8b866}.card p{color:#b5c1c8;font-size:13px;line-height:1.5}.startbtn{width:100%;border:0;border-radius:12px;background:linear-gradient(135deg,#f3cf86,#b9783b);padding:15px;font-weight:1000;font-size:15px;color:#241609;margin-top:8px}.hint{font-size:10px!important;letter-spacing:1px;color:#8195a2!important}
-#toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);background:#101820ed;border:1px solid #e8b866;border-radius:10px;padding:11px 15px;opacity:0;transition:opacity .2s;pointer-events:none;font-weight:900;text-align:center}
-@media(min-width:700px){#joystick{display:none!important}#tip{top:calc(50% + 27px)}}
-@media(max-width:500px){#shop{top:112px;width:145px;padding:8px}.upgrade{padding:5px 0}.buy{padding:6px}.info{min-width:86px;padding:8px}.mine{padding:16px 17px}header{padding:10px}.brand{font-size:13px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18251d;color:#fff;font-family:Inter,system-ui,Arial;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block}
+header{position:fixed;top:0;left:0;right:0;padding:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.brand,.cash,.panel,.hint{background:#101a18d9;border:1px solid #ffffff25;border-radius:12px;padding:9px 12px;box-shadow:0 5px 20px #0003}.brand{font-weight:1000;letter-spacing:1px}.brand span{color:#e7b66b}.cash{text-align:right}.cash small,.panel small{display:block;font-size:9px;letter-spacing:1px;color:#aabbb0}.cash b{color:#f4ce82;font-size:17px}
+#objective{position:fixed;top:68px;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 24px));text-align:center;background:#101a18d9;border:1px solid #ffffff25;border-radius:12px;padding:9px;font-size:11px;color:#e4e9e4}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;pointer-events:none}#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 1px 3px #000}#cross:before{width:2px;height:16px;left:7px}#cross:after{height:2px;width:16px;top:7px}
+#bottom{position:fixed;bottom:0;left:0;right:0;padding:12px 12px max(14px,env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;gap:8px;background:linear-gradient(transparent,#07110ddd)}.panel{min-width:100px}.panel b{font-size:12px;display:block;margin-top:3px}.action{border:1px solid #f4d18c;background:linear-gradient(145deg,#f3d28d,#ae7137);color:#291b0d;border-radius:15px;padding:17px 19px;font-size:14px;font-weight:1000;box-shadow:0 5px 22px #0006;max-width:145px}.action:active{transform:scale(.95)}
+#joystick{position:fixed;left:16px;bottom:108px;width:112px;height:112px;border-radius:50%;background:#c9d7e022;border:1px solid #d5e5ee66;touch-action:none}#stick{position:absolute;width:44px;height:44px;border-radius:50%;background:#d6e5ed88;border:1px solid #fff9;left:33px;top:33px}
+#interact{position:fixed;right:14px;bottom:112px;background:#17251ddd;border:1px solid #fff5;border-radius:50%;width:65px;height:65px;color:white;font-size:11px;font-weight:900;display:grid;place-items:center}
+#toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);background:#101a18ed;border:1px solid #e8b866;border-radius:12px;padding:12px 16px;opacity:0;transition:opacity .2s;pointer-events:none;font-weight:900;text-align:center;max-width:85%;z-index:4}
+#modal{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:#07110dbb;backdrop-filter:blur(5px)}.card{width:min(420px,100%);background:#15231e;border:1px solid #c69a5e;border-radius:22px;padding:23px;text-align:center;box-shadow:0 25px 90px #0009}.logo{font-size:35px;font-weight:1000;line-height:.95}.logo span{color:#e8b866}.card p{color:#bdc9c1;font-size:13px;line-height:1.5}.primary,.secondary{width:100%;border:0;border-radius:12px;padding:14px;font-weight:1000;font-size:14px;margin-top:8px}.primary{background:linear-gradient(135deg,#f3cf86,#b9783b);color:#241609}.secondary{background:#31483e;color:#fff}.card .muted{font-size:10px;color:#8da197}
+#inventory{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:min(330px,calc(100% - 36px));display:none;background:#14221eeF;border:1px solid #d4a96b;border-radius:18px;padding:18px;box-shadow:0 20px 70px #0009;text-align:center}#inventory h2{margin:0 0 7px;font-size:18px}#inventory p{font-size:12px;color:#b9c8bf;line-height:1.45}#inventory button{width:100%;margin-top:7px;border:0;border-radius:10px;padding:12px;background:#d7a85f;color:#21170c;font-weight:1000}
+@media(min-width:700px){#joystick,#interact{display:none!important}}
 </style></head><body>
-<div id="scene"></div><header><div class="brand">500 KM <span>TUNNEL</span><div style="font-size:9px;color:#9eafb9;letter-spacing:1px">FIRST PERSON MINER</div></div><div class="stat"><small>GOTÓWKA</small><b id="cash">0 $</b></div></header>
-<div id="progress"><div class="line"><span>WYKOPANY TUNEL</span><b id="distance">0 m / 500 km</b></div><div class="bar"><i id="fill"></i></div></div><div id="cross"></div><div id="tip">Celuj w skałę i kliknij KOP</div>
-<div id="shop"><h3>WARSZTAT</h3><div class="upgrade"><div><b>Kilof kamienny</b><small id="pickDesc">Większe obrażenia</small></div><button class="buy" id="pickBuy">35 $</button></div><div class="upgrade"><div><b>Latarka</b><small>Jaśniejsze światło</small></div><button class="buy" id="lampBuy">60 $</button></div><div class="upgrade"><div><b>Plecak</b><small id="bagDesc">Więcej urobku</small></div><button class="buy" id="bagBuy">100 $</button></div></div>
-<div id="joystick"><div id="stick"></div></div><div id="bottom"><div class="info"><small>SPRZĘT</small><b id="tool">DREWNIANY KILOF</b><small id="ore">0 kg urobku</small></div><button class="mine" id="mine">⛏ KOP</button><div class="info"><small>GŁĘBOKOŚĆ</small><b id="layer">GLEBA</b><small id="power">MOC 1</small></div></div><div id="toast"></div>
-<div id="start"><div class="card"><div class="logo">500 KM<br><span>TUNNEL</span></div><p>Jesteś górnikiem. Zacznij od drewnianego kilofa, wykop pierwsze metry własnymi rękami, zbieraj surowce i ulepszaj wyposażenie. Tunel ma aż 500 kilometrów.</p><p class="hint">WASD / JOYSTICK — RUCH • PRZECIĄGNIJ EKRAN — ROZGLĄDAJ SIĘ</p><button class="startbtn" id="startBtn">WEJDŹ DO KOPALNI</button></div></div>
+<div id="scene"></div><header><div class="brand">500 KM <span>TUNNEL</span><div style="font-size:9px;color:#aabbb0">MOUNTAIN MINER</div></div><div class="cash"><small>PORTFEL</small><b id="cash">0 $</b></div></header>
+<div id="objective">Znajdź gałęzie i zbuduj drewniany kilof przy stole rzemieślniczym.</div><div id="cross"></div>
+<div id="joystick"><div id="stick"></div></div><button id="interact">AKCJA</button>
+<div id="bottom"><div class="panel"><small>PLECAK</small><b id="bag">0 / 5 kamieni</b></div><button class="action" id="action">PODNIEŚ</button><div class="panel"><small>NARZĘDZIE</small><b id="tool">Brak kilofa</b></div></div><div id="toast"></div>
+<div id="inventory"><h2 id="modalTitle">Stół rzemieślniczy</h2><p id="modalText"></p><button id="modalMain">Zbuduj drewniany kilof</button><button id="modalClose" style="background:#34463e;color:white">Zamknij</button></div>
+<div id="modal"><div class="card"><div class="logo">500 KM<br><span>TUNNEL</span></div><p>Zaczynasz na górskiej polanie. Zbierz drewno, zbuduj swój pierwszy drewniany kilof, wydobywaj kamienie i sprzedawaj je handlarzowi. Dopiero potem ruszysz w stronę wejścia do wielkiej kopalni.</p><p class="muted">WASD / JOYSTICK — RUCH • PRZECIĄGNIJ EKRAN — ROZGLĄDAJ SIĘ</p><button class="primary" id="start">ROZPOCZNIJ PRACĘ</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,hand,pickaxe,dustPoints,started=false,depth=0,cash=0,ore=0,power=1,bag=0,lightLevel=0,yaw=0,pitch=0,keys={},move={x:0,y:0},joystickPointer=null,lastMine=0,wall=[],wallZ=-8,toastTimer;
+let scene,camera,renderer,started=false,yaw=0,pitch=0,keys={},move={x:0,y:0},joyId=null,toastTimer,near=null,modalMode='',wood=0,stone=0,cash=0,hasPick=false,rockNodes=[],woodNodes=[],trader,bench,entrance;
 const mat=(c,r=1,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-function block(x,y,z,size,color){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),mat(color));mesh.position.set(x,y,z);scene.add(mesh);return mesh}
-function buildWall(z){wall=[];const colors=[0x806344,0x6c5948,0x92724e,0x594b40,0x76604a];for(let x=-2;x<=2;x++)for(let y=0;y<4;y++){const b=block(x*1.35,y*.95-1.1,z,[1.3,.9,.28],colors[(x*x+y*3+Math.floor(depth/20))%colors.length]);b.userData={hp:power<1?1:2,ore:3+Math.floor(Math.random()*5)};wall.push(b)}}
-function setup(){scene=new THREE.Scene();scene.background=new THREE.Color(0x171b1e);scene.fog=new THREE.Fog(0x171b1e,11,39);camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,100);camera.position.set(0,.35,4);scene.add(camera);renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;$('scene').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xb9c9d2,0x382718,1.2));const lamp=new THREE.PointLight(0xffd49a,42,20);lamp.position.set(0,2.4,2);scene.add(lamp);
-const tunnelMat=mat(0x4d4034);for(let z=3;z>-35;z-=3){for(let i=0;i<12;i++){let a=i*Math.PI/6;let m=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,3),tunnelMat);m.position.set(Math.cos(a)*3.2,Math.sin(a)*3.2+.4,z);m.rotation.z=a-Math.PI/2;scene.add(m)}}
-block(0,-1.25,-14,[6,.3,42],0x38332e);for(let z=2;z>-32;z-=4){block(-2.95,.5,z,[.15,3.8,.15],0x5c4733);block(2.95,.5,z,[.15,3.8,.15],0x5c4733)}
-// Ulepszona sceneria: nierówna skała, drewniane wzmocnienia, tory i lampy robocze.
-const rockMats=[mat(0x51483e),mat(0x655747),mat(0x78644d),mat(0x3e3b37)];
-for(let z=1;z>-34;z-=2.2){
-  // naturalne odłupki na ścianach i suficie
-  for(let side of [-1,1]){
-    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.42,0),rockMats[Math.floor(Math.random()*rockMats.length)]);
-    rock.position.set(side*(2.45+Math.random()*.35),-.05+Math.random()*2.5,z+(Math.random()-.5)*1.1);
-    rock.scale.set(1.2,.7+Math.random()*.7,.8);scene.add(rock);
-  }
-  if(Math.abs(((1-z)%4))<.25){
-    const beamMat=mat(0x50321f);
-    const left=block(-2.35,.35,z,[.18,3.25,.2],0x50321f);
-    const right=block(2.35,.35,z,[.18,3.25,.2],0x50321f);
-    const top=block(0,1.9,z,[4.85,.2,.22],0x68452a);
-    left.rotation.z=-.12;right.rotation.z=.12;
-    const glow=new THREE.PointLight(0xffbd70,5,7);glow.position.set(0,1.65,z-.3);scene.add(glow);
-    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0xffd69a}));bulb.position.copy(glow.position);scene.add(bulb);
-  }
+function box(x,y,z,s,c){let o=new THREE.Mesh(new THREE.BoxGeometry(...s),mat(c));o.position.set(x,y,z);scene.add(o);return o}
+function tree(x,z,s=1){let g=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.2*s,1.8*s,7),mat(0x60402a));trunk.position.y=.9*s;g.add(trunk);for(let i=0;i<3;i++){let crown=new THREE.Mesh(new THREE.ConeGeometry((.8-i*.13)*s,1.35*s,7),mat(i===0?0x315b3b:0x3e7046));crown.position.y=(1.8+i*.55)*s;g.add(crown)}g.position.set(x,0,z);scene.add(g)}
+function rock(x,y,z,s,c=0x77736a){let o=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),mat(c,.96));o.position.set(x,y,z);o.scale.set(1.25,.8,1);scene.add(o);return o}
+function setup(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6c4);scene.fog=new THREE.Fog(0x91b6c4,28,95);
+ camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.1,150);camera.position.set(0,1.65,11);scene.add(camera);
+ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;$('scene').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xd7edff,0x526044,2));let sun=new THREE.DirectionalLight(0xffe2b1,2.2);sun.position.set(-12,22,10);scene.add(sun);
+ // górska polana i otaczające szczyty
+ let ground=new THREE.Mesh(new THREE.PlaneGeometry(110,110),mat(0x59784c));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+ for(let i=0;i<7;i++){let x=-34+i*11,z=-34-(i%2)*5;let m=new THREE.Mesh(new THREE.ConeGeometry(9+(i%3)*2,18+(i%4)*4,5),mat(i%2?0x65746c:0x78827a));m.position.set(x,8,z);scene.add(m);let snow=new THREE.Mesh(new THREE.ConeGeometry(3.4,6,5),mat(0xd8dedb));snow.position.set(x,15+(i%4)*2,z);scene.add(snow)}
+ for(let i=0;i<34;i++){let x=(Math.random()-.5)*58,z=-5-Math.random()*48;if(Math.abs(x)>7)tree(x,z,.75+Math.random()*.55)}
+ // głazy dekoracyjne
+ for(let i=0;i<24;i++){let x=(Math.random()-.5)*38,z=-5-Math.random()*34;if(Math.abs(x)>4)rock(x,.35,z,.5+Math.random()*.8,0x686b63)}
+ // ścieżka do wejścia kopalni
+ let path=box(0,-.04,-17,[5,.05,42],0x8c795b);
+ const mountain=rock(0,3,-34,8,0x565b57);mountain.scale.set(1.8,1.2,1.2);
+ entrance=new THREE.Group();entrance.position.set(0,0,-29);scene.add(entrance);
+ box(0,1.8,0,[5,.35,.5],0x53351f);box(-2.2,.9,0,[.35,1.8,.5],0x53351f);box(2.2,.9,0,[.35,1.8,.5],0x53351f);
+ let dark=new THREE.Mesh(new THREE.BoxGeometry(3.9,2.9,.15),mat(0x171b1b));dark.position.set(0,1.25,-.2);entrance.add(dark);
+ // stół rzemieślniczy
+ bench=new THREE.Group();bench.position.set(-4,0,1);scene.add(bench);
+ let top=new THREE.Mesh(new THREE.BoxGeometry(2,.18,1),mat(0x80522e));top.position.y=1.05;bench.add(top);
+ for(let x of [-.8,.8])for(let z of [-.32,.32]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.14,1,.14),mat(0x50331f));leg.position.set(x,.5,z);bench.add(leg)}
+ let sign=box(-4,2.05,1,[1.9,.55,.12],0x9a6b3b);
+ // gałęzie do zebrania
+ for(let i=0;i<3;i++){let x=-1.8+i*1.35,z=5-(i%2)*1.3;let o=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,1.2,6),mat(0x80502c));o.rotation.z=.95;o.position.set(x,.16,z);scene.add(o);woodNodes.push({mesh:o,kind:'wood',taken:false})}
+ // kamienie do kopania
+ for(let i=0;i<8;i++){let x=-5+(i%4)*3.25,z=-5-Math.floor(i/4)*4;let mesh=rock(x,.7,z,.8+(i%3)*.13,[0x77736a,0x8a8275,0x696b68][i%3]);mesh.userData.hp=2;rockNodes.push({mesh,hp:2,taken:false})}
+ // handlarz i stoisko
+ trader=new THREE.Group();trader.position.set(5,0,2);scene.add(trader);
+ let body=new THREE.Mesh(new THREE.CylinderGeometry(.38,.48,1.2,8),mat(0x496a54));body.position.y=.9;trader.add(body);
+ let head=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),mat(0xc58c64));head.position.y=1.75;trader.add(head);
+ let hat=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.12,10),mat(0x60452e));hat.position.y=2.05;trader.add(hat);
+ let stall=box(5,2.5,2,[3,.15,1.7],0x9b5934);for(let x of [3.8,6.2])box(x,1.25,2,[.12,2.5,.12],0x654329);
+ let saleSign=box(5,3.15,1.95,[2,.55,.12],0xe0b56d);
+ animate();
 }
-// Dwie prowadnice wagonika na podłodze i poprzeczne podkłady.
-for(let z=1;z>-35;z-=1.4){
-  block(-.62,-1.06,z,[.09,.1,1.2],0x54402e);
-  block(.62,-1.06,z,[.09,.1,1.2],0x54402e);
-  if(Math.round((1-z)/1.4)%3===0)block(0,-1.13,z,[1.55,.09,.16],0x61452c);
+function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function showToast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1400)}
+function updateUI(){$('cash').textContent=Math.floor(cash)+' $';$('bag').textContent=stone+' / 5 kamieni';$('tool').textContent=hasPick?'DREWNIANY KILOF':'Brak kilofa';$('action').textContent=near==='wood'?'PODNIEŚ DREWNO':near==='bench'?'RZEMIOSŁO':near==='rock'?'KOP KAMIEŃ':near==='trader'?'SPRZEDAJ':near==='entrance'?'WEJDŹ DO KOPALNI':'ROZEJRZYJ SIĘ';
+ if(!hasPick)$('objective').textContent='Zbierz 3 gałęzie i podejdź do stołu rzemieślniczego.';
+ else if(stone<5)$('objective').textContent='Wydobądź kamienie. Plecak mieści maksymalnie 5 sztuk.';
+ else $('objective').textContent='Plecak pełny! Podejdź do handlarza i sprzedaj kamienie.';
 }
-// Pył unoszący się w świetle lamp.
-const dustGeo=new THREE.BufferGeometry(),dust=[];
-for(let i=0;i<220;i++)dust.push((Math.random()-.5)*4.2,Math.random()*3-1.1,-Math.random()*34);
-dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dust,3));
-dustPoints=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd9c39d,size:.025,transparent:true,opacity:.48}));
-scene.add(dustPoints);
-
-// first-person arm and wooden pickaxe, attached to camera
-hand=new THREE.Group();hand.position.set(.52,-.52,-.95);camera.add(hand);const sleeve=new THREE.Mesh(new THREE.BoxGeometry(.23,.3,.55),mat(0x52606a));sleeve.position.set(.1,-.12,.13);hand.add(sleeve);const glove=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2),mat(0x342b24));glove.position.set(.08,-.02,-.08);hand.add(glove);
-pickaxe=new THREE.Group();pickaxe.position.set(.04,.04,-.23);hand.add(pickaxe);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.85,7),mat(0x98602e));shaft.rotation.z=-.42;pickaxe.add(shaft);const head=new THREE.Mesh(new THREE.BoxGeometry(.58,.12,.14),mat(0x76513a));head.position.set(-.03,.32,0);head.rotation.z=-.12;pickaxe.add(head);const tip1=new THREE.Mesh(new THREE.ConeGeometry(.08,.27,6),mat(0x8b5a3b));tip1.position.set(-.32,.32,0);tip1.rotation.z=-Math.PI/2;pickaxe.add(tip1);const tip2=tip1.clone();tip2.position.x=.25;tip2.rotation.z=Math.PI/2;pickaxe.add(tip2);
-wallZ=-2.8;buildWall(wallZ);animate();}
-function animate(t=0){requestAnimationFrame(animate);if(!renderer)return;const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;
-if(started){if(dustPoints){dustPoints.rotation.y=Math.sin(t*.00018)*.025;}let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y;let side=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;const dir=new THREE.Vector3(side,0,-forward).normalize();dir.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.addScaledVector(dir,dt*3.1);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-1.7,1.7);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-.5,5.5);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;hand.position.y=-.52+Math.sin(t*.009)*.008}
-renderer.render(scene,camera)}
-function hit(){if(!started)return;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(wall);if(!hits.length||hits[0].distance>5.5){toast('Podejdź bliżej ściany i wyceluj w skałę');return}const b=hits[0].object;b.userData.hp-=power;pickaxe.rotation.x=-.95;pickaxe.rotation.z=-.62;hand.rotation.x=-.16;camera.position.y=.35-.045;setTimeout(()=>{if(pickaxe){pickaxe.rotation.x=0;pickaxe.rotation.z=0;hand.rotation.x=0;camera.position.y=.35}},190);if(b.userData.hp<=0){scene.remove(b);wall=wall.filter(v=>v!==b);depth+=1;let gain=b.userData.ore*(1+bag*.25);ore+=gain;cash+=gain;update();if(!wall.length){wallZ-=2.2;buildWall(wallZ);camera.position.z=Math.max(-.5,camera.position.z-1.5);toast('Nowa sekcja tunelu wykopana!')}}else toast('Uderzenie! Jeszcze raz.');}
-function update(){ $('cash').textContent=Math.floor(cash)+' $';$('distance').textContent=depth+' m / 500 km';$('fill').style.width=Math.min(100,depth/500000*100)+'%';$('ore').textContent=Math.floor(ore)+' kg urobku';$('power').textContent='MOC '+power;$('tool').textContent=power===1?'DREWNIANY KILOF':power===2?'KAMIENNY KILOF':'ŻELAZNY KILOF';$('layer').textContent=depth<50?'GLEBA':depth<500?'SKAŁA':depth<5000?'GRANIT':'GŁĘBOKIE WARSTWY';$('pickDesc').textContent='Poziom '+power;$('bagDesc').textContent='Bonus urobku '+bag*25+'%';$('pickBuy').textContent=(35*power)+' $';$('bagBuy').textContent=(100*(bag+1))+' $';$('lampBuy').textContent=(60*(lightLevel+1))+' $';$('pickBuy').disabled=cash<35*power;$('bagBuy').disabled=cash<100*(bag+1);$('lampBuy').disabled=cash<60*(lightLevel+1)}
-function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1100)}
-$('startBtn').onclick=()=>{$('start').style.display='none';started=true;setup();update()};
-$('mine').onpointerdown=e=>{e.preventDefault();hit()};
-$('pickBuy').onclick=()=>{let c=35*power;if(cash>=c){cash-=c;power++;update();toast('Kilof ulepszony!')}};
-$('bagBuy').onclick=()=>{let c=100*(bag+1);if(cash>=c){cash-=c;bag++;update()}};
-$('lampBuy').onclick=()=>{let c=60*(lightLevel+1);if(cash>=c){cash-=c;lightLevel++;scene.children.find(o=>o.isPointLight).intensity+=12;update();toast('Latarka ulepszona!')}};
-addEventListener('keydown',e=>{keys[e.code]=true});addEventListener('keyup',e=>{keys[e.code]=false});
-let lookId=null,lastX=0,lastY=0;addEventListener('pointerdown',e=>{if(!started||e.target.closest('button')||e.target.closest('#joystick')||e.clientY>innerHeight-115)return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-1.25,1.25);lastX=e.clientX;lastY=e.clientY}});addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});
-const joy=$('joystick'),stick=$('stick');joy.onpointerdown=e=>{joystickPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)};joy.onpointermove=e=>{if(e.pointerId===joystickPointer)joyMove(e)};function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),scale=Math.min(1,38/(len||1));dx*=scale;dy*=scale;stick.style.transform='translate('+dx+'px,'+dy+'px)';move.x=dx/38;move.y=-dy/38}function joyEnd(){joystickPointer=null;move={x:0,y:0};stick.style.transform=''}joy.onpointerup=joyEnd;joy.onpointercancel=joyEnd;
+function findNear(){let best=2.8;near=null;for(let n of woodNodes)if(!n.taken){let d=distance(camera.position,n.mesh.position);if(d<best){best=d;near='wood'}}
+ let d=distance(camera.position,bench.position);if(d<3.2&&d<best+.4){best=d;near='bench'}
+ for(let n of rockNodes)if(!n.taken){d=distance(camera.position,n.mesh.position);if(d<3.1&&d<best){best=d;near='rock'}}
+ d=distance(camera.position,trader.position);if(d<3.2&&d<best+.4){best=d;near='trader'}
+ d=distance(camera.position,entrance.position);if(d<4&&d<best+.6){near='entrance'}
+}
+function openModal(mode){modalMode=mode;$('inventory').style.display='block';
+ if(mode==='craft'){$('modalTitle').textContent='Stół rzemieślniczy';$('modalText').textContent='Drewno: '+wood+'/3. Zbierz trzy gałęzie, aby zbudować swój pierwszy drewniany kilof.';$('modalMain').textContent=hasPick?'Masz już kilof':wood>=3?'ZBUDUJ DREWNIANY KILOF':'Potrzebujesz jeszcze '+(3-wood)+' gałęzi';$('modalMain').disabled=hasPick||wood<3}
+ if(mode==='sell'){$('modalTitle').textContent='Handlarz górski';$('modalText').textContent='Masz '+stone+' kamieni. Handlarz płaci 12 $ za każdy kamień.';$('modalMain').textContent=stone?'SPRZEDAJ '+stone+' KAMIENI — '+(stone*12)+' $':'Nie masz kamieni do sprzedania';$('modalMain').disabled=stone===0}
+}
+function action(){if(!near){showToast('Podejdź bliżej obiektu');return}
+ if(near==='wood'){let n=woodNodes.find(n=>!n.taken&&distance(camera.position,n.mesh.position)<2.8);if(n){n.taken=true;scene.remove(n.mesh);wood++;showToast('Zebrano gałąź ('+wood+'/3)');updateUI()}}
+ else if(near==='bench')openModal('craft');
+ else if(near==='trader')openModal('sell');
+ else if(near==='rock'){if(!hasPick){showToast('Najpierw zbuduj drewniany kilof przy stole');return}if(stone>=5){showToast('Plecak pełny — idź sprzedać kamienie');return}let n=rockNodes.filter(n=>!n.taken).sort((a,b)=>distance(camera.position,a.mesh.position)-distance(camera.position,b.mesh.position))[0];if(!n||distance(camera.position,n.mesh.position)>3.2)return;n.hp--;showToast('Uderzenie kilofem!');if(n.hp<=0){n.taken=true;scene.remove(n.mesh);stone++;showToast('Wydobyto kamień: '+stone+'/5')}updateUI()}
+ else if(near==='entrance'){showToast('Wejście do kopalni będzie kolejnym etapem wyprawy.')}
+}
+function animate(t=0){requestAnimationFrame(animate);if(!renderer)return;let dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;
+ if(started){let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+move.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;let v=new THREE.Vector3(s,0,-f);if(v.length()>1)v.normalize();v.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.addScaledVector(v,dt*4);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-18,18);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-39,14);camera.position.y=1.65;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;findNear();updateUI()}
+ renderer.render(scene,camera)}
+$('start').onclick=()=>{};$('start').onclick=()=>{$('modal').style.display='none';started=true;setup();updateUI()};
+$('action').onclick=action;$('interact').onclick=action;
+$('modalClose').onclick=()=>$('inventory').style.display='none';
+$('modalMain').onclick=()=>{if(modalMode==='craft'&&wood>=3&&!hasPick){wood-=3;hasPick=true;$('inventory').style.display='none';showToast('Zbudowano drewniany kilof!');updateUI()}else if(modalMode==='sell'&&stone>0){cash+=stone*12;showToast('Sprzedano kamienie za '+stone*12+' $');stone=0;$('inventory').style.display='none';updateUI()}};
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')action()});addEventListener('keyup',e=>keys[e.code]=false);
+let lookId=null,lx=0,ly=0;addEventListener('pointerdown',e=>{if(!started||e.target.closest('button')||e.target.closest('#joystick')||e.target.closest('#inventory')||e.clientY>innerHeight-100)return;lookId=e.pointerId;lx=e.clientX;ly=e.clientY});addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-lx)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-ly)*.003,-1.15,1.15);lx=e.clientX;ly=e.clientY}});addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});
+const joy=$('joystick'),stick=$('stick');joy.onpointerdown=e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)};joy.onpointermove=e=>{if(e.pointerId===joyId)joyMove(e)};function joyMove(e){let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),k=Math.min(1,38/(l||1));x*=k;y*=k;stick.style.transform='translate('+x+'px,'+y+'px)';move.x=x/38;move.y=-y/38}function joyEnd(){joyId=null;move={x:0,y:0};stick.style.transform=''}joy.onpointerup=joyEnd;joy.onpointercancel=joyEnd;
 addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
 </script></body></html>
